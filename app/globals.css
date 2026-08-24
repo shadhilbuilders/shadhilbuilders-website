@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-brand-gold: #c8a45c;
+  --color-brand-gold-dark: #b08d4a;
+  --color-brand-gold-light: #e8d4b9;
+
+  /* Semantic tokens — flip with .dark */
+  --color-surface: #f8f5ef;   /* page / section background */
+  --color-raised: #ffffff;    /* cards, elevated surfaces */
+  --color-ink: #1a1a1a;       /* primary body text */
+
+  /* Brand chrome — constant in both themes (header/footer/hero) */
+  --color-chrome: #1a1a1a;
+  --color-chrome-soft: #2d2d2d;
+  --color-chrome-text: #f8f5ef;
+
+  /* Text on gold buttons — always dark for contrast */
+  --color-on-gold: #1a1a1a;
+
+  --font-serif: "Noto Serif", Georgia, serif;
+  --font-tamil: "Noto Serif Tamil", "Noto Serif", Georgia, serif;
+}
+
+.dark {
+  --color-surface: #0f0f0f;
+  --color-raised: #1a1a1a;
+  --color-ink: #ece8e0;
+}
+
+body {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+button:not(:disabled),
+[role="button"]:not(:disabled) {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

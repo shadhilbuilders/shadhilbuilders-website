@@ -1,0 +1,30 @@
+[
+  {
+    "file": "public/ai/hero-villa-exterior.png",
+    "bytes": 1492094
+  },
+  {
+    "file": "public/ai/interior-living.png",
+    "bytes": 1414633
+  },
+  {
+    "file": "public/ai/interior-bedroom.png",
+    "bytes": 1405954
+  },
+  {
+    "file": "public/ai/interior-kitchen.png",
+    "bytes": 1253231
+  },
+  {
+    "file": "amenity-clubhouse.png",
+    "error": "no image in response"
+  },
+  {
+    "file": "public/ai/amenity-pool.png",
+    "bytes": 1774758
+  },
+  {
+    "file": "public/ai/amenity-gym.png",
+    "bytes": 1382789
+  }
+]
