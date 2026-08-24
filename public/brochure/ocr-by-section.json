@@ -1,0 +1,225 @@
+{
+  "01_cover": {
+    "display_name": "Cover & Branding",
+    "photos": [
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.10 AM.jpeg",
+        "page_hint": "cover",
+        "role": "Front cover",
+        "ocr_text": "SHADHIL\nBUILDERS & CONSTRUCTIONS\n\nSHADHIL\nMETRO\nHEIGHTS"
+      },
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.10 AM (1).jpeg",
+        "page_hint": "cover",
+        "role": "Back cover / hero ad",
+        "ocr_text": "தாம்பரத்தில்\nஅபார்ட்மெண்ட்\nவிலையில்...\nPREMIUM\nGATED\nCOMMUNITY\nCMDA\nAPPROVED\nRERA\nAPPROVED\nதனி\nவீடா?\nநீங்க நம்பலைன்னாலும்...\nஅதான் நெசம்!\nLive the Life You\nDeserve!\nSHADHIL\nMETRO HEIGHTS\nPREMIUM LUXURY VILLAS"
+      }
+    ]
+  },
+  "02_about_intro": {
+    "display_name": "About / Introduction",
+    "photos": [
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.13 AM (1).jpeg",
+        "page_hint": "p03",
+        "role": "About Us",
+        "ocr_text": "SHARHIL\nBUILDERS & CONSTRUCTIONS\n\nABOUT US:\nWe are a Tamil Nadu based builder with over 18 years of\nexperience in creating premium residential spaces. Since 2007,\nwe have successfully completed 200+ projects across the state,\nfrom boutique apartments to luxury villas.\n\nEvery home we build is planned with care, designed for comfort\nand delivered on time with transparent processes. Our focus is\nsimple: to create homes that feel good to live in today, while\ngrowing in value and pride for you and your family for years to\ncome."
+      },
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.13 AM (2).jpeg",
+        "page_hint": "p03-04",
+        "role": "Introduction to Shadhil Metro Heights",
+        "ocr_text": "SHADHIL\nBUILDERS & CONSTRUCTIONS\n\nINTRODUCTION\nSay goodbye to flat culture and step into a lifestyle of space,\nsafety, and independence.\n\nShadhil Builders presents Shadhil Metro Heights, a premium villa\ncommunity thoughtfully designed for modern families who value\ncomfort, privacy, and lasting quality.\n\nwww.shadhilbuilders.com | 01"
+      }
+    ]
+  },
+  "03_project_overview": {
+    "display_name": "Project Overview (Phase 1 + 2)",
+    "photos": [
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.14 AM (1).jpeg",
+        "page_hint": "p04-05",
+        "role": "Phase-wise project details",
+        "ocr_text": "Phase 2\n\nPHASE-WISE PROJECT DETAILS:\n\nPhase 1\nTotal Units: 59 Villas\nConfiguration: 3 BHK Villas\n\nPhase 2\nTotal Units: 54 Villas\nConfiguration: 3 BHK Villas"
+      }
+    ]
+  },
+  "04_master_plan": {
+    "display_name": "Master Plan / Site Layout",
+    "photos": [
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.12 AM.jpeg",
+        "page_hint": "p05",
+        "role": "Site layout blueprint",
+        "ocr_text": "149/4\n6.0/18-11\n3.0 M WIDE EXISTING ROAD\nSHADHIL METRO HEIGHTS\nPLAN SHOWING PROPOSED HOUSING LAYOUT AT S.NO. 149/3B, 149/5,149/6,153/2,153/3,153/4,154,155/1,159/1,159/2,160\nOF VARADHARAJAPURAM VILLAGE, KUNDRATHUR TALUK, KANCHEEPURAM DISTRICT.\nSRIPERUMBUDUR - TAMBARAM ROAD\n151\nJALA\n7.20M Wide Road\n12.25\nW\nPlot No Area in Buildup\nsq.ft SQ.ft\n51 657 1708\n52 664 1726\n53 703 1828\n54 720 1872\n55 541 1407\n56 554 1440\nPANCHAYAT (PP-1)\nUNION\n57 573 1490\nTANGEDCO (PP-2)\n151\n58 625 1625\n155/2A2\n59 633 1646\n155/2A1A\n60 1023 2660\n155/2A3B\n61 1035 2691\n73 972 2527\n74 918 2387\n75 1035 2691\n155/2A1B\n76 1035 2691\n77 1035 2691\n78 1035 2691\n79 1035 2691\n55/5\n80 1035 2691\n81 1035 2691\n82 1035 2691\n83 1035 2691\n84 1035 2691\n85 1023 2660\n86 1284 3338\n87 1035 2691\n158\n88 1035 2691\n89 1035 2691\nS.NO\n90 1035 2691\n91 1035 2691\nSHADHIL\nBUILDERS & CONSTRUCTIONS\n92 1035 2691\n162\n93 1035 2691\n94 1035 2691\n\nPlot No Area in Buildup\nsq.ft SQ.ft\n95 1035 2691\n96 1035 2691\n97 1035 2691\n98 1171 3045\n99 1171 3045\n100 1035 2691\n101 1035 2691\n102 1035 2691\n103 1035 2691\n104 1035 2691\n105 1035 2691\n106 1035 2691\n107 1035 2691\n108 1035 2691\n109 1035 2691\n110 1035 2691\n111 1366 3552\n112 1168 3037\n113 791 2057\n114 884 2298\n115 962 2501\n116 1028 2673\n117 1034 2688\n118 1102 2865\n119 1170 3042\n120 1237 3216\n121 1305 3393\n122 1463 3804"
+      }
+    ]
+  },
+  "05_exterior_renderings": {
+    "display_name": "Exterior Renderings (Villas & Streetscape)",
+    "photos": [
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.11 AM (1).jpeg",
+        "page_hint": "p06",
+        "role": "Streetscape rendering",
+        "ocr_text": "SHADHIL METRO HEIGHTS\nCrafting Luxury, Defining Living\n\nLOCATION\nTAMBARAM, CHENNAI\n\nNEAREST TO TAMBARAM\nRAILWAY STATION &\nKILAMBAKKAM BUS STAND\n\n50+ WORLD-CLASS\nAMENITIES\n\n24/7 ADVANCED\nSECURITY\n\nSPECIAL\nPRICE:\n₹6499\nper sq ft\n\nLAUNCH PRICE\n\nNO WALL SHARING"
+      },
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.13 AM (3).jpeg",
+        "page_hint": "p02",
+        "role": "Modern building facade streetscape",
+        "ocr_text": "02 | www.shadhilbuilders.com"
+      },
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.18 AM (2).jpeg",
+        "page_hint": "p21",
+        "role": "Secured community townhouses",
+        "ocr_text": "SHADHIL\nBUILDERS & CONSTRUCTIONS\n\nSECURED COMMUNITY\n24/7 security surveillance | gated entry & exit | visitor management system\nSafe environment for families | trained security personnel | CCTV Camera Surveillance\n\nComplete Peace of Mind for Your Family\nYour safety is our top priority. The community is secured with:\n\nwww.shadhilbuilders.com | 21"
+      },
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.19 AM.jpeg",
+        "page_hint": "p22",
+        "role": "Townhouses rendering",
+        "ocr_text": "nt system\nra Surveillance\nn.\n\n22 | www.shadhibuilders.com"
+      }
+    ]
+  },
+  "06_floor_plans": {
+    "display_name": "Floor Plans (Ground / First / Second)",
+    "photos": [
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.11 AM (2).jpeg",
+        "page_hint": "p09",
+        "role": "Amenities + floor plans",
+        "ocr_text": "SHARHIL\nBUILDERS & CONSTRUCTIONS\n\nGROUND FLOOR PLAN\n\nSWIMMING POOL\n\nFIRST FLOOR PLAN\n\nINDOOR KIDS PLAY AREA\n\nSECOND FLOOR PLAN\n\nOUTDOOR KIDS PLAY AREA"
+      },
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.12 AM (1).jpeg",
+        "page_hint": "p07",
+        "role": "Specifications + building rendering",
+        "ocr_text": "SHABHIL\nSHABHIL\n\nSpecifications\n\nSTRUCTURE\nRCC Framed Structure with Bricks masonry and Plastering\n\nFOUNDATION\nPile Foundation Pile Cap\n\nKITCHEN\nGranite Platform SS Skin size2\"*16\"*9\".\n\nFLOORING\n2'*2' Vitrified Tiles.\n\nDOORS\nTeak Wood framed door for main door and all door size is 8×3 heights\n\nWINDOWS\nUPVC Windows\n\nELECTRICAL\nFinolex Wire, wonder Switches AC Points in Bed Rooms.\nChimney Points in Kitchen, Two Way Control Switch For Light and Fan.\n\nPAINTING\nInner Wall Finished with Brilla Wall Care Putty Premium Emulsion\nPainting And Each Bedroom And Hall One Wall Finished Royal Play\nDesigns Outer Wall Finished With Apex Ultima Paints.\n\nPLUMBING\nCPVC Concealed Plumbing lines for hot and cold water.\n\nTOILETS\nCommon-one IWC one wash basin one Wall Mixer tap Attached-one\nEWC one Wall Mixer tap, Wall Finished with Tiles upto 7' height.\n\nSTAIRCASE\nSteps- Gripped Tiles, Handrailing in SS.\n\nMATERIAL\nUSED\nISI TMT Steel Rods, Cement - Dalmia Vajram, Ultra Tech, Electrical -\nFinolex And L&T Wires, Standard Chamfer Bricks, Painting - Asian Paints,\nLocks - ISI Certified locks, Sanitary Fittings - Parryware, Metro, Waterman.\n\nADDITIONAL\nFEATURES\nLift Provision, Solar Provision & CCTV\n\nSPECIAL\nFEATURES\nBest Quality Construction.\nAll Flats Designed with 100% Vasthu.\nThree Phase Electricity Connection with Circuit Breaker.\nAutomatic Overhead Tank Control Switch.\nCovered Car Parking.\nClear Title Documents."
+      }
+    ]
+  },
+  "07_interiors": {
+    "display_name": "Premium Interiors (Living / Bedroom / Kitchen)",
+    "photos": [
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.15 AM.jpeg",
+        "page_hint": "p07",
+        "role": "Premium interiors overview",
+        "ocr_text": "SHADHIL BUILDERS & CONSTRUCTIONS\n\nPREMIUM INTERIORS\nDesigned for Comfort, Style, and Everyday Luxury\n\nwww.shadhilbuilders.com | 07"
+      },
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.15 AM (3).jpeg",
+        "page_hint": "p08-09",
+        "role": "Bedroom interior",
+        "ocr_text": "SHARHIL\nBUILDERS & CONSTRUCTIONS"
+      },
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.16 AM.jpeg",
+        "page_hint": "p09-10",
+        "role": "Modular kitchen interior",
+        "ocr_text": "SHARHIL\nBUILDERS & CONSTRUCTIONS"
+      },
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.14 AM (2).jpeg",
+        "page_hint": "p08",
+        "role": "Bedroom tropical wall art",
+        "ocr_text": "SHARHIL\nBUILDERS & CONSTRUCTIONS\n\nSecond floor\n\nHome Theatre\n19'1\"x17'9\"\n\nGym\n14'1.5\"x10'3\"\n\nLobby\n8'1.5\"x10'9\"\n\nCovered Balcony\n11'10.5\"x10'9\"\n\nToilet\n5'1.5\"x5'9\"\n\nUP\n\nFirst floor\n\nToilet\n7'3\"x5'9\"\n\nDressing\n6'10.5\"x5'9\"\n\nToilet\n6'7.5\"x5'9\"\n\nBed Room 1\n11'9\"x14'9\"\n\nBed Room 2\n10'9\"x14'9\"\n\nLobby\n8'1.5\"x10'9\"\n\nBalcony\n11'10.5\"x11'1.5\"\n\nStore Room\n8'1.5\"x4'9\"\n\nUP\n\nGround floor\n\nKitchen\n8'9\"x11'6\"\n\nBed Room\n10'4.5\"x11'6\"\n\nHall\n18'9\"x14'6\"\n\nCar Porch\n11'10.5\"x16'6\"\n\nToilet\n5'1.5\"x4'9\"\n\nUP"
+      },
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.14 AM (3).jpeg",
+        "page_hint": "p10",
+        "role": "Villa amenities + bedroom",
+        "ocr_text": "Second floor\n\nFirst floor\n\nGround floor"
+      },
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.15 AM (1).jpeg",
+        "page_hint": "p07",
+        "role": "Premium interiors collage",
+        "ocr_text": "[illegible]"
+      },
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.15 AM (2).jpeg",
+        "page_hint": "p08",
+        "role": "Interior collage",
+        "ocr_text": "Each villa comes with carefully planned interiors\nthat enhance daily living:\n• Spacious Bedrooms\n• Modern Modular Kitchen\n• Covered Balcony\n• Private Gym Space\n• Private Theatre Room\n\n10 | www.shadhilbuilders.com"
+      },
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.14 AM.jpeg",
+        "page_hint": "p10",
+        "role": "Interiors detail",
+        "ocr_text": "SHARHIL\nBUILDERS & CONSTRUCTIONS\n\nPROJECT OVERVIEW :\nProject Name: Shadhil Metro Heights\nConfiguration: Premium 3BHK Villas\nDevelopment Type: Gated Villa Community\nVilla Sizes: 1700 – 3200 sq. ft\n\nEach villa is designed with spacious layouts to give your\nfamily more openness, better ventilation, and a peaceful\nliving environment.\n\nPhase 2"
+      }
+    ]
+  },
+  "08_amenities": {
+    "display_name": "Amenities (Pool, Gym, Club House, Yoga, Kids)",
+    "photos": [
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.18 AM (1).jpeg",
+        "page_hint": "p20",
+        "role": "Core premium amenities",
+        "ocr_text": "OUR CORE PREMIUM AMENITIES INCLUDE\nSecurity Camera\nClub House\nParty Hall\nChildren's Area\nWalking Path\nOutdoor Gym\nYoga Area\nSecurity System\n24/7 Security\nCovered Swimming\nPool\n100% Natural\nLiving Area\n\n20 | www.shadhilbuilders.com"
+      },
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.18 AM.jpeg",
+        "page_hint": "p18-19",
+        "role": "World-class amenities",
+        "ocr_text": "SHARHIL\nBUILDERS & CONSTRUCTIONS\n\nWORLD-CLASS AMENITIES :\n55+ Usable Amenities That Add Real Value\n\nAt Shadhil Metro Heights, we believe in REAL value.\nInstead of offering unrealistic numbers, we provide 50+ thought-\nfully designed amenities that are 100% usable every day.\n\nBuilt for Daily Comfort and Well-Being\n\nwww.shadhilbuilders.com | 19"
+      }
+    ]
+  },
+  "11_sister_project": {
+    "display_name": "Sister Project (AKM Garden)",
+    "photos": [
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.11 AM.jpeg",
+        "page_hint": "p10-11",
+        "role": "AKM Garden + Shadhil Metro Heights",
+        "ocr_text": "AKM GARDEN\n\nSHADHIL METRO HEIGHTS\n\n5 BHK\n\nLIVING\nAREA\n\nBATHROOM\n\nPRIVATE\nGYM\n\nPRIVATE\nTHEATRE\n\nMODULAR\nKITCHEN"
+      },
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.13 AM.jpeg",
+        "page_hint": "p11",
+        "role": "AKM Garden entrance rendering",
+        "ocr_text": "AKM GARDEN"
+      }
+    ]
+  },
+  "12_location_connectivity": {
+    "display_name": "Location & Connectivity (Tambaram)",
+    "photos": [
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.19 AM (1).jpeg",
+        "page_hint": "p23",
+        "role": "Location map",
+        "ocr_text": "SHADHIL\nBUILDERS & CONSTRUCTIONS\n\nSHADIL\nBUILDERS\n\nTO SRIPERUMBUDUR\n\nTMG\nCOLLEGE\n\nMANIMANGALAM MAIN ROAD\n\nwww.shadhilbuilders.com | 23\n\nTO ORAGADAM\n\nTO VANDALUR\n\nVEL TECH\nSCHOOL\n\n400 ft OUTER RING ROAD\n\nTO MINJUR\n\nANNAI AGUL\nHOSPITAL\n\nCHAITANYA\nSCHOOL\n\nBHAGYAM NAGAR\n\nMUDICHUR ROAD\n\nTHALAPPAKATTI\nBIRYANI\n\nTO PERUNGALATHUR\n\nCHENNAI BYPASS\n\nTO MADURAVOYAL\n\nTAMBARAM\nBUS STOP\n\nTAMBARAM\nRAILWAY\nSTATION\n\nTAMBARAM\n\nC"
+      },
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.19 AM (2).jpeg",
+        "page_hint": "p24",
+        "role": "Local amenities connectivity",
+        "ocr_text": "TAMBARAM\nBUS STOP\nTAMBARAM\nTAMBARAM\nRAILWAY\nSTATION\n\nCONNECTIVITY\nAirport - 16 kms\nMEPZ - 9 kms\nOMR - 23 kms\nTambaram Railway Station - 7 kms\nTambaram Bus Terminus - 7kms\nVandalur Bus Terminus (Kilambakkam) - 7Kms\nOragadam Sipcot - 12 kms\nSriperumbudur sipcot - 15 kms\n\nCOLLEGES\n\nMadras Christian college\nSRM University\nSairam Engineering College\nDhanalakshmi Engg College\nBalaji Medical college & Hospital\nCrescent Engg college\nTMG Arts and Science College\n\nSCHOOLS\nVels Vidhyashram Global School\nVelammal CBSE School\nShree Niketan CBSE School\nAlwin Public School (CBSE)\nNarayana e-techno School\nThe Lord International school\nBudding Minds International School\nGood Earth School\n\nRESTAURANTS\nA2B Restaurant\nVasantha Bhavan\nSangeetha\nSalem R.R Restaurant\nKudil Restaurant\nThenmanam\n\nRECREATION &\nLEISURE\nPVR Cinemas\nVetri Theatre\nVidhya Theatre\nNational Theatre\nVandalur Zoo\n\nHOSPITALS\nSRM Hospital\nHindu Mission Hospital\nAnnai Arul Hospital\nRela Hospital\n\n24 | www.shadhilbuilders.com"
+      }
+    ]
+  },
+  "13_contact": {
+    "display_name": "Contact / Business Card",
+    "photos": [
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.12 AM (2).jpeg",
+        "page_hint": "p24",
+        "role": "Contact + QR + map",
+        "ocr_text": "SHADHIL BUILDERS & CONSTRUCTION\n\nTRUST\nQUALITY\nVISION\nCOMMITMENT\nEXCELLENCE\n\n\"We don't just build houses, we build spaces where life happens\nand memories are made.\"\n\nCONTACT US\n\n9025012311, 7094567877\n\nshadhilbuilders@gmail.com\n\nAKM Garden, Mudichur, Tambaram, Chennai\n\nNo. 5, MRR Complex, Rajaji Kalaignar\nNagar, Mannivakkam Extn., Chennai\n\n@SHADHILBUILDERS\n\nSCAN TO CONNECT\n\nSHADHIL\nBUILDERS\n\nTO MEDAVAKKAM\n\n200 FT OUTER RING ROAD\n\nTO M[illegible]\n\nSHADHIL\nBUILDERS & CONSTRUCTIONS\n\nTAMBARAM\nBUS STOP\n\nTAMBARAM\nRAILWAY\nSTATION\n\nTMC\nCOLLEGE\n\nMAHANGALAM MAIN ROAD\n\nMUDICHUR ROAD\n\nCHENNAI BYPASS\n\nTO ORAGADAM\n\nTO VANDALUR\n\nTO PERUNGALATHUR\n\nTAMBARAM"
+      },
+      {
+        "filename": "WhatsApp Image 2026-08-24 at 1.25.19 AM (3).jpeg",
+        "page_hint": "back",
+        "role": "Business card",
+        "ocr_text": "SHARHIL\nBUILDERS & CONSTRUCTIONS\n\nCONTACT US\n+91 90922 56799 | +91 84899 76799 | +91 70942 08186\nshadhilbuilders@gmail.com | shadhilbuilders.com\n\nCHENNAI CORPORATE\nOFFICE\nNo. 5, MRR Complex, Rajathi Kalaignar\nNagar, Mannivakkam Extn.,\nChennai-600048.\n\nUAE BRANCH\nFlat 401, Building No 10, Muhammali-\nyah Street, P.O. Box 44169, Abu Dhabi,\nUAE. Mobile: 0504306312\n\nwww.shadhilbuilders.com | 25"
+      }
+    ]
+  }
+}
