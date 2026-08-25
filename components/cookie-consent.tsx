@@ -32,7 +32,7 @@ export function CookieConsent() {
     <div
       role="dialog"
       aria-label="Cookie consent"
-      className="fixed inset-x-0 bottom-0 z-[60] border-t border-brand-primary/20 bg-raised shadow-lg md:bottom-16"
+      className="fixed inset-x-0 bottom-0 z-[60] border-t border-brand-primary/20 bg-raised shadow-lg md:bottom-0"
     >
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p className="text-sm text-ink/80">
