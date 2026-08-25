@@ -1,45 +1,63 @@
-import { z } from "zod";
+import type { EnquiryInput, LeadResult, WhatsAppDeliveryStatus } from "@/lib/enquiry-types";
 
-// Lead schema (server-side validation).
-export const leadSchema = z.object({
-  name: z.string().min(2, "Name is required"),
-  phone: z.string().min(7, "A valid phone number is required"),
-  whatsapp: z.string().optional(),
-  email: z.string().email().optional().or(z.literal("")),
-  requirement: z.string().optional(),
-  message: z.string().optional(),
-  contactMethod: z.enum(["phone", "whatsapp", "email"]).default("phone"),
-  preferredDate: z.string().optional(),
-  preferredTime: z.string().optional(),
-});
+export type { EnquiryInput, LeadResult, WhatsAppDeliveryStatus } from "@/lib/enquiry-types";
 
-export type LeadInput = z.infer<typeof leadSchema>;
+// Re-export the client-safe schema + phone normalization so the server action
+// and tests keep a single source of truth. The schema lives in
+// lib/enquiry-schema.ts (no server-only imports) so the client form can use it
+// without pulling googleapis into the browser bundle.
+export { leadSchema, normalizePhone, type LeadInput } from "@/lib/enquiry-schema";
 
-// Storage/notification adapter. Swap the local implementation for Supabase,
-// CRM, email, Slack, etc. without touching the server action.
+// ---------------------------------------------------------------------------
+// LeadAdapter interface (swappable backend)
+// ---------------------------------------------------------------------------
+
 export interface LeadAdapter {
-  submit(lead: LeadInput): Promise<{ ok: boolean; error?: string }>;
+  submit(lead: EnquiryInput): Promise<LeadResult>;
 }
 
-// Default adapter: append to a local JSONL file (dev-safe, no external deps).
+// ---------------------------------------------------------------------------
+// Default dev adapter: append to a local JSONL file (no external deps)
+// ---------------------------------------------------------------------------
+
 import { promises as fs } from "fs";
 import path from "path";
+import { generateEnquiryId } from "@/lib/enquiry-id";
 
 export const localFileAdapter: LeadAdapter = {
-  async submit(lead) {
+  async submit(input: EnquiryInput): Promise<LeadResult> {
     try {
+      const enquiryId = generateEnquiryId();
       const dir = path.join(process.cwd(), ".data");
       await fs.mkdir(dir, { recursive: true });
-      const line = JSON.stringify({ ...lead, receivedAt: new Date().toISOString() });
+      const line = JSON.stringify({
+        ...input,
+        enquiryId,
+        receivedAt: new Date().toISOString(),
+      });
       await fs.appendFile(path.join(dir, "leads.jsonl"), line + "\n", "utf8");
-      return { ok: true };
+      return { ok: true, enquiryId, customerWhatsAppStatus: "skipped" };
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : "Failed to save lead" };
     }
   },
 };
 
+// ---------------------------------------------------------------------------
+// Adapter selection — use Google Sheets + WhatsApp when env vars present,
+// fall back to local file adapter in dev.
+// ---------------------------------------------------------------------------
+
+import { googleSheetsWhatsAppAdapter } from "@/lib/enquiry-adapter";
+
 export function getLeadAdapter(): LeadAdapter {
-  // Swap in Supabase/CRM here when env vars are present.
+  const hasGoogleConfig =
+    !!process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL &&
+    !!process.env.GOOGLE_PRIVATE_KEY &&
+    !!process.env.GOOGLE_SHEET_ID;
+
+  if (hasGoogleConfig) {
+    return googleSheetsWhatsAppAdapter;
+  }
   return localFileAdapter;
 }

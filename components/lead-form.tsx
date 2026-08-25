@@ -1,108 +1,424 @@
 "use client";
 
-import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useForm, type UseFormRegisterReturn } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { motion, AnimatePresence } from "framer-motion";
+import { CheckCircle2, Loader2, RotateCcw } from "lucide-react";
+import { z } from "zod";
 import { submitLead, type LeadState } from "@/app/actions/lead";
+import { leadSchema } from "@/lib/enquiry-schema";
 import { Button } from "@/components/ui/button";
+
+// Form values use the schema's INPUT type (contactMethod/whatsappOptIn optional
+// before defaults apply). The server action re-validates with the full schema.
+type LeadFormValues = z.input<typeof leadSchema>;
 
 const initialState: LeadState = { status: "idle" };
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" disabled={pending} className="w-full" size="lg">
-      {pending ? "Submitting..." : "Submit Enquiry"}
-    </Button>
-  );
+// Strip non-digits and cap length for phone/WhatsApp inputs.
+function digitsOnly(value: string, max: number): string {
+  return value.replace(/\D/g, "").slice(0, max);
 }
 
 export function LeadForm() {
-  const [state, formAction] = useActionState(submitLead, initialState);
+  const [state, setState] = useState<LeadState>(initialState);
+  const [isPending, startTransition] = useTransition();
+  const [formResetKey, setFormResetKey] = useState(0);
+  const successHeadingRef = useRef<HTMLHeadingElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    reset,
+    formState: { errors },
+  } = useForm<LeadFormValues>({
+    resolver: zodResolver(leadSchema),
+    defaultValues: {
+      fullName: "",
+      phone: "",
+      whatsapp: "",
+      email: "",
+      requirement: "",
+      message: "",
+      contactMethod: "phone",
+      preferredDate: "",
+      preferredTime: "",
+      whatsappOptIn: false,
+      source: "website",
+      utmSource: "",
+      utmMedium: "",
+      utmCampaign: "",
+      utmTerm: "",
+      utmContent: "",
+      company: "",
+    },
+  });
+
+  const whatsappValue = watch("whatsapp");
+  const showWhatsAppOptIn = (whatsappValue ?? "").trim() !== "";
+
+  // Populate UTM fields from URL search params on mount
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const utm = {
+      utmSource: params.get("utm_source") ?? "",
+      utmMedium: params.get("utm_medium") ?? "",
+      utmCampaign: params.get("utm_campaign") ?? "",
+      utmTerm: params.get("utm_term") ?? "",
+      utmContent: params.get("utm_content") ?? "",
+    };
+    // Set via reset to keep controlled values defined
+    reset((prev) => ({ ...prev, ...utm }));
+  }, [reset]);
+
+  // Focus management: move focus to success panel heading on success
+  useEffect(() => {
+    if (state.status === "success" && state.enquiryId !== "ENQ-FAKE") {
+      const timer = setTimeout(() => {
+        successHeadingRef.current?.focus();
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [state.status, state.enquiryId]);
+
+  function onSubmit(data: LeadFormValues) {
+    // Build FormData for the server action
+    const formData = new FormData();
+    formData.set("fullName", data.fullName);
+    formData.set("phone", data.phone);
+    formData.set("whatsapp", data.whatsapp ?? "");
+    formData.set("email", data.email ?? "");
+    formData.set("requirement", data.requirement);
+    formData.set("message", data.message ?? "");
+    formData.set("contactMethod", data.contactMethod ?? "phone");
+    formData.set("preferredDate", data.preferredDate ?? "");
+    formData.set("preferredTime", data.preferredTime ?? "");
+    formData.set("whatsappOptIn", data.whatsappOptIn ? "on" : "");
+    formData.set("source", data.source ?? "website");
+    formData.set("utmSource", data.utmSource ?? "");
+    formData.set("utmMedium", data.utmMedium ?? "");
+    formData.set("utmCampaign", data.utmCampaign ?? "");
+    formData.set("utmTerm", data.utmTerm ?? "");
+    formData.set("utmContent", data.utmContent ?? "");
+    formData.set("company", data.company ?? "");
+
+    startTransition(async () => {
+      const result = await submitLead(state, formData);
+      setState(result);
+    });
+  }
+
+  function handleSendAnother() {
+    reset();
+    setState(initialState);
+    setFormResetKey((k) => k + 1);
+    setTimeout(() => {
+      formRef.current?.querySelector("input")?.focus();
+    }, 50);
+  }
+
+  const isSuccess = state.status === "success";
+  const showWhatsAppNote = isSuccess && state.customerWhatsAppStatus === "sent";
 
   return (
-    <form action={formAction} className="space-y-4">
-      <Field label="Full Name" name="name" required error={state.errors?.name} placeholder="Your full name" />
-      <Field label="Phone Number" name="phone" type="tel" required error={state.errors?.phone} placeholder="+91 98765 43210" />
-      <Field label="WhatsApp Number" name="whatsapp" type="tel" placeholder="+91 98765 43210" />
-      <Field label="Email" name="email" type="email" error={state.errors?.email} placeholder="you@example.com" />
+    <>
+      <AnimatePresence mode="wait">
+        {isSuccess ? (
+          <motion.div
+            key="success"
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.3 }}
+            className="space-y-4"
+            role="status"
+            aria-live="polite"
+          >
+            <div className="rounded-lg border border-brand-primary/30 bg-brand-primary/10 p-6 text-ink dark:border-chrome-text/20 dark:bg-chrome-soft/30 dark:text-chrome-text">
+              <div className="flex flex-col items-center text-center gap-3">
+                <CheckCircle2 className="h-12 w-12 text-brand-secondary" aria-hidden="true" />
+                <h3
+                  ref={successHeadingRef}
+                  tabIndex={-1}
+                  className="font-serif text-2xl font-semibold text-ink dark:text-chrome-text"
+                >
+                  {state.message?.split(",")[0]?.replace("Thank you", "Thank you,") ?? "Thank you!"}
+                </h3>
+                <p className="text-sm text-ink/80 dark:text-chrome-text/80">
+                  {state.message?.split(",")[1]?.trim() ?? "Your enquiry has been submitted successfully. Our sales representative will contact you shortly."}
+                </p>
+                {state.enquiryId && state.enquiryId !== "ENQ-FAKE" && (
+                  <p className="text-xs text-ink/60 dark:text-chrome-text/60">
+                    Your enquiry ID: <span className="font-mono font-semibold">{state.enquiryId}</span>
+                  </p>
+                )}
+                {showWhatsAppNote && (
+                  <p className="text-xs text-brand-secondary dark:text-brand-secondary-light">
+                    We&apos;ve also sent a confirmation to your WhatsApp.
+                  </p>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onClick={handleSendAnother}
+                  className="mt-2 w-full sm:w-auto"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  Send another enquiry
+                </Button>
+              </div>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.form
+            key={`form-${formResetKey}`}
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            ref={formRef}
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
+            className="space-y-4"
+            aria-describedby={state.status === "error" ? "form-error" : undefined}
+          >
+            {/* Honeypot field — visually hidden, never visible to real users */}
+            <div
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                left: "-9999px",
+                width: "1px",
+                height: "1px",
+                overflow: "hidden",
+              }}
+            >
+              <label htmlFor="company">Company (do not fill)</label>
+              <input
+                type="text"
+                id="company"
+                tabIndex={-1}
+                autoComplete="off"
+                {...register("company")}
+              />
+            </div>
 
-      <div>
-        <label htmlFor="requirement" className="mb-1 block text-sm font-medium text-ink">
-          Requirement
-        </label>
-        <select
-          id="requirement"
-          name="requirement"
-          className="w-full rounded-sm border border-brand-primary/30 bg-raised px-3 py-2 text-sm text-ink focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary"
-        >
-          <option value="">Select requirement</option>
-          <option value="site-visit">Schedule a site visit</option>
-          <option value="pricing">Price details</option>
-          <option value="brochure">Brochure / floor plans</option>
-          <option value="other">Other</option>
-        </select>
-      </div>
+            <Field
+              label="Full Name"
+              error={errors.fullName?.message}
+              required
+              autoComplete="name"
+              placeholder="Your full name"
+              register={register("fullName")}
+            />
 
-      <Field label="Message" name="message" type="textarea" placeholder="Tell us about your requirements..." />
+            <Field
+              label="Phone Number"
+              type="tel"
+              error={errors.phone?.message}
+              required
+              autoComplete="tel"
+              placeholder="9876543210"
+              register={register("phone")}
+              onInput={(e) => {
+                const el = e.currentTarget;
+                el.value = digitsOnly(el.value, 12);
+              }}
+            />
 
-      <div>
-        <label className="mb-1 block text-sm font-medium text-ink">Preferred contact method</label>
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4 text-sm text-ink">
-          <label className="flex items-center gap-2"><input type="radio" name="contactMethod" value="phone" defaultChecked /> Phone</label>
-          <label className="flex items-center gap-2"><input type="radio" name="contactMethod" value="whatsapp" /> WhatsApp</label>
-          <label className="flex items-center gap-2"><input type="radio" name="contactMethod" value="email" /> Email</label>
-        </div>
-      </div>
+            <div>
+              <Field
+                label="WhatsApp Number"
+                type="tel"
+                error={errors.whatsapp?.message}
+                autoComplete="tel"
+                placeholder="9876543210"
+                register={register("whatsapp")}
+                onInput={(e) => {
+                  const el = e.currentTarget;
+                  el.value = digitsOnly(el.value, 12);
+                }}
+              />
+              {showWhatsAppOptIn && (
+                <div className="mt-3">
+                  <label className="flex items-start gap-2 text-sm text-ink dark:text-chrome-text cursor-pointer">
+                    <input
+                      type="checkbox"
+                      className="mt-0.5 h-4 w-4 rounded-sm border-brand-primary/30 accent-brand-secondary"
+                      {...register("whatsappOptIn")}
+                    />
+                    <span>
+                      I&apos;d like to receive updates and confirmation via WhatsApp
+                    </span>
+                  </label>
+                </div>
+              )}
+            </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <Field label="Preferred date" name="preferredDate" type="date" />
-        <Field label="Preferred time" name="preferredTime" type="time" />
-      </div>
+            <Field
+              label="Email"
+              type="email"
+              error={errors.email?.message}
+              autoComplete="email"
+              placeholder="you@example.com"
+              register={register("email")}
+            />
 
-      {state.status === "error" && (
-        <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-          {state.message ?? "Something went wrong."}
-        </p>
-      )}
-      {state.status === "success" && (
-        <p className="rounded-lg border border-brand-primary/30 bg-brand-primary/10 p-3 text-sm text-ink">
-          {state.message}
-        </p>
-      )}
+            <div>
+              <label htmlFor="requirement" className="mb-1 block text-sm font-medium text-ink">
+                Requirement <span className="text-red-500">*</span>
+              </label>
+              <select
+                id="requirement"
+                aria-invalid={!!errors.requirement}
+                aria-describedby={errors.requirement ? "requirement-error" : undefined}
+                className="w-full rounded-sm border border-brand-primary/30 bg-raised px-3 py-2 text-sm text-ink focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary dark:border-chrome-text/20 dark:placeholder:text-chrome-text/40 dark:focus:border-brand-secondary dark:focus:ring-brand-secondary"
+                {...register("requirement")}
+              >
+                <option value="">Select requirement</option>
+                <option value="site-visit">Schedule a site visit</option>
+                <option value="pricing">Price details</option>
+                <option value="brochure">Brochure / floor plans</option>
+                <option value="other">Other</option>
+              </select>
+              {errors.requirement && (
+                <p id="requirement-error" className="mt-1 text-xs text-red-600" role="alert">
+                  {errors.requirement.message}
+                </p>
+              )}
+            </div>
 
-      <SubmitButton />
-    </form>
+            <Field
+              label="Message"
+              type="textarea"
+              error={errors.message?.message}
+              placeholder="Tell us about your requirements..."
+              register={register("message")}
+            />
+
+            <fieldset>
+              <legend className="mb-1 block text-sm font-medium text-ink">
+                Preferred contact method
+              </legend>
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4 text-sm text-ink">
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input type="radio" value="phone" className="h-4 w-4 cursor-pointer accent-brand-secondary" {...register("contactMethod")} />
+                  Phone
+                </label>
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input type="radio" value="whatsapp" className="h-4 w-4 cursor-pointer accent-brand-secondary" {...register("contactMethod")} />
+                  WhatsApp
+                </label>
+                <label className="flex cursor-pointer items-center gap-2">
+                  <input type="radio" value="email" className="h-4 w-4 cursor-pointer accent-brand-secondary" {...register("contactMethod")} />
+                  Email
+                </label>
+              </div>
+            </fieldset>
+
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Preferred date" type="date" register={register("preferredDate")} />
+              <Field label="Preferred time" type="time" register={register("preferredTime")} />
+            </div>
+
+            {state.status === "error" && (
+              <div
+                id="form-error"
+                role="alert"
+                aria-live="assertive"
+                className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-400"
+              >
+                {state.message ?? "Something went wrong."}
+              </div>
+            )}
+
+            <Button
+              type="submit"
+              disabled={isPending}
+              className="w-full"
+              size="lg"
+              aria-busy={isPending}
+            >
+              {isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Submitting...
+                </>
+              ) : (
+                "Submit Enquiry"
+              )}
+            </Button>
+          </motion.form>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
 
+// ---------------------------------------------------------------------------
+// Field component (reusable input/textarea with label + error)
+// ---------------------------------------------------------------------------
+
 function Field({
   label,
-  name,
   type = "text",
   required,
   placeholder,
   error,
+  autoComplete,
+  register,
+  onInput,
 }: {
   label: string;
-  name: string;
   type?: string;
   required?: boolean;
   placeholder?: string;
   error?: string;
+  autoComplete?: string;
+  register: UseFormRegisterReturn;
+  onInput?: (e: React.FormEvent<HTMLInputElement>) => void;
 }) {
   const inputClass =
     "w-full rounded-sm border border-brand-primary/30 bg-raised px-3 py-2 text-sm text-ink placeholder:text-ink/40 focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary dark:border-chrome-text/20 dark:placeholder:text-chrome-text/40 dark:focus:border-brand-secondary dark:focus:ring-brand-secondary";
+
+  const errorId = error ? `${label.toLowerCase().replace(/\s+/g, "-")}-error` : undefined;
+
   return (
     <div>
-      <label htmlFor={name} className="mb-1 block text-sm font-medium text-ink">
+      <label htmlFor={register.name} className="mb-1 block text-sm font-medium text-ink">
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       {type === "textarea" ? (
-        <textarea id={name} name={name} rows={4} required={required} placeholder={placeholder} className={inputClass} />
+        <textarea
+          id={register.name}
+          rows={4}
+          placeholder={placeholder}
+          className={inputClass}
+          aria-invalid={!!error}
+          aria-describedby={errorId}
+          {...register}
+        />
       ) : (
-        <input id={name} name={name} type={type} required={required} placeholder={placeholder} className={inputClass} />
+        <input
+          id={register.name}
+          type={type}
+          placeholder={placeholder}
+          className={inputClass}
+          autoComplete={autoComplete}
+          aria-invalid={!!error}
+          aria-describedby={errorId}
+          onInput={onInput}
+          {...register}
+        />
       )}
-      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+      {error && (
+        <p id={errorId} className="mt-1 text-xs text-red-600" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
