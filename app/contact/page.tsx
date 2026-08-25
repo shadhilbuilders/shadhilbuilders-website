@@ -1,10 +1,14 @@
-import type { Metadata } from "next";
-import { Phone, Mail, Globe, MapPin, MessageCircle } from "lucide-react";
-import { buildMetadata } from "@/lib/seo";
+
+import Link from "next/link";
+import { Phone, Mail, Globe, MapPin } from "lucide-react";
 import { site, telUrl, whatsappUrl } from "@/lib/site";
+import { CallPhoneDialog } from "@/components/call-phone-dialog";
 import { LeadForm } from "@/components/lead-form";
 import { Button } from "@/components/ui/button";
-import { CallPhoneDialog } from "@/components/call-phone-dialog";
+
+import { MessageCircle } from "lucide-react";
+import { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
   title: "Contact",
@@ -28,16 +32,30 @@ export default function ContactPage() {
           <div>
             <ContactBlock icon={<Phone className="h-5 w-5" />} title="Call Us">
               {site.phones.map((phone) => (
-                <a key={phone} href={telUrl(phone)} className="block text-ink hover:text-brand-primary">
+                <a
+                  key={phone}
+                  href={telUrl(phone)}
+                  className="block text-ink hover:text-brand-primary dark:hover:text-brand-secondary"
+                >
                   {phone}
                 </a>
               ))}
             </ContactBlock>
             <ContactBlock icon={<Mail className="h-5 w-5" />} title="Email">
-              <a href={`mailto:${site.email}`} className="text-ink hover:text-brand-primary">{site.email}</a>
+              <a
+                href={`mailto:${site.email}`}
+                className="text-ink hover:text-brand-primary dark:hover:text-brand-secondary"
+              >
+                {site.email}
+              </a>
             </ContactBlock>
             <ContactBlock icon={<Globe className="h-5 w-5" />} title="Website">
-              <a href={site.url} target="_blank" rel="noopener noreferrer" className="text-ink hover:text-brand-primary">
+              <a
+                href={site.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-ink hover:text-brand-primary dark:hover:text-brand-secondary"
+              >
                 {site.url.replace("https://", "")}
               </a>
             </ContactBlock>
@@ -48,9 +66,15 @@ export default function ContactPage() {
               <p>{site.addresses.uaeBranch}</p>
             </ContactBlock>
             <div className="flex flex-wrap gap-3">
-              <CallPhoneDialog label="Call Now" variant="dark" icon={<Phone className="h-4 w-4" />} />
+              <CallPhoneDialog
+                label="Call Now"
+                variant="dark"
+                icon={<Phone className="h-4 w-4" />}
+              />
               <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                <Button variant="whatsapp"><MessageCircle className="h-4 w-4" /> WhatsApp</Button>
+                <Button variant="whatsapp" className="w-full sm:w-auto">
+                  <MessageCircle className="h-4 w-4" /> WhatsApp
+                </Button>
               </a>
             </div>
           </div>
@@ -77,7 +101,7 @@ function ContactBlock({
   return (
     <div className="mb-8">
       <h3 className="mb-3 flex items-center gap-2 text-lg font-semibold text-ink">
-        <span className="text-brand-primary">{icon}</span> {title}
+        <span className="text-brand-primary dark:text-brand-secondary">{icon}</span> {title}
       </h3>
       <div className="space-y-1 text-sm text-ink/80">{children}</div>
     </div>

@@ -21,7 +21,7 @@ export function FaqAccordion({ items }: { items: { question: string; answer: str
             >
               {item.question}
               <ChevronDown
-                className={cn("h-4 w-4 shrink-0 text-brand-primary transition-transform", isOpen && "rotate-180")}
+                className={cn("h-4 w-4 shrink-0 text-brand-primary dark:text-brand-secondary transition-transform", isOpen && "rotate-180")}
               />
             </button>
             {isOpen && (

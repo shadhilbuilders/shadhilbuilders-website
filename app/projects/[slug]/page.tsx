@@ -225,7 +225,7 @@ export default async function ProjectPage({
               ariaLabel="Open call dialog"
             />
             <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-              <Button size="lg" variant="whatsapp" className="h-14 px-8 text-base">
+              <Button size="lg" variant="whatsapp" className="w-full sm:w-auto h-14 px-8 text-base">
                 <MessageCircle className="h-5 w-5" /> WhatsApp
               </Button>
             </a>
@@ -257,7 +257,7 @@ export default async function ProjectPage({
                 {project.highlights.map((h) => (
                   <div key={h.title} className="rounded-lg border border-brand-primary/20 bg-surface p-4">
                     <p className="flex items-center gap-2 font-medium text-ink">
-                      <Check className="h-4 w-4 shrink-0 text-brand-primary" /> {h.title}
+                      <Check className="h-4 w-4 shrink-0 text-brand-primary dark:text-brand-secondary" /> {h.title}
                     </p>
                     {h.description && <p className="mt-1 text-xs text-ink/70">{h.description}</p>}
                   </div>
@@ -432,7 +432,7 @@ export default async function ProjectPage({
               <ul className="space-y-2">
                 {project.included.map((i) => (
                   <li key={i} className="flex items-center gap-2 text-ink/80">
-                    <Check className="h-4 w-4 text-brand-primary" /> {i}
+                    <Check className="h-4 w-4 text-brand-primary dark:text-brand-secondary" /> {i}
                   </li>
                 ))}
               </ul>
@@ -461,7 +461,7 @@ export default async function ProjectPage({
               return (
                 <Card key={cat.category}>
                   <CardContent>
-                    <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-brand-primary">
+                    <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-brand-primary dark:text-brand-secondary">
                       <span className="inline-flex size-7 items-center justify-center rounded-full border border-brand-primary/40 bg-raised text-brand-primary dark:bg-chrome-soft dark:text-brand-secondary-light">
                         <Icon className="h-3.5 w-3.5" />
                       </span>
@@ -510,7 +510,7 @@ export default async function ProjectPage({
                   <h3 className="mb-2 font-medium text-ink">{doc.name}</h3>
                   <p className="mb-4 text-sm text-ink/70">{doc.description}</p>
                   {doc.file ? (
-                    <a href={doc.file} download className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary">
+                    <a href={doc.file} download className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary dark:text-brand-secondary">
                       <Download className="h-4 w-4" /> Download
                     </a>
                   ) : (
@@ -528,7 +528,7 @@ export default async function ProjectPage({
               <p className="text-sm text-ink/70">Full colour brochure with floor plans, specifications, and amenities.</p>
             </div>
             <a
-              href="/Shadhil_Metro_Heights_Luxury_Villas_(5).pdf"
+              href="/Shadhil_Metro_Heights_Luxury_Villas.pdf"
               download
               className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-brand-primary px-6 text-sm font-medium text-on-brand transition-colors hover:bg-brand-primary-dark"
             >
@@ -555,9 +555,9 @@ export default async function ProjectPage({
                   const Icon = connectivityIcon(c.name);
                   return (
                     <div key={c.name} className="flex flex-col items-center gap-2 rounded-lg border border-brand-primary/40 bg-surface p-4 text-center">
-                      <Icon className="h-5 w-5 text-brand-primary" />
+                      <Icon className="h-5 w-5 text-brand-primary dark:text-brand-secondary" />
                       <p className="text-sm font-medium text-ink">{c.name}</p>
-                      <p className="font-mono text-sm text-brand-primary">{c.distance}</p>
+                      <p className="font-mono text-sm text-brand-primary dark:text-brand-secondary">{c.distance}</p>
                     </div>
                   );
                 })}
@@ -573,13 +573,13 @@ export default async function ProjectPage({
                 return (
                   <Card key={n.category}>
                     <CardContent>
-                      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-brand-primary">
+                      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-brand-primary dark:text-brand-secondary">
                         <CatIcon className="h-4 w-4" /> {n.category}
                       </h3>
                       <ul className="space-y-1.5">
                         {n.items.map((item) => (
                           <li key={item} className="flex items-center gap-2 text-sm text-ink/80">
-                            <Check className="h-3.5 w-3.5 shrink-0 text-brand-primary" /> {item}
+                            <Check className="h-3.5 w-3.5 shrink-0 text-brand-primary dark:text-brand-secondary" /> {item}
                           </li>
                         ))}
                       </ul>

@@ -82,7 +82,7 @@ export function CallPhoneDialog({
 
   const variantClass =
     variant === "outline"
-      ? "border border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-on-brand dark:border-chrome-text dark:text-chrome-text dark:hover:bg-chrome-text dark:hover:text-chrome"
+      ? "border border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-on-brand dark:border-brand-secondary dark:text-brand-secondary dark:hover:bg-brand-secondary dark:hover:text-on-brand"
       : variant === "dark"
       ? "bg-brand-primary text-on-brand hover:bg-brand-primary-dark"
       : "bg-brand-secondary text-on-brand hover:bg-brand-secondary-dark";
@@ -103,6 +103,7 @@ export function CallPhoneDialog({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={ariaLabel ?? `Call ${site.name}`}
+        autoFocus={false}
         className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 ${variantClass} ${sizeClass} ${className}`}
       >
         {icon ?? <Phone className="h-4 w-4" />}
@@ -177,7 +178,7 @@ export function CallPhoneDialog({
           margin: auto;
         }
         .call-dialog::backdrop {
-          background-color: rgba(0, 26, 76, 0.7);
+          background-color: rgba(0, 0, 0, 0.6);
           backdrop-filter: blur(8px);
           -webkit-backdrop-filter: blur(8px);
         }
