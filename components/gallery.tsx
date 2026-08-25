@@ -75,14 +75,15 @@ export function Gallery({
             aria-label={`View ${img.alt}`}
             aria-haspopup="dialog"
           >
-            <Image
-              src={img.src}
-              alt={img.alt}
-              width={400}
-              height={256}
-              sizes="(max-width: 768px) 50vw, 33vw"
-              className="h-48 w-full object-cover transition-transform duration-500 group-hover:scale-105 md:h-64"
-            />
+            <div className="relative h-48 w-full overflow-hidden md:h-64">
+              <Image
+                src={img.src}
+                alt={img.alt}
+                fill
+                sizes="(max-width: 768px) 50vw, 33vw"
+                className="object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
             <span className="absolute bottom-2 left-2 rounded-sm bg-chrome/70 px-2 py-0.5 text-[10px] uppercase tracking-wide text-chrome-text">
               {img.category}
             </span>
@@ -114,14 +115,16 @@ export function Gallery({
           >
             <ChevronLeft className="h-6 w-6" />
           </button>
-          <div className="relative max-h-[85vh] max-w-full" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="relative h-[85vh] w-full max-w-full"
+            onClick={(e) => e.stopPropagation()}
+          >
             <Image
               src={images[active].src}
               alt={images[active].alt}
-              width={1200}
-              height={800}
+              fill
               sizes="100vw"
-              className="max-h-[85vh] max-w-full rounded-sm object-contain"
+              className="object-contain"
               priority
             />
           </div>

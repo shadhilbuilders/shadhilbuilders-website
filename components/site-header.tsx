@@ -88,14 +88,22 @@ export function SiteHeader() {
           {/* Desktop nav */}
           <nav
             aria-label="Primary"
-            className="hidden items-center gap-7 text-sm text-ink/80 lg:flex"
+            className={`hidden items-center gap-7 text-sm lg:flex ${
+              transparent
+                ? "text-chrome-text"
+                : "text-ink/80"
+            }`}
           >
             {nav.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`transition-colors hover:text-brand-primary ${
-                  pathname === item.href ? "text-brand-primary" : ""
+                className={`transition-colors hover:text-brand-primary dark:hover:text-brand-secondary ${
+                  pathname === item.href
+                    ? "text-brand-primary dark:text-brand-secondary"
+                    : transparent
+                    ? "text-chrome-text/90 hover:text-chrome-text"
+                    : ""
                 }`}
               >
                 {item.label}
@@ -127,7 +135,7 @@ export function SiteHeader() {
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
               aria-controls="mobile-menu"
-              className="inline-flex size-9 items-center justify-center rounded-sm border border-brand-primary/60 text-brand-primary transition-colors hover:bg-brand-primary hover:text-on-brand dark:border-chrome-text/40 dark:text-chrome-text dark:hover:bg-chrome-text dark:hover:text-chrome lg:hidden"
+              className="inline-flex size-9 items-center justify-center rounded-sm border border-brand-primary/60 text-brand-primary transition-colors hover:bg-brand-primary hover:text-on-brand dark:border-brand-secondary/40 dark:text-brand-secondary dark:hover:bg-brand-secondary dark:hover:text-on-brand lg:hidden"
             >
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -182,8 +190,8 @@ export function SiteHeader() {
                   tabIndex={open ? 0 : -1}
                   className={`block rounded-sm px-4 py-3 text-base transition-colors hover:bg-surface hover:text-brand-primary ${
                     pathname === item.href
-                      ? "text-brand-primary"
-                      : "text-ink"
+                      ? "text-brand-primary dark:text-brand-secondary"
+                      : "text-ink dark:text-chrome-text"
                   }`}
                 >
                   {item.label}

@@ -11,7 +11,7 @@ const buttonVariants = cva(
         default: "bg-brand-secondary text-on-brand hover:bg-brand-secondary-dark",
         dark: "bg-brand-primary text-on-brand hover:bg-brand-primary-dark",
         // Outline - navy primary border, fills on hover.
-        outline: "border border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-on-brand dark:border-chrome-text dark:text-chrome-text dark:hover:bg-chrome-text dark:hover:text-chrome",
+        outline: "border border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-on-brand dark:border-brand-secondary dark:text-brand-secondary dark:hover:bg-brand-secondary dark:hover:text-on-brand",
         ghost: "text-ink hover:bg-surface",
         whatsapp: "bg-[#25d366] text-white hover:opacity-90",
       },

@@ -26,7 +26,7 @@ export function ProjectCard({ project }: { project: Project }) {
       <CardContent className="space-y-3">
         <h3 className="font-serif text-xl text-ink">{project.name}</h3>
         <p className="flex items-center gap-1.5 text-sm text-ink/70">
-          <MapPin className="h-4 w-4 text-brand-primary" /> {project.location}
+          <MapPin className="h-4 w-4 text-brand-primary dark:text-brand-secondary" /> {project.location}
         </p>
         <div className="flex flex-wrap gap-2 text-xs">
           {project.stats.slice(0, 3).map((s) => (
@@ -37,7 +37,7 @@ export function ProjectCard({ project }: { project: Project }) {
         </div>
         <Link
           href={`/projects/${project.slug}`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary hover:text-brand-secondary-dark"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary hover:text-brand-secondary dark:text-chrome-text dark:hover:text-brand-secondary"
         >
           View Project <ArrowRight className="h-4 w-4" />
         </Link>

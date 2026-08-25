@@ -173,7 +173,7 @@ export default function VillasInTambaramGuide() {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-14 items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-chrome-text/60 bg-transparent px-8 text-base font-medium text-chrome-text transition-colors hover:bg-chrome-text hover:text-brand-primary"
+              className="inline-flex w-full sm:w-auto h-14 items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-chrome-text/60 bg-transparent px-8 text-base font-medium text-chrome-text transition-colors hover:bg-chrome-text hover:text-brand-primary"
             >
               <MessageCircle className="h-5 w-5" /> WhatsApp
             </a>

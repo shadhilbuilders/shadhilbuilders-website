@@ -89,7 +89,7 @@ export default function HomePage() {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-14 items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-chrome-text/60 bg-transparent px-8 text-base font-medium text-chrome-text transition-colors hover:bg-chrome-text hover:text-brand-primary"
+                className="inline-flex w-full sm:w-auto h-14 items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-chrome-text/60 bg-transparent px-8 text-base font-medium text-chrome-text transition-colors hover:bg-chrome-text hover:text-brand-primary"
               >
                 <MessageCircle className="h-5 w-5" /> WhatsApp
               </a>
@@ -198,7 +198,7 @@ export default function HomePage() {
             )}
             <div>
               <p className="mb-6 flex items-center gap-2 text-sm font-medium uppercase tracking-wide text-ink/60">
-                <MapPin className="h-4 w-4 text-brand-primary" /> {featured?.location}
+                <MapPin className="h-4 w-4 text-brand-primary dark:text-brand-secondary" /> {featured?.location}
               </p>
               <p className="mb-8 text-lg leading-relaxed text-ink/80">{featured?.description}</p>
               <ul className="mb-10 space-y-3">
@@ -288,17 +288,17 @@ export default function HomePage() {
               className="group flex flex-col items-center gap-4 text-center"
               aria-label="Follow Shadhil Builders on Instagram"
             >
-              <div className="overflow-hidden rounded-md bg-surface p-4">
+              <div className="relative h-48 w-48 overflow-hidden rounded-md bg-surface p-4">
                 <Image
                   src={site.social.instagramQrSrc}
                   alt="Instagram QR code - Shadhil Builders"
-                  width={200}
-                  height={200}
-                  className="h-48 w-48 object-contain"
+                  fill
+                  sizes="192px"
+                  className="object-contain p-4"
                 />
               </div>
               <div className="flex items-center gap-2 text-base font-medium text-ink">
-                <InstagramIcon className="h-5 w-5 text-brand-primary" />
+                <InstagramIcon className="h-5 w-5 text-brand-primary dark:text-brand-secondary" />
                 <span>Instagram</span>
               </div>
               <p className="text-xs text-ink/60">@shadhilbuilders</p>
@@ -311,24 +311,24 @@ export default function HomePage() {
               className="group flex flex-col items-center gap-4 text-center"
               aria-label="Follow Shadhil Builders on Facebook"
             >
-              <div className="flex h-56 w-full items-center justify-center rounded-md bg-surface p-4">
+              <div className="relative h-48 w-48 overflow-hidden rounded-md bg-surface p-4">
                 {site.social.facebookQrSrc ? (
                   <Image
                     src={site.social.facebookQrSrc}
                     alt="Facebook QR code - Shadhil Builders"
-                    width={200}
-                    height={200}
-                    className="h-48 w-48 object-contain"
+                    fill
+                    sizes="192px"
+                    className="object-contain p-4"
                   />
                 ) : (
-                  <div className="flex flex-col items-center gap-2 text-ink/40">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-ink/40">
                     <FacebookIcon className="h-12 w-12" />
                     <span className="text-[10px] uppercase tracking-wide">QR coming soon</span>
                   </div>
                 )}
               </div>
               <div className="flex items-center gap-2 text-base font-medium text-ink">
-                <FacebookIcon className="h-5 w-5 text-brand-primary" />
+                <FacebookIcon className="h-5 w-5 text-brand-primary dark:text-brand-secondary" />
                 <span>Facebook</span>
               </div>
               <p className="text-xs text-ink/60">Shadhil Builders</p>

@@ -38,11 +38,11 @@ export function CookieConsent() {
         <p className="text-sm text-ink/80">
           We use cookies to improve your experience and analyze site traffic.
           By clicking "Accept", you consent to the use of cookies under the{" "}
-          <Link href="/privacy" className="underline-offset-4 hover:underline text-brand-primary">
+          <Link href="/privacy" className="underline-offset-4 hover:underline text-brand-primary dark:text-brand-secondary">
             Privacy Policy
           </Link>
           . See our{" "}
-          <Link href="/disclaimer" className="underline-offset-4 hover:underline text-brand-primary">
+          <Link href="/disclaimer" className="underline-offset-4 hover:underline text-brand-primary dark:text-brand-secondary">
             Disclaimer
           </Link>{" "}
           for more details.

@@ -14,7 +14,7 @@ export default function ProjectsPage() {
     <section className="px-4 pt-28 pb-16 sm:px-6 sm:pt-32 sm:pb-24 md:pt-36 md:pb-32">
       <div className="mx-auto max-w-7xl">
         <div className="mb-12 text-center">
-          <p className="mb-3 text-sm uppercase tracking-[0.2em] text-brand-primary">Our Projects</p>
+          <p className="mb-3 text-sm uppercase tracking-[0.2em] text-brand-primary dark:text-brand-secondary">Our Projects</p>
           <h1 className="text-4xl font-serif font-semibold text-ink md:text-5xl">Projects</h1>
           <p className="mx-auto mt-4 max-w-2xl text-ink/70">
             Premium residential developments designed for comfort, privacy, and lasting quality.

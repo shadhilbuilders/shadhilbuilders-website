@@ -16,7 +16,7 @@ export function SiteFooter() {
                 width={1240}
                 height={369}
                 className="h-12 w-auto sm:h-14"
-              />
+                />
             </span>
             <p className="text-sm leading-relaxed text-chrome-text/70">
               {site.experienceYears} years of building premium residential spaces across Tamil Nadu.
