@@ -3,13 +3,15 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-brand-gold text-on-gold hover:bg-brand-gold-dark hover:text-chrome-text",
-        dark: "bg-chrome text-chrome-text hover:bg-chrome-soft",
-        outline: "border border-brand-gold/60 text-brand-gold hover:bg-brand-gold hover:text-on-gold",
+        // Solid primary CTA - green (secondary) for contrast on white.
+        default: "bg-brand-secondary text-on-brand hover:bg-brand-secondary-dark",
+        dark: "bg-brand-primary text-on-brand hover:bg-brand-primary-dark",
+        // Outline - navy primary border, fills on hover.
+        outline: "border border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-on-brand dark:border-chrome-text dark:text-chrome-text dark:hover:bg-chrome-text dark:hover:text-chrome",
         ghost: "text-ink hover:bg-surface",
         whatsapp: "bg-[#25d366] text-white hover:opacity-90",
       },

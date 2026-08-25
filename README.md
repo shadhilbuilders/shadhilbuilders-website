@@ -1,4 +1,4 @@
-# Shadhil Builders & Constructions — Website
+# Shadhil Builders & Constructions - Website
 
 Production Next.js website for Shadhil Builders & Constructions, a Chennai-based
 residential builder. The site showcases the flagship project **Shadhil Metro Heights**
@@ -83,7 +83,7 @@ no-ops unless `window.gtag` exists. To enable GA4/GTM, add the tag script in
 
 1. Push this repo to GitHub.
 2. Import it in Vercel. Framework preset "Next.js" is auto-detected.
-3. The canonical domain is `https://shadhilbuilders.com` (set in `lib/site.ts`).
+3. The canonical domain is `https://shadhilbuilders.in` (set in `lib/site.ts`).
 
 ## Placeholders to confirm before launch
 

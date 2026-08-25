@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 export interface HeroSlide {
   src: string;
   alt: string;
+  width?: number;
+  height?: number;
 }
 
 interface HeroSliderProps {
@@ -47,41 +48,52 @@ export function HeroSlider({
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* Slides stack: every slide is rendered, opacity gates visibility. */}
-      {slides.map((s, i) => (
-        <div
-          key={s.src}
-          aria-hidden={i !== active}
-          className={`absolute inset-0 transition-opacity duration-[1500ms] ease-in-out ${
-            i === active ? "opacity-100" : "opacity-0"
-          }`}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={s.src}
-            alt={i === active ? s.alt : ""}
-            className="h-full w-full object-cover"
-          />
-        </div>
-      ))}
+      {/* Slides stack: every slide is rendered, opacity gates visibility.
+          Only the active slide and the next one are eagerly loaded; the
+          rest use loading="lazy" to avoid downloading off-screen images. */}
+      {slides.map((s, i) => {
+        const isActive = i === active;
+        const isNext = i === (active + 1) % slides.length;
+        const isPrev = i === (active - 1 + slides.length) % slides.length;
+        const priority = isActive || isNext || isPrev;
+        return (
+          <div
+            key={s.src}
+            aria-hidden={!isActive}
+            className={`absolute inset-0 transition-opacity duration-[1500ms] ease-in-out ${
+              isActive ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            <Image
+              src={s.src}
+              alt={isActive ? s.alt : ""}
+              fill
+              sizes="100vw"
+              priority={priority}
+              className="h-full w-full object-cover"
+            />
+          </div>
+        );
+      })}
 
-      {/* Single dark gradient on top of all slides for legibility. */}
+      {/* Single dark gradient on top of all slides for legibility.
+          Kept light - the page adds its own directional gradient for text. */}
       <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-chrome/95 via-chrome/60 to-chrome/30"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-chrome/60 via-chrome/20 to-transparent"
         style={{ opacity: overlay / 100 }}
       />
 
       {/* Content */}
       <div className="relative z-10">{children}</div>
 
-      {/* Controls — only when more than one slide. */}
+      {/* Controls - only when more than one slide. */}
       {slides.length > 1 && (
         <>
           <button
             type="button"
             aria-label="Previous slide"
             onClick={() => go(active - 1)}
-            className="absolute left-4 top-1/2 z-20 -translate-y-1/2 inline-flex size-10 items-center justify-center rounded-full bg-chrome/30 text-chrome-text backdrop-blur-sm transition-colors hover:bg-brand-gold hover:text-on-gold"
+            className="absolute left-4 top-1/2 z-20 -translate-y-1/2 inline-flex size-10 items-center justify-center rounded-full bg-chrome/30 text-chrome-text backdrop-blur-sm transition-colors hover:bg-brand-primary hover:text-on-brand"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -89,7 +101,7 @@ export function HeroSlider({
             type="button"
             aria-label="Next slide"
             onClick={() => go(active + 1)}
-            className="absolute right-4 top-1/2 z-20 -translate-y-1/2 inline-flex size-10 items-center justify-center rounded-full bg-chrome/30 text-chrome-text backdrop-blur-sm transition-colors hover:bg-brand-gold hover:text-on-gold"
+            className="absolute right-4 top-1/2 z-20 -translate-y-1/2 inline-flex size-10 items-center justify-center rounded-full bg-chrome/30 text-chrome-text backdrop-blur-sm transition-colors hover:bg-brand-primary hover:text-on-brand"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
@@ -104,7 +116,7 @@ export function HeroSlider({
                 onClick={() => go(i)}
                 className={`h-2 rounded-full transition-all ${
                   i === active
-                    ? "w-8 bg-brand-gold"
+                    ? "w-8 bg-brand-primary"
                     : "w-2 bg-chrome-text/50 hover:bg-chrome-text/80"
                 }`}
               />

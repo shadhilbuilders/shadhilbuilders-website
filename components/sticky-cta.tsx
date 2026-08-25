@@ -2,17 +2,19 @@
 
 import Link from "next/link";
 import { Phone, MessageCircle, CalendarClock } from "lucide-react";
-import { site, telUrl, whatsappUrl } from "@/lib/site";
+import { whatsappUrl } from "@/lib/site";
+import { CallPhoneDialog } from "@/components/call-phone-dialog";
 
 export function StickyMobileCTA() {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-3 border-t border-brand-gold/30 bg-chrome/95 text-chrome-text backdrop-blur md:hidden">
-      <a
-        href={telUrl(site.phones[0])}
-        className="flex flex-col items-center justify-center gap-1 py-3 text-[11px] font-medium hover:bg-chrome-soft"
-      >
-        <Phone className="h-5 w-5" /> Call
-      </a>
+    <div className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-3 border-t border-brand-primary/30 bg-chrome/95 text-chrome-text backdrop-blur md:hidden">
+      <CallPhoneDialog
+        label="Call"
+        variant="outline"
+        icon={<Phone className="h-5 w-5" />}
+        className="h-auto w-full flex-col items-center justify-center gap-1 rounded-none border-0 bg-transparent py-3 text-[11px] font-medium text-chrome-text hover:bg-chrome-soft"
+        ariaLabel="Open call dialog"
+      />
       <a
         href={whatsappUrl}
         target="_blank"
@@ -23,7 +25,7 @@ export function StickyMobileCTA() {
       </a>
       <Link
         href="/contact"
-        className="flex flex-col items-center justify-center gap-1 bg-brand-gold py-3 text-[11px] font-semibold text-on-gold hover:bg-brand-gold-dark hover:text-chrome-text"
+        className="flex flex-col items-center justify-center gap-1 bg-brand-primary py-3 text-[11px] font-semibold text-on-brand hover:bg-brand-secondary-dark hover:text-chrome-text"
       >
         <CalendarClock className="h-5 w-5" /> Enquire
       </Link>

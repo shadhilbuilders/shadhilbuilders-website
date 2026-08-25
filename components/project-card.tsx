@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { MapPin, ArrowRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Project } from "@/lib/projects";
@@ -7,17 +8,17 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <Card className="group overflow-hidden transition-shadow hover:shadow-[0_0_30px_rgba(200,164,92,0.15)]">
       <div className="relative h-56 overflow-hidden bg-surface">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         {project.heroImage && (
-          <img
+          <Image
             src={project.heroImage}
-            alt={project.name}
-            loading="lazy"
+            alt={`${project.name} - ${project.location}`}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         )}
         {project.status && (
-          <span className="absolute left-3 top-3 rounded-sm bg-brand-gold px-2 py-0.5 text-xs font-semibold text-on-gold">
+          <span className="absolute left-3 top-3 z-10 rounded-sm bg-brand-primary px-2 py-0.5 text-xs font-semibold text-on-brand">
             {project.status}
           </span>
         )}
@@ -25,7 +26,7 @@ export function ProjectCard({ project }: { project: Project }) {
       <CardContent className="space-y-3">
         <h3 className="font-serif text-xl text-ink">{project.name}</h3>
         <p className="flex items-center gap-1.5 text-sm text-ink/70">
-          <MapPin className="h-4 w-4 text-brand-gold" /> {project.location}
+          <MapPin className="h-4 w-4 text-brand-primary" /> {project.location}
         </p>
         <div className="flex flex-wrap gap-2 text-xs">
           {project.stats.slice(0, 3).map((s) => (
@@ -36,7 +37,7 @@ export function ProjectCard({ project }: { project: Project }) {
         </div>
         <Link
           href={`/projects/${project.slug}`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-gold hover:text-brand-gold-dark"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary hover:text-brand-secondary-dark"
         >
           View Project <ArrowRight className="h-4 w-4" />
         </Link>

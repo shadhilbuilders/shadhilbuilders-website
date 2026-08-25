@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
   MapPin, Phone, MessageCircle, Check, X, ArrowRight, Download, Navigation,
@@ -13,21 +14,22 @@ import {
 } from "lucide-react";
 import { getProject, projects } from "@/lib/projects";
 import { buildMetadata } from "@/lib/seo";
-import { site, telUrl, whatsappUrl } from "@/lib/site";
+import { site, whatsappUrl } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Gallery } from "@/components/gallery";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { LeadForm } from "@/components/lead-form";
 import { HeroSlider, type HeroSlide } from "@/components/hero-slider";
+import { CallPhoneDialog } from "@/components/call-phone-dialog";
 
 const projectHeroSlides: HeroSlide[] = [
-  { src: "/ai/hero-villa-exterior.png", alt: "Premium modern villas at Shadhil Metro Heights" },
-  { src: "/ai/hero-slider-1-twilight.png", alt: "Shadhil Metro Heights villas at twilight" },
-  { src: "/ai/hero-slider-2-aerial.png", alt: "Aerial view of the gated villa community" },
-  { src: "/ai/hero-slider-3-pool.png", alt: "Resort-style swimming pool and clubhouse" },
-  { src: "/ai/hero-slider-4-interior.png", alt: "Spacious luxury villa living room" },
-  { src: "/ai/hero-slider-5-clubhouse.png", alt: "Premium clubhouse at the villa community" },
+  { src: "/brochure-source/Slide8.JPG", alt: "Shadhil Metro Heights villa streetscape in Mudichur Tambaram Chennai" },
+  { src: "/brochure-source/Slide6.JPG", alt: "Luxury villa exterior at Shadhil Metro Heights Tambaram" },
+  { src: "/brochure-source/Slide10.JPG", alt: "Premium bedroom interior in 3 to 5 BHK villa Shadhil Metro Heights" },
+  { src: "/brochure-source/Slide19.JPG", alt: "Spacious living room in Shadhil Metro Heights luxury villa Chennai" },
+  { src: "/brochure-source/Slide34.JPG", alt: "Clubhouse and amenities at Shadhil Metro Heights gated community Tambaram" },
+  { src: "/brochure-source/Slide41.JPG", alt: "Community amenities and landscaped gardens at Shadhil Metro Heights Chennai" },
 ];
 
 const villaIcons: Record<string, typeof BedDouble> = {
@@ -56,6 +58,11 @@ function amenityIcon(name: string) {
   if (n.includes("visitor")) return UserCheck;
   if (n.includes("surveillance")) return Camera;
   if (n.includes("secure") || n.includes("locked") || n.includes("community")) return Lock;
+  // New amenities (client brief Aug 2026)
+  if (n.includes("pergola") || n.includes("balcony")) return Sun;
+  if (n.includes("underground eb") || n.includes("eb")) return Plug;
+  if (n.includes("solar")) return Sun;
+  if (n.includes("private theatre") || n.includes("theatre") || n.includes("theater")) return Film;
   return ShieldCheck;
 }
 
@@ -115,7 +122,7 @@ export async function generateMetadata({
   if (!project) return {};
   return buildMetadata({
     title: project.name,
-    description: project.description ?? `${project.name} — ${project.location}`,
+    description: project.description ?? `${project.name} - ${project.location}`,
     path: `/projects/${project.slug}`,
   });
 }
@@ -138,62 +145,119 @@ export default async function ProjectPage({
     description: project.description,
   };
 
+  const faqJsonLd = project.faq
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: project.faq.map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: f.answer },
+        })),
+      }
+    : null;
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: site.url },
+      { "@type": "ListItem", position: 2, name: "Projects", item: `${site.url}/projects` },
+      { "@type": "ListItem", position: 3, name: project.name, item: `${site.url}/projects/${project.slug}` },
+    ],
+  };
+
+  const realEstateJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name: project.name,
+    url: `${site.url}/projects/${project.slug}`,
+    description: project.description,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Tambaram",
+      addressRegion: "Chennai",
+      addressCountry: "IN",
+    },
+    offers: project.pricing
+      ? {
+          "@type": "Offer",
+          price: project.pricing.value ?? "₹6,499/sq. ft.",
+          priceCurrency: "INR",
+          availability: "https://schema.org/PreOrder",
+        }
+      : undefined,
+  };
+
   return (
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      {faqJsonLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      )}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(realEstateJsonLd) }} />
 
       {/* Project hero */}
-      <section className="relative flex min-h-[60vh] items-end overflow-hidden">
-        <div className="absolute inset-0 -z-10">
-          <HeroSlider slides={projectHeroSlides} overlay={70} />
+      <section className="relative flex min-h-[60svh] items-end overflow-hidden bg-brand-primary sm:min-h-[75vh]">
+        <div className="absolute inset-0">
+          <HeroSlider slides={projectHeroSlides} overlay={55} />
         </div>
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-6 py-16 text-chrome-text">
-          <p className="mb-2 flex items-center gap-1.5 text-sm text-brand-gold">
-            <MapPin className="h-4 w-4" /> {project.location}
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-12 text-chrome-text sm:px-6 sm:py-16">
+          <p className="mb-2 flex items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-brand-secondary sm:mb-3 sm:text-xs md:text-sm">
+            <MapPin className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> {project.location}
           </p>
-          <h1 className="mb-2 font-serif text-4xl font-semibold md:text-6xl">{project.name}</h1>
+          <h1 className="mb-3 font-serif text-3xl font-medium leading-[1.05] tracking-tight sm:mb-4 sm:text-4xl md:text-5xl lg:text-6xl">
+            {project.name}
+          </h1>
           {project.status && (
-            <p className="mb-6 inline-block rounded-sm bg-brand-gold px-3 py-1 text-sm font-semibold text-on-gold">
+            <p className="mb-4 inline-block rounded-sm border border-brand-secondary/60 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-brand-secondary sm:mb-6 sm:px-3 sm:py-1 sm:text-xs">
               {project.status}
             </p>
           )}
-          <div className="flex flex-wrap gap-3">
-            <Link href="/contact"><Button size="lg">Schedule a Site Visit</Button></Link>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <CallPhoneDialog
+              label="Call Now"
+              size="lg"
+              variant="default"
+              icon={<Phone className="h-5 w-5" />}
+              className="h-14 px-8 text-base"
+              ariaLabel="Open call dialog"
+            />
             <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-              <Button size="lg" variant="whatsapp"><MessageCircle className="h-5 w-5" /> WhatsApp</Button>
-            </a>
-            <a href={telUrl(site.phones[0])}>
-              <Button size="lg" variant="outline" className="bg-chrome/50"><Phone className="h-5 w-5" /> Call</Button>
+              <Button size="lg" variant="whatsapp" className="h-14 px-8 text-base">
+                <MessageCircle className="h-5 w-5" /> WhatsApp
+              </Button>
             </a>
           </div>
         </div>
       </section>
 
       {/* Overview + stats */}
-      <section className="px-6 py-16">
+      <section className="px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-10 grid grid-cols-2 gap-6 md:grid-cols-4">
+          <div className="mb-10 grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-4">
             {project.stats.map((s) => (
               <Card key={s.label}>
                 <CardContent className="text-center">
-                  <p className="font-serif text-3xl font-bold text-ink">{s.value}</p>
+                  <p className="font-serif text-2xl font-bold text-ink sm:text-3xl">{s.value}</p>
                   <p className="mt-1 text-xs uppercase tracking-wide text-ink/60">{s.label}</p>
                 </CardContent>
               </Card>
             ))}
           </div>
-          <div className="grid gap-12 md:grid-cols-2">
+          <div className="grid gap-8 sm:gap-12 md:grid-cols-2">
             <div>
-              <h2 className="mb-4 font-serif text-3xl text-ink">Project Overview</h2>
+              <h2 className="mb-4 font-serif text-3xl text-ink sm:text-4xl">Project Overview</h2>
               <p className="text-lg leading-relaxed text-ink/80">{project.description}</p>
             </div>
             <div>
-              <h3 className="mb-4 font-serif text-2xl text-ink">Project Highlights</h3>
+              <h3 className="mb-4 font-serif text-2xl text-ink sm:text-3xl">Project Highlights</h3>
               <div className="grid gap-3 sm:grid-cols-2">
                 {project.highlights.map((h) => (
-                  <div key={h.title} className="rounded-lg border border-brand-gold/20 bg-surface p-4">
+                  <div key={h.title} className="rounded-lg border border-brand-primary/20 bg-surface p-4">
                     <p className="flex items-center gap-2 font-medium text-ink">
-                      <Check className="h-4 w-4 shrink-0 text-brand-gold" /> {h.title}
+                      <Check className="h-4 w-4 shrink-0 text-brand-primary" /> {h.title}
                     </p>
                     {h.description && <p className="mt-1 text-xs text-ink/70">{h.description}</p>}
                   </div>
@@ -206,9 +270,9 @@ export default async function ProjectPage({
 
       {/* Phases */}
       {project.phases && (
-        <section className="bg-raised px-6 py-16">
+        <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16">
           <div className="mx-auto max-w-7xl">
-            <h2 className="mb-8 text-center font-serif text-3xl text-ink">Phases</h2>
+            <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">Phases</h2>
             <div className="grid gap-6 md:grid-cols-2">
               {project.phases.map((phase) => (
                 <Card key={phase.name}>
@@ -218,7 +282,7 @@ export default async function ProjectPage({
                       <span
                         className={`rounded-sm px-2 py-0.5 text-xs font-semibold ${
                           phase.status === "Launching"
-                            ? "bg-brand-gold text-on-gold"
+                            ? "bg-brand-primary text-on-brand"
                             : "bg-surface text-ink/70"
                         }`}
                       >
@@ -237,35 +301,35 @@ export default async function ProjectPage({
       )}
 
       {/* Gallery */}
-      <section className="bg-raised px-6 py-16">
+      <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-7xl">
-          <h2 className="mb-8 text-center font-serif text-3xl text-ink">Gallery</h2>
+          <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">Gallery</h2>
           <Gallery images={project.gallery} />
         </div>
       </section>
 
       {/* Floor plans */}
-      <section className="px-6 py-16">
+      <section className="px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-7xl">
-          <h2 className="mb-8 text-center font-serif text-3xl text-ink">Floor Plans</h2>
+          <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">Floor Plans</h2>
           <p className="mx-auto mb-10 max-w-2xl text-center text-sm text-ink/60">
-            Conceptual layouts — final dimensions confirmed at booking.
+            Conceptual layouts - final dimensions confirmed at booking.
           </p>
 
           {/* Each floor: one card with image + dimension table inside */}
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-4 sm:gap-6 md:grid-cols-3">
             {project.floorPlans.map((fp) => (
               <Card key={fp.name}>
                 <CardContent>
                   <h3 className="mb-3 font-serif text-xl text-ink">{fp.name}</h3>
 
                   {/* Floor plan image, clipped inside the same card */}
-                  <div className="mb-4 overflow-hidden rounded-md border border-brand-gold/30 bg-surface">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                  <div className="relative mb-4 overflow-hidden rounded-md border border-brand-primary/30 bg-surface aspect-[3/2]">
+                    <Image
                       src={fp.image}
-                      alt={`${fp.name} plan`}
-                      loading="lazy"
+                      alt={`${fp.name} floor plan - ${project.name}`}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
                       className="w-full object-contain"
                     />
                   </div>
@@ -275,7 +339,7 @@ export default async function ProjectPage({
                     <table className="w-full text-left text-sm">
                       <tbody>
                         {fp.dimensions.map((d) => (
-                          <tr key={d.room} className="border-t border-brand-gold/10">
+                          <tr key={d.room} className="border-t border-brand-primary/10">
                             <td className="py-1.5 font-medium text-ink">{d.room}</td>
                             <td className="py-1.5 font-mono text-ink/70">{d.size}</td>
                           </tr>
@@ -291,15 +355,15 @@ export default async function ProjectPage({
       </section>
 
       {/* Amenities */}
-      <section className="bg-raised px-6 py-16">
+      <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-7xl">
-          <h2 className="mb-8 text-center font-serif text-3xl text-ink">Amenities</h2>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">Amenities</h2>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
             {project.amenities.map((a) => {
               const Icon = amenityIcon(a);
               return (
-                <div key={a} className="flex flex-col items-center gap-3 rounded-lg border border-brand-gold/40 bg-surface p-5 text-center">
-                  <span className="inline-flex size-11 items-center justify-center rounded-full border border-brand-gold/30 bg-chrome text-brand-gold">
+                <div key={a} className="flex flex-col items-center gap-3 rounded-lg border border-brand-primary/40 bg-surface p-5 text-center">
+                  <span className="inline-flex size-11 items-center justify-center rounded-full border border-brand-primary/30 bg-raised text-brand-primary dark:bg-chrome-soft dark:text-brand-secondary-light">
                     <Icon className="h-5 w-5" />
                   </span>
                   <p className="text-sm font-medium leading-tight text-ink">{a}</p>
@@ -312,16 +376,16 @@ export default async function ProjectPage({
 
       {/* Per-villa features */}
       {project.perVilla && (
-        <section className="px-6 py-16">
+        <section className="px-4 py-12 sm:px-6 sm:py-16">
           <div className="mx-auto max-w-5xl">
-            <h2 className="mb-4 text-center font-serif text-3xl text-ink">Inside Every Villa</h2>
-            <p className="mb-8 text-center text-ink/60">What each 3 BHK villa is designed around.</p>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
+            <h2 className="mb-2 text-center font-serif text-3xl text-ink sm:text-4xl">Inside Every Villa</h2>
+            <p className="mb-8 text-center text-ink/60">What each 3 to 5 BHK villa is designed around.</p>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 md:grid-cols-5">
               {project.perVilla.map((f) => {
                 const Icon = villaIcons[f.icon] ?? Check;
                 return (
-                  <div key={f.label} className="flex flex-col items-center gap-3 rounded-lg border border-brand-gold/40 bg-surface p-5 text-center">
-                    <span className="inline-flex size-11 items-center justify-center rounded-full border border-brand-gold/30 bg-chrome text-brand-gold">
+                  <div key={f.label} className="flex flex-col items-center gap-3 rounded-lg border border-brand-primary/40 bg-surface p-5 text-center">
+                    <span className="inline-flex size-11 items-center justify-center rounded-full border border-brand-primary/30 bg-raised text-brand-primary dark:bg-chrome-soft dark:text-brand-secondary-light">
                       <Icon className="h-5 w-5" />
                     </span>
                     <p className="text-sm font-medium leading-tight text-ink">{f.label}</p>
@@ -335,9 +399,9 @@ export default async function ProjectPage({
 
       {/* Secured community */}
       {project.security && (
-        <section className="bg-raised px-6 py-16">
+        <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16">
           <div className="mx-auto max-w-5xl">
-            <h2 className="mb-2 text-center font-serif text-3xl text-ink">{project.security.headline ?? "Security"}</h2>
+            <h2 className="mb-2 text-center font-serif text-3xl text-ink sm:text-4xl">{project.security.headline ?? "Security"}</h2>
             {project.security.tagline && (
               <p className="mb-8 text-center text-ink/70">{project.security.tagline}</p>
             )}
@@ -345,8 +409,8 @@ export default async function ProjectPage({
               {project.security.features?.map((f) => {
                 const Icon = amenityIcon(f);
                 return (
-                  <div key={f} className="flex items-center gap-3 rounded-lg border border-brand-gold/40 bg-surface p-4">
-                    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-brand-gold/30 bg-chrome text-brand-gold">
+                  <div key={f} className="flex items-center gap-3 rounded-lg border border-brand-primary/40 bg-surface p-4">
+                    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-brand-primary/30 bg-raised text-brand-primary dark:bg-chrome-soft dark:text-brand-secondary-light">
                       <Icon className="h-4 w-4" />
                     </span>
                     <p className="text-sm text-ink/80">{f}</p>
@@ -359,21 +423,21 @@ export default async function ProjectPage({
       )}
 
       {/* Included / Not included */}
-      <section className="px-6 py-16">
+      <section className="px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-7xl">
-          <h2 className="mb-8 text-center font-serif text-3xl text-ink">What&apos;s Included</h2>
+          <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">What&apos;s Included</h2>
           <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-lg border border-brand-gold/20 bg-surface p-8">
+            <div className="rounded-lg border border-brand-primary/20 bg-surface p-5 sm:p-8">
               <h3 className="mb-4 font-serif text-xl text-ink">Included</h3>
               <ul className="space-y-2">
                 {project.included.map((i) => (
                   <li key={i} className="flex items-center gap-2 text-ink/80">
-                    <Check className="h-4 w-4 text-brand-gold" /> {i}
+                    <Check className="h-4 w-4 text-brand-primary" /> {i}
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="rounded-lg border border-brand-gold/20 bg-raised p-8">
+            <div className="rounded-lg border border-brand-primary/20 bg-raised p-8">
               <h3 className="mb-4 font-serif text-xl text-ink">Not Included</h3>
               <ul className="space-y-2">
                 {project.notIncluded.map((i) => (
@@ -388,17 +452,17 @@ export default async function ProjectPage({
       </section>
 
       {/* Specifications */}
-      <section className="bg-raised px-6 py-16">
+      <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-5xl">
-          <h2 className="mb-8 text-center font-serif text-3xl text-ink">Specifications</h2>
+          <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">Specifications</h2>
           <div className="grid gap-6 md:grid-cols-2">
             {project.specifications.map((cat) => {
               const Icon = specCategoryIcon(cat.category);
               return (
                 <Card key={cat.category}>
                   <CardContent>
-                    <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-brand-gold">
-                      <span className="inline-flex size-7 items-center justify-center rounded-full border border-brand-gold/40 bg-chrome text-brand-gold">
+                    <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-brand-primary">
+                      <span className="inline-flex size-7 items-center justify-center rounded-full border border-brand-primary/40 bg-raised text-brand-primary dark:bg-chrome-soft dark:text-brand-secondary-light">
                         <Icon className="h-3.5 w-3.5" />
                       </span>
                       {cat.category}
@@ -418,13 +482,13 @@ export default async function ProjectPage({
       </section>
 
       {/* Pricing */}
-      <section className="px-6 py-16">
+      <section className="px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-3xl text-center">
-          <h2 className="mb-6 font-serif text-3xl text-ink">Pricing</h2>
+          <h2 className="mb-6 font-serif text-3xl text-ink sm:text-4xl">Pricing</h2>
           {project.pricing ? (
             <>
-              <p className="mb-2 text-sm uppercase tracking-wide text-brand-gold">{project.pricing.label}</p>
-              <p className="mb-6 font-serif text-5xl font-bold text-ink">{project.pricing.value}</p>
+              <p className="mb-2 text-sm uppercase tracking-wide text-brand-primary">{project.pricing.label}</p>
+              <p className="mb-6 font-serif text-4xl font-bold text-ink sm:text-5xl">{project.pricing.value}</p>
               {project.pricing.notes?.map((n) => (
                 <p key={n} className="mb-2 text-sm text-ink/60">{n}</p>
               ))}
@@ -436,17 +500,17 @@ export default async function ProjectPage({
       </section>
 
       {/* Approvals / documents */}
-      <section className="bg-raised px-6 py-16">
+      <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-5xl">
-          <h2 className="mb-8 text-center font-serif text-3xl text-ink">Approvals &amp; Documents</h2>
-          <div className="grid gap-6 md:grid-cols-3">
+          <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">Approvals &amp; Documents</h2>
+          <div className="grid gap-4 sm:gap-6 md:grid-cols-3">
             {project.documents?.map((doc) => (
               <Card key={doc.name}>
                 <CardContent>
                   <h3 className="mb-2 font-medium text-ink">{doc.name}</h3>
                   <p className="mb-4 text-sm text-ink/70">{doc.description}</p>
                   {doc.file ? (
-                    <a href={doc.file} download className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-gold">
+                    <a href={doc.file} download className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary">
                       <Download className="h-4 w-4" /> Download
                     </a>
                   ) : (
@@ -456,13 +520,28 @@ export default async function ProjectPage({
               </Card>
             ))}
           </div>
+
+          {/* Brochure PDF download */}
+          <div className="mt-6 flex flex-col items-center gap-4 rounded-lg border border-brand-primary/30 bg-surface p-6 text-center sm:flex-row sm:justify-between sm:text-left">
+            <div>
+              <h3 className="mb-1 font-serif text-xl text-ink">Project Brochure</h3>
+              <p className="text-sm text-ink/70">Full colour brochure with floor plans, specifications, and amenities.</p>
+            </div>
+            <a
+              href="/Shadhil_Metro_Heights_Luxury_Villas_(5).pdf"
+              download
+              className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-brand-primary px-6 text-sm font-medium text-on-brand transition-colors hover:bg-brand-primary-dark"
+            >
+              <Download className="h-4 w-4" /> Download Brochure (PDF)
+            </a>
+          </div>
         </div>
       </section>
 
       {/* Location */}
-      <section className="px-6 py-16">
+      <section className="px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-5xl">
-          <h2 className="mb-8 text-center font-serif text-3xl text-ink">Location</h2>
+          <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">Location</h2>
           {project.locationDetails?.address && (
             <p className="mb-6 text-center text-ink/70">{project.locationDetails.address}</p>
           )}
@@ -470,15 +549,15 @@ export default async function ProjectPage({
           {/* Connectivity */}
           {project.locationDetails?.connectivity && (
             <div className="mb-8">
-              <h3 className="mb-4 font-serif text-xl text-ink">Connectivity</h3>
+              <h3 className="mb-4 font-serif text-xl text-ink sm:text-2xl">Connectivity</h3>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
                 {project.locationDetails.connectivity.map((c) => {
                   const Icon = connectivityIcon(c.name);
                   return (
-                    <div key={c.name} className="flex flex-col items-center gap-2 rounded-lg border border-brand-gold/40 bg-surface p-4 text-center">
-                      <Icon className="h-5 w-5 text-brand-gold" />
+                    <div key={c.name} className="flex flex-col items-center gap-2 rounded-lg border border-brand-primary/40 bg-surface p-4 text-center">
+                      <Icon className="h-5 w-5 text-brand-primary" />
                       <p className="text-sm font-medium text-ink">{c.name}</p>
-                      <p className="font-mono text-sm text-brand-gold">{c.distance}</p>
+                      <p className="font-mono text-sm text-brand-primary">{c.distance}</p>
                     </div>
                   );
                 })}
@@ -494,13 +573,13 @@ export default async function ProjectPage({
                 return (
                   <Card key={n.category}>
                     <CardContent>
-                      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-brand-gold">
+                      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-brand-primary">
                         <CatIcon className="h-4 w-4" /> {n.category}
                       </h3>
                       <ul className="space-y-1.5">
                         {n.items.map((item) => (
                           <li key={item} className="flex items-center gap-2 text-sm text-ink/80">
-                            <Check className="h-3.5 w-3.5 shrink-0 text-brand-gold" /> {item}
+                            <Check className="h-3.5 w-3.5 shrink-0 text-brand-primary" /> {item}
                           </li>
                         ))}
                       </ul>
@@ -511,7 +590,7 @@ export default async function ProjectPage({
             </div>
           )}
 
-          <div className="mb-8 overflow-hidden rounded-lg border border-brand-gold/40">
+          <div className="mb-8 overflow-hidden rounded-lg border border-brand-primary/40">
             <iframe
               title="Shadhil Metro Heights location map"
               src="https://maps.google.com/maps?q=12.914832,80.065323&z=15&output=embed"
@@ -523,7 +602,7 @@ export default async function ProjectPage({
               allowFullScreen
             />
             <p className="bg-surface px-4 py-2 text-center text-xs text-ink/60">
-              12.914832°N, 80.065323°E — Varadarajapuram, Sriperumbudur, Kanchipuram Dist., Tamil Nadu 600132
+              12.914832°N, 80.065323°E - Varadarajapuram, Sriperumbudur, Kanchipuram Dist., Tamil Nadu 600132
             </p>
           </div>
           {project.locationDetails?.mapsUrl && (
@@ -539,17 +618,17 @@ export default async function ProjectPage({
       </section>
 
       {/* FAQ */}
-      <section className="bg-raised px-6 py-16">
+      <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-3xl">
-          <h2 className="mb-8 text-center font-serif text-3xl text-ink">Frequently Asked Questions</h2>
+          <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">Frequently Asked Questions</h2>
           {project.faq && <FaqAccordion items={project.faq} />}
         </div>
       </section>
 
       {/* Lead form */}
-      <section className="px-6 py-16">
+      <section className="px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-2xl">
-          <div className="rounded-lg border border-brand-gold/20 bg-surface p-8">
+          <div className="rounded-lg border border-brand-primary/20 bg-surface p-8">
             <h2 className="mb-6 font-serif text-2xl text-ink">Enquire About {project.name}</h2>
             <LeadForm />
           </div>

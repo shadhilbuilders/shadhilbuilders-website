@@ -1,19 +1,32 @@
 // Company-wide constants. Single source for brand identity + contact.
+// NOTE: Only the two active numbers (+91 9025012311, +91 7094567877) are
+// surfaced to users. WhatsApp uses 9025012311 per client instruction.
 export const site = {
   name: "Shadhil Builders & Constructions",
-  tagline: "Premium Luxury Villas",
-  url: "https://shadhilbuilders.com",
+  tagline: "Crafting Luxury, Defining Living",
+  url: "https://shadhilbuilders.in",
   email: "shadhilbuilders@gmail.com",
   phones: [
-    "+91 90922 56799",
-    "+91 84899 76799",
-    "+91 70942 08186",
     "+91 9025012311",
     "+91 7094567877",
   ],
-  // E.164 without '+' for wa.me
-  whatsappNumber: "919092256799",
-  social: { handle: "@SHADHILBUILDERS" },
+  // E.164 without '+' for wa.me - WhatsApp primary per client.
+  whatsappNumber: "919025012311",
+  social: {
+    handle: "@SHADHILBUILDERS",
+    instagramUrl: "https://www.instagram.com/shadhilbuilders",
+    facebookUrl: "https://www.facebook.com/share/19TfWS7rnE",
+    instagramQrSrc: "/marketing/insta-qrcode.png",
+    // TODO(client): provide Facebook QR image. Until then the slot renders
+    // a placeholder card linking to the Facebook URL above.
+    facebookQrSrc: null as string | null,
+  },
+  // Brand colors per client brief (Aug 2026).
+  brand: {
+    primary: "#001A4C",   // deep navy
+    secondary: "#62B132", // green
+    accent: "#c8a45c",    // gold (kept for chrome/legacy accents)
+  },
   foundedYear: 2007,
   experienceYears: 18,
   projectsCount: "200+",

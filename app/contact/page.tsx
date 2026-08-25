@@ -4,39 +4,40 @@ import { buildMetadata } from "@/lib/seo";
 import { site, telUrl, whatsappUrl } from "@/lib/site";
 import { LeadForm } from "@/components/lead-form";
 import { Button } from "@/components/ui/button";
+import { CallPhoneDialog } from "@/components/call-phone-dialog";
 
 export const metadata: Metadata = buildMetadata({
   title: "Contact",
-  description: "Contact Shadhil Builders & Constructions — schedule a site visit or enquire about Shadhil Metro Heights.",
+  description: "Contact Shadhil Builders & Constructions - schedule a site visit or enquire about Shadhil Metro Heights.",
   path: "/contact",
 });
 
 export default function ContactPage() {
   return (
-    <section className="px-6 pt-24 pb-16 md:pt-28 md:pb-24">
+    <section className="px-4 pt-28 pb-16 sm:px-6 sm:pt-32 sm:pb-24 md:pt-36 md:pb-32">
       <div className="mx-auto max-w-7xl">
         <div className="mb-12 text-center">
-          <p className="mb-3 text-sm uppercase tracking-[0.2em] text-brand-gold">Contact</p>
+          <p className="mb-3 text-sm uppercase tracking-[0.2em] text-brand-primary">Contact</p>
           <h1 className="text-4xl font-serif font-semibold text-ink md:text-5xl">Get in Touch</h1>
           <p className="mx-auto mt-4 max-w-2xl text-ink/70">
             Schedule a site visit or enquire about pricing and availability.
           </p>
         </div>
 
-        <div className="grid gap-12 lg:grid-cols-2">
+        <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
           <div>
             <ContactBlock icon={<Phone className="h-5 w-5" />} title="Call Us">
               {site.phones.map((phone) => (
-                <a key={phone} href={telUrl(phone)} className="block text-ink hover:text-brand-gold">
+                <a key={phone} href={telUrl(phone)} className="block text-ink hover:text-brand-primary">
                   {phone}
                 </a>
               ))}
             </ContactBlock>
             <ContactBlock icon={<Mail className="h-5 w-5" />} title="Email">
-              <a href={`mailto:${site.email}`} className="text-ink hover:text-brand-gold">{site.email}</a>
+              <a href={`mailto:${site.email}`} className="text-ink hover:text-brand-primary">{site.email}</a>
             </ContactBlock>
             <ContactBlock icon={<Globe className="h-5 w-5" />} title="Website">
-              <a href={site.url} target="_blank" rel="noopener noreferrer" className="text-ink hover:text-brand-gold">
+              <a href={site.url} target="_blank" rel="noopener noreferrer" className="text-ink hover:text-brand-primary">
                 {site.url.replace("https://", "")}
               </a>
             </ContactBlock>
@@ -47,16 +48,14 @@ export default function ContactPage() {
               <p>{site.addresses.uaeBranch}</p>
             </ContactBlock>
             <div className="flex flex-wrap gap-3">
-              <a href={telUrl(site.phones[0])}>
-                <Button variant="dark">Call Now</Button>
-              </a>
+              <CallPhoneDialog label="Call Now" variant="dark" icon={<Phone className="h-4 w-4" />} />
               <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                 <Button variant="whatsapp"><MessageCircle className="h-4 w-4" /> WhatsApp</Button>
               </a>
             </div>
           </div>
 
-          <div className="rounded-lg border border-brand-gold/20 bg-surface p-8">
+          <div className="rounded-lg border border-brand-primary/20 bg-surface p-6 sm:p-8">
             <h2 className="mb-6 font-serif text-2xl text-ink">Schedule a Site Visit</h2>
             <LeadForm />
           </div>
@@ -78,7 +77,7 @@ function ContactBlock({
   return (
     <div className="mb-8">
       <h3 className="mb-3 flex items-center gap-2 text-lg font-semibold text-ink">
-        <span className="text-brand-gold">{icon}</span> {title}
+        <span className="text-brand-primary">{icon}</span> {title}
       </h3>
       <div className="space-y-1 text-sm text-ink/80">{children}</div>
     </div>

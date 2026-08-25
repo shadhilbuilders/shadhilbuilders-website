@@ -1,5 +1,5 @@
 // Typed project data model. Single source of truth for all project content.
-// Add a new project by appending an object to `projects` — no UI changes needed.
+// Add a new project by appending an object to `projects` - no UI changes needed.
 
 export type Project = {
   slug: string;
@@ -47,9 +47,7 @@ export type Project = {
   perVilla?: { label: string; icon: string }[];
 };
 
-// Photo paths under /public/brochure/<section>/<filename>
-const PH = (section: string, filename: string) =>
-  `/brochure/${section}/${encodeURIComponent(filename)}`;
+// All images sourced from /public/brochure-source/ (Broucher-image slides).
 
 export const projects: Project[] = [
   {
@@ -58,18 +56,18 @@ export const projects: Project[] = [
     location: "Mudichur, Tambaram, Chennai",
     status: "Phase 1 Launching",
     phases: [
-      { name: "Phase 1", units: 59, config: "3 BHK Villas", status: "Launching" },
-      { name: "Phase 2", units: 54, config: "3 BHK Villas", status: "Upcoming" },
+      { name: "Phase 1", units: 59, config: "3 to 5 BHK Villas", status: "Launching" },
+      { name: "Phase 2", units: 54, config: "3 to 5 BHK Villas", status: "Upcoming" },
     ],
     description:
-      "A premium gated community of 3 BHK villas designed for openness, better ventilation, and a peaceful living environment. Phase 1 (59 villas) and Phase 2 (54 villas), all 3 BHK, sized 1700-3200 sqft.",
-    heroImage: "/ai/hero-villa-exterior.png",
+      "A premium gated villa community thoughtfully designed for families seeking a luxurious, secure, and peaceful lifestyle. Every villa is crafted with modern architecture, spacious interiors, and high-quality construction to deliver exceptional comfort and long-term value. The project features 114 premium 5 BHK independent luxury villas, ensuring complete privacy and a true independent living experience.",
+    heroImage: "/brochure-source/Slide8.JPG",
 
     stats: [
-      { label: "Total Villas", value: "113" },
-      { label: "Configuration", value: "3 BHK" },
-      { label: "Size Range", value: "1700-3200 sqft" },
-      { label: "Launch Price", value: "₹649/sqft" },
+      { label: "Total Villas", value: "114" },
+      { label: "Configuration", value: "3 to 5 BHK" },
+      { label: "Size Range", value: "1407–3804 sq. ft." },
+      { label: "Launch Price", value: "₹6,499/sq. ft." },
     ],
 
     highlights: [
@@ -79,6 +77,8 @@ export const projects: Project[] = [
       { title: "Lift Provision", description: "Lift provision included.", icon: "arrow-up" },
       { title: "Solar Provision", description: "Solar-ready construction.", icon: "sun" },
       { title: "Clear Title Documents", description: "Transparent, verified titles.", icon: "file-check" },
+      { title: "Three Phase Electricity", description: "With circuit breaker safety.", icon: "plug" },
+      { title: "Automatic Water Tank", description: "Overhead tank control switch.", icon: "droplet" },
     ],
 
     specifications: [
@@ -109,6 +109,9 @@ export const projects: Project[] = [
       "24/7 Security",
       "Covered Swimming Pool",
       "100% Natural Living Area",
+      "Underground EB",
+      "Pergola Balcony",
+      "Solar Street Light",
     ],
 
     included: [
@@ -128,26 +131,21 @@ export const projects: Project[] = [
     ],
 
     gallery: [
-      { src: "/ai/hero-villa-exterior.png", alt: "Villa exterior (conceptual render)", category: "Exterior" },
-      { src: "/ai/interior-living.png", alt: "Living room (conceptual render)", category: "Living" },
-      { src: "/ai/interior-bedroom.png", alt: "Bedroom (conceptual render)", category: "Bedroom" },
-      { src: "/ai/interior-kitchen.png", alt: "Modular kitchen (conceptual render)", category: "Kitchen" },
-      { src: "/ai/amenity-clubhouse.png", alt: "Clubhouse (conceptual render)", category: "Amenities" },
-      { src: "/ai/amenity-pool.png", alt: "Swimming pool (conceptual render)", category: "Amenities" },
-      { src: "/ai/amenity-gym.png", alt: "Gym (conceptual render)", category: "Amenities" },
-      { src: "/brochure/location-map.jpg", alt: "Shadhil Metro Heights location map (brochure)", category: "Location" },
-      { src: "/ai/hero-tamil-variant.png", alt: "Villa community at sunset (conceptual render)", category: "Exterior" },
-      { src: PH("05_exterior_renderings", "WhatsApp Image 2026-08-24 at 1.25.11 AM (1).jpeg"), alt: "Villa streetscape rendering", category: "Exterior" },
-      { src: PH("05_exterior_renderings", "WhatsApp Image 2026-08-24 at 1.25.13 AM (3).jpeg"), alt: "Building facade", category: "Exterior" },
-      { src: PH("07_interiors", "WhatsApp Image 2026-08-24 at 1.25.15 AM.jpeg"), alt: "Premium interiors", category: "Interior" },
-      { src: PH("07_interiors", "WhatsApp Image 2026-08-24 at 1.25.15 AM (3).jpeg"), alt: "Bedroom interior", category: "Bedroom" },
-      { src: PH("07_interiors", "WhatsApp Image 2026-08-24 at 1.25.16 AM.jpeg"), alt: "Modular kitchen", category: "Kitchen" },
+      // All images from Broucher-image (source of truth).
+      { src: "/brochure-source/Slide8.JPG", alt: "Shadhil Metro Heights villa streetscape in Mudichur Tambaram Chennai", category: "Exterior" },
+      { src: "/brochure-source/Slide6.JPG", alt: "Luxury villa exterior at Shadhil Metro Heights Tambaram", category: "Exterior" },
+      { src: "/brochure-source/Slide10.JPG", alt: "Premium bedroom interior in 3 to 5 BHK villa Shadhil Metro Heights", category: "Bedroom" },
+      { src: "/brochure-source/Slide19.JPG", alt: "Spacious living room in Shadhil Metro Heights luxury villa Chennai", category: "Interior" },
+      { src: "/brochure-source/Slide34.JPG", alt: "Clubhouse and amenities at Shadhil Metro Heights gated community Tambaram", category: "Amenities" },
+      { src: "/brochure-source/Slide41.JPG", alt: "Community amenities and landscaped gardens at Shadhil Metro Heights Chennai", category: "Amenities" },
+      { src: "/brochure-source/Slide36.jpg", alt: "Master plan site layout with plot numbers for Shadhil Metro Heights villas", category: "Master Plan" },
+      { src: "/brochure-source/Slide45.jpg", alt: "Location map showing connectivity from Shadhil Metro Heights to Tambaram Chennai", category: "Location" },
     ],
 
     floorPlans: [
       {
-        name: "Ground Floor",
-        image: "/ai/floor-plan-ground.png",
+        name: "Villa Type 1 - 2,704 sq. ft.",
+        image: "/brochure-source/Slide37.jpg",
         dimensions: [
           { room: "Kitchen", size: "8'9\" x 11'0\"" },
           { room: "Bed Room", size: "10'1.5\" x 11'6\"" },
@@ -157,8 +155,8 @@ export const projects: Project[] = [
         ],
       },
       {
-        name: "First Floor",
-        image: "/ai/floor-plan-first.png",
+        name: "Villa Type 2 - 1,866 sq. ft.",
+        image: "/brochure-source/Slide38.jpg",
         dimensions: [
           { room: "Bed Room 1", size: "17'9\" x 14'9\"" },
           { room: "Bed Room 2", size: "19'9\" x 14'9\"" },
@@ -168,8 +166,8 @@ export const projects: Project[] = [
         ],
       },
       {
-        name: "Second Floor",
-        image: "/ai/floor-plan-second.png",
+        name: "Villa Type 3 - 1,758 sq. ft.",
+        image: "/brochure-source/Slide39.jpg",
         dimensions: [
           { room: "Home Theatre", size: "17'1.5\" x 17'9\"" },
           { room: "Gym", size: "17'1.5\" x 19'3\"" },
@@ -181,7 +179,7 @@ export const projects: Project[] = [
     ],
 
     locationDetails: {
-      address: "Mudichur, Tambaram, Chennai — S.No. 149/3B, 149/5, 149/6, 153/2, 153/3, 153/4, 154, 155/1, 159/1, 159/2, 160, Varadharajapuram Village, Kundrathur Taluk, Kancheepuram District.",
+      address: "Mudichur, Tambaram, Chennai - S.No. 149/3B, 149/5, 149/6, 153/2, 153/3, 153/4, 154, 155/1, 159/1, 159/2, 160, Varadharajapuram Village, Kundrathur Taluk, Kancheepuram District.",
       mapsUrl: "https://www.google.com/maps/search/?api=1&query=Shadhil+Metro+Heights+Mudichur+Tambaram+Chennai",
       landmarks: [
         "Tambaram Railway Station",
@@ -213,7 +211,7 @@ export const projects: Project[] = [
 
     pricing: {
       label: "Launch Price",
-      value: "₹649 per sqft",
+      value: "₹6,499 per sq. ft.",
       notes: [
         "Final pricing, availability, and charges must be confirmed with the builder.",
         "Registration, stamp duty, and other statutory charges are additional.",
@@ -222,19 +220,19 @@ export const projects: Project[] = [
 
     documents: [
       { name: "CMDA Approval", description: "CMDA approved development." },
-      { name: "RERA Registration", description: "RERA number to be updated." },
+      { name: "RERA Registration", description: "RERA number pending - awaiting client confirmation." },
       { name: "Master Plan", description: "Site layout with plot numbers and areas." },
     ],
 
     faq: [
       { question: "Where is the project located?", answer: "Mudichur, Tambaram, Chennai." },
-      { question: "What is the configuration?", answer: "All villas are 3 BHK, sized 1700-3200 sqft." },
-      { question: "How many villas are there?", answer: "113 villas across Phase 1 (59) and Phase 2 (54)." },
+      { question: "What is the configuration?", answer: "All villas are 3 to 5 BHK, sized 1407–3804 sq. ft." },
+      { question: "How many villas are there?", answer: "114 villas across Phase 1 (59) and Phase 2 (54)." },
       { question: "Is parking included?", answer: "Yes, covered car parking is included." },
       { question: "Is a modular kitchen included?", answer: "Yes, a granite platform with SS sink is included." },
       { question: "Is there a lift?", answer: "Lift provision is included." },
-      { question: "What approvals are available?", answer: "CMDA approved and RERA registered (RERA number to be updated)." },
-      { question: "What is the current price?", answer: "Launch price is ₹649 per sqft. Contact for current pricing." },
+      { question: "What approvals are available?", answer: "CMDA approved and RERA registered (RERA number pending - awaiting client confirmation)." },
+      { question: "What is the current price?", answer: "Launch price is ₹6,499 per sq. ft. Contact for current pricing." },
       { question: "How can I schedule a site visit?", answer: "Use the enquiry form, call, or WhatsApp us." },
     ],
 

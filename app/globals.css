@@ -3,31 +3,39 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-brand-gold: #c8a45c;
-  --color-brand-gold-dark: #b08d4a;
-  --color-brand-gold-light: #e8d4b9;
+  /* Brand palette - primary + secondary per client brief (Aug 2026).
+     Gold removed; secondary (green) used for visual accent in place of gold. */
+  --color-brand-primary: #001a4c;
+  --color-brand-primary-dark: #001233;
+  --color-brand-primary-light: #1a3478;
+  --color-brand-secondary: #62b132;
+  --color-brand-secondary-dark: #4f8d27;
+  --color-brand-secondary-light: #85c45f;
 
-  /* Semantic tokens — flip with .dark */
-  --color-surface: #f8f5ef;   /* page / section background */
+  /* Semantic tokens - flip with .dark */
+  --color-surface: #fafafa;   /* page / section background - near-white to match logo palette */
   --color-raised: #ffffff;    /* cards, elevated surfaces */
   --color-ink: #1a1a1a;       /* primary body text */
 
-  /* Brand chrome — constant in both themes (header/footer/hero) */
-  --color-chrome: #1a1a1a;
-  --color-chrome-soft: #2d2d2d;
+  /* Brand chrome - constant in both themes (header/footer/hero) */
+  --color-chrome: #001a4c;
+  --color-chrome-soft: #1a3478;
   --color-chrome-text: #f8f5ef;
 
-  /* Text on gold buttons — always dark for contrast */
-  --color-on-gold: #1a1a1a;
+  /* Text on primary/secondary buttons - always light for contrast */
+  --color-on-brand: #ffffff;
 
-  --font-serif: "Noto Serif", Georgia, serif;
-  --font-tamil: "Noto Serif Tamil", "Noto Serif", Georgia, serif;
+  --font-serif: var(--font-noto-serif), Georgia, serif;
+  --font-tamil: var(--font-noto-serif-tamil), var(--font-noto-serif), Georgia, serif;
 }
 
 .dark {
-  --color-surface: #0f0f0f;
-  --color-raised: #1a1a1a;
-  --color-ink: #ece8e0;
+  --color-surface: #0a0f1a;
+  --color-raised: #111827;
+  --color-ink: #e2e8f0;
+  --color-chrome: #000814;
+  --color-chrome-soft: #0a1228;
+  --color-chrome-text: #e2e8f0;
 }
 
 body {

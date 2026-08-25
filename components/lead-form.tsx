@@ -33,7 +33,7 @@ export function LeadForm() {
         <select
           id="requirement"
           name="requirement"
-          className="w-full rounded-sm border border-brand-gold/30 bg-raised px-3 py-2 text-sm text-ink focus:border-brand-gold focus:outline-none focus:ring-1 focus:ring-brand-gold"
+          className="w-full rounded-sm border border-brand-primary/30 bg-raised px-3 py-2 text-sm text-ink focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary"
         >
           <option value="">Select requirement</option>
           <option value="site-visit">Schedule a site visit</option>
@@ -47,7 +47,7 @@ export function LeadForm() {
 
       <div>
         <label className="mb-1 block text-sm font-medium text-ink">Preferred contact method</label>
-        <div className="flex gap-4 text-sm text-ink">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4 text-sm text-ink">
           <label className="flex items-center gap-2"><input type="radio" name="contactMethod" value="phone" defaultChecked /> Phone</label>
           <label className="flex items-center gap-2"><input type="radio" name="contactMethod" value="whatsapp" /> WhatsApp</label>
           <label className="flex items-center gap-2"><input type="radio" name="contactMethod" value="email" /> Email</label>
@@ -65,7 +65,7 @@ export function LeadForm() {
         </p>
       )}
       {state.status === "success" && (
-        <p className="rounded-lg border border-brand-gold/30 bg-brand-gold/10 p-3 text-sm text-ink">
+        <p className="rounded-lg border border-brand-primary/30 bg-brand-primary/10 p-3 text-sm text-ink">
           {state.message}
         </p>
       )}
@@ -91,7 +91,7 @@ function Field({
   error?: string;
 }) {
   const inputClass =
-    "w-full rounded-sm border border-brand-gold/30 bg-raised px-3 py-2 text-sm text-ink placeholder:text-ink/40 focus:border-brand-gold focus:outline-none focus:ring-1 focus:ring-brand-gold";
+    "w-full rounded-sm border border-brand-primary/30 bg-raised px-3 py-2 text-sm text-ink placeholder:text-ink/40 focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary dark:border-chrome-text/20 dark:placeholder:text-chrome-text/40 dark:focus:border-chrome-text dark:focus:ring-chrome-text";
   return (
     <div>
       <label htmlFor={name} className="mb-1 block text-sm font-medium text-ink">
