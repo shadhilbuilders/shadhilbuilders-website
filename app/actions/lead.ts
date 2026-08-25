@@ -1,11 +1,14 @@
 "use server";
 
-import { leadSchema, getLeadAdapter } from "@/lib/lead";
+import { leadSchema, getLeadAdapter, normalizePhone } from "@/lib/lead";
+import type { EnquiryInput } from "@/lib/enquiry-types";
 
 export type LeadState = {
   status: "idle" | "success" | "error";
   message?: string;
   errors?: Record<string, string>;
+  enquiryId?: string;
+  customerWhatsAppStatus?: "sent" | "failed" | "skipped";
 };
 
 export async function submitLead(
@@ -13,15 +16,24 @@ export async function submitLead(
   formData: FormData
 ): Promise<LeadState> {
   const raw = {
-    name: String(formData.get("name") ?? ""),
+    fullName: String(formData.get("fullName") ?? ""),
     phone: String(formData.get("phone") ?? ""),
     whatsapp: String(formData.get("whatsapp") ?? ""),
     email: String(formData.get("email") ?? ""),
     requirement: String(formData.get("requirement") ?? ""),
     message: String(formData.get("message") ?? ""),
-    contactMethod: (formData.get("contactMethod") as LeadInput["contactMethod"]) ?? "phone",
+    contactMethod: (formData.get("contactMethod") as EnquiryInput["contactMethod"]) ?? "phone",
     preferredDate: String(formData.get("preferredDate") ?? ""),
     preferredTime: String(formData.get("preferredTime") ?? ""),
+    whatsappOptIn: formData.get("whatsappOptIn") === "on" || formData.get("whatsappOptIn") === "true",
+    source: String(formData.get("source") ?? "website"),
+    utmSource: String(formData.get("utmSource") ?? ""),
+    utmMedium: String(formData.get("utmMedium") ?? ""),
+    utmCampaign: String(formData.get("utmCampaign") ?? ""),
+    utmTerm: String(formData.get("utmTerm") ?? ""),
+    utmContent: String(formData.get("utmContent") ?? ""),
+    // Honeypot field — real users never fill this
+    company: String(formData.get("company") ?? ""),
   };
 
   const parsed = leadSchema.safeParse(raw);
@@ -34,14 +46,73 @@ export async function submitLead(
     return { status: "error", message: "Please fix the highlighted fields.", errors };
   }
 
-  const adapter = getLeadAdapter();
-  const result = await adapter.submit(parsed.data);
-
-  if (!result.ok) {
-    return { status: "error", message: result.error ?? "Something went wrong. Please try again." };
+  // --- Honeypot: silent fake success, save nothing ---
+  if (parsed.data.company && parsed.data.company.trim() !== "") {
+    console.warn(`[honeypot] Bot detected — fake success returned. Name: ${parsed.data.fullName}`);
+    return {
+      status: "success",
+      message: "Thank you! We'll be in touch shortly.",
+      enquiryId: "ENQ-FAKE",
+      customerWhatsAppStatus: "skipped",
+    };
   }
 
-  return { status: "success", message: "Thank you! We'll be in touch shortly." };
-}
+  // --- Normalize phone numbers ---
+  let normalizedPhone: string;
+  let normalizedWhatsapp: string | undefined;
+  try {
+    normalizedPhone = normalizePhone(parsed.data.phone);
+    if (parsed.data.whatsapp && parsed.data.whatsapp.trim() !== "") {
+      normalizedWhatsapp = normalizePhone(parsed.data.whatsapp);
+    }
+  } catch {
+    return {
+      status: "error",
+      message: "Please fix the highlighted fields.",
+      errors: { phone: "Please enter a valid phone number" },
+    };
+  }
 
-import type { LeadInput } from "@/lib/lead";
+  const enquiryInput: EnquiryInput = {
+    fullName: parsed.data.fullName,
+    phone: normalizedPhone,
+    whatsapp: normalizedWhatsapp,
+    email: parsed.data.email || undefined,
+    requirement: parsed.data.requirement,
+    message: parsed.data.message || undefined,
+    contactMethod: parsed.data.contactMethod,
+    preferredDate: parsed.data.preferredDate || undefined,
+    preferredTime: parsed.data.preferredTime || undefined,
+    source: parsed.data.source || "website",
+    utmSource: parsed.data.utmSource || undefined,
+    utmMedium: parsed.data.utmMedium || undefined,
+    utmCampaign: parsed.data.utmCampaign || undefined,
+    utmTerm: parsed.data.utmTerm || undefined,
+    utmContent: parsed.data.utmContent || undefined,
+    whatsappOptIn: parsed.data.whatsappOptIn,
+  };
+
+  const adapter = getLeadAdapter();
+  const result = await adapter.submit(enquiryInput);
+
+  if (!result.ok) {
+    return {
+      status: "error",
+      message: "We couldn't save your enquiry. Please try again — your information is still here.",
+    };
+  }
+
+  const showWhatsAppNote =
+    result.customerWhatsAppStatus === "sent";
+
+  const message = showWhatsAppNote
+    ? `Thank you, ${parsed.data.fullName.trim().split(/\s+/)[0]}! Your enquiry has been submitted successfully. We've also sent a confirmation to your WhatsApp.`
+    : `Thank you, ${parsed.data.fullName.trim().split(/\s+/)[0]}! Your enquiry has been submitted successfully. Our sales representative will contact you shortly.`;
+
+  return {
+    status: "success",
+    message,
+    enquiryId: result.enquiryId,
+    customerWhatsAppStatus: result.customerWhatsAppStatus,
+  };
+}
