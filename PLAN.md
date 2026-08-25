@@ -1,4 +1,4 @@
-# Shadhil Builders — Production Website Plan
+# Shadhil Builders - Production Website Plan
 
 ## Restore point note
 This is the authoritative build plan for the Shadhil Builders & Constructions
@@ -43,6 +43,6 @@ Conceptual renders are labeled; nothing is presented as a real photo unless it i
 - P8: pnpm build + fix all errors + curl verify.
 
 ## Taste decisions (flagged)
-- Color accent: gold (#c8a45c) on charcoal/cream — derived from brochure, no logo file available.
+- Color accent: gold (#c8a45c) on charcoal/cream - derived from brochure, no logo file available.
 - Framer Motion: kept minimal (fade/slide on section reveal) to protect Core Web Vitals.
 - Lead storage default: append to .data/leads.jsonl locally; adapter makes it swappable.

@@ -10,9 +10,9 @@ export const metadata: Metadata = buildMetadata({
 
 export default function PrivacyPage() {
   return (
-    <section className="px-6 pt-24 pb-16">
-      <div className="mx-auto max-w-3xl space-y-6 text-ink/85">
-        <h1 className="font-serif text-4xl text-ink">Privacy Policy</h1>
+    <section className="px-4 pt-28 pb-16 sm:px-6 sm:pt-32 sm:pb-24 md:pb-32">
+      <div className="mx-auto max-w-3xl space-y-4 text-sm text-ink/85 sm:space-y-6 sm:text-base">
+        <h1 className="font-serif text-3xl text-ink sm:text-4xl">Privacy Policy</h1>
         <p className="text-sm text-ink/60">Last updated: August 24, 2026</p>
         <p>
           {site.name} (&quot;we&quot;, &quot;us&quot;) respects your privacy. This policy explains how we handle

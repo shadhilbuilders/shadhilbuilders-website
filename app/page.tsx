@@ -1,109 +1,216 @@
 import Link from "next/link";
+import Image from "next/image";
 import { MapPin, Phone, MessageCircle, ArrowRight, Check } from "lucide-react";
 import { projects, getProject } from "@/lib/projects";
-import { site, telUrl, whatsappUrl } from "@/lib/site";
+import { site, whatsappUrl } from "@/lib/site";
 import { ProjectCard } from "@/components/project-card";
 import { Button } from "@/components/ui/button";
-
+import { CallPhoneDialog } from "@/components/call-phone-dialog";
 import { HeroSlider } from "@/components/hero-slider";
+
+const InstagramIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+  </svg>
+);
+
+const FacebookIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+  </svg>
+);
 
 const featured = getProject("shadhil-metro-heights");
 
 const heroSlides = [
-  { src: "/ai/hero-villa-exterior.png", alt: "Premium modern villas at Shadhil Metro Heights" },
-  { src: "/ai/hero-slider-1-twilight.png", alt: "Shadhil Metro Heights villas at twilight" },
-  { src: "/ai/hero-slider-2-aerial.png", alt: "Aerial view of the gated villa community" },
-  { src: "/ai/hero-slider-3-pool.png", alt: "Resort-style swimming pool and clubhouse" },
-  { src: "/ai/hero-slider-4-interior.png", alt: "Spacious luxury villa living room" },
-  { src: "/ai/hero-slider-5-clubhouse.png", alt: "Premium clubhouse at the villa community" },
+  { src: "/brochure-source/Slide8.JPG", alt: "Shadhil Metro Heights villa streetscape in Mudichur Tambaram Chennai" },
+  { src: "/brochure-source/Slide6.JPG", alt: "Luxury villa exterior at Shadhil Metro Heights Tambaram" },
+  { src: "/brochure-source/Slide10.JPG", alt: "Premium bedroom interior in 3 to 5 BHK villa Shadhil Metro Heights" },
+  { src: "/brochure-source/Slide19.JPG", alt: "Spacious living room in Shadhil Metro Heights luxury villa Chennai" },
+  { src: "/brochure-source/Slide34.JPG", alt: "Clubhouse and amenities at Shadhil Metro Heights gated community Tambaram" },
+  { src: "/brochure-source/Slide41.JPG", alt: "Community amenities and landscaped gardens at Shadhil Metro Heights Chennai" },
 ];
 
 export default function HomePage() {
   return (
     <>
-      {/* Hero */}
-      <section className="relative flex min-h-[85vh] items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 -z-10">
-          <HeroSlider slides={heroSlides} overlay={70} />
+      {/* Hero - editorial left-aligned, slider, project name + price as anchors */}
+      <section className="relative flex min-h-[80svh] items-center overflow-hidden bg-brand-primary text-chrome-text">
+        <div className="absolute inset-0">
+          <HeroSlider slides={heroSlides} overlay={40} />
         </div>
-        <div className="relative z-10 mx-auto max-w-7xl px-4 py-20 text-center text-chrome-text sm:px-6 sm:py-24">
-          <p className="mb-3 text-xs uppercase tracking-[0.2em] text-brand-gold/80 sm:mb-4 sm:text-sm">
-            Premium Luxury Villas
-          </p>
-          <h1 className="mx-auto mb-4 max-w-4xl font-serif text-3xl font-semibold leading-tight tracking-tight sm:mb-6 sm:text-5xl md:text-7xl">
-            Modern Homes. Thoughtfully Built.
-          </h1>
-          <p className="mx-auto mb-5 max-w-3xl text-base leading-relaxed text-chrome-text/85 sm:mb-6 sm:text-lg md:text-xl">
-            Discover Shadhil Metro Heights — a premium gated community of 3 BHK villas in Tambaram, Chennai.
-            CMDA &amp; RERA approved. Launching at ₹649/sqft.
-          </p>
-          <div className="mb-6 flex flex-wrap items-center justify-center gap-2 sm:mb-8 sm:gap-4">
-            <span className="inline-flex items-center gap-2 rounded-full bg-brand-gold px-3 py-1 text-xs font-semibold text-on-gold sm:px-4 sm:py-1.5 sm:text-sm">
-              Launch Price: ₹649/sqft
-            </span>
-            <span className="inline-flex items-center gap-2 rounded-full border border-brand-gold/50 bg-chrome/50 px-3 py-1 text-xs font-medium text-brand-gold sm:px-4 sm:py-1.5 sm:text-sm">
-              CMDA Approved
-            </span>
-            <span className="inline-flex items-center gap-2 rounded-full border border-brand-gold/50 bg-chrome/50 px-3 py-1 text-xs font-medium text-brand-gold sm:px-4 sm:py-1.5 sm:text-sm">
-              RERA Approved
-            </span>
-          </div>
-          <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">
-            <Link href="/projects/shadhil-metro-heights" className="sm:inline-flex">
-              <Button size="lg" className="w-full sm:w-auto">Explore Project</Button>
-            </Link>
-            <Link href="/contact" className="sm:inline-flex">
-              <Button size="lg" variant="outline" className="w-full bg-chrome/50 sm:w-auto">Schedule a Site Visit</Button>
-            </Link>
-            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="sm:inline-flex">
-              <Button size="lg" variant="whatsapp" className="w-full sm:w-auto">
-                <MessageCircle className="h-5 w-5" /> WhatsApp Us
-              </Button>
-            </a>
+        {/* Left-side scrim: dark on the left for text legibility,
+            transparent on the right so the villa image is fully visible.
+            On mobile the scrim covers full width (no image visible behind text). */}
+        <div
+          className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-brand-primary via-brand-primary/70 to-brand-primary/30 sm:w-2/3 sm:via-brand-primary/60 sm:to-transparent"
+          aria-hidden="true"
+        />
+
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-24 md:py-32">
+          <div className="max-w-2xl">
+            <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-brand-secondary sm:mb-5 sm:text-xs md:text-sm">
+              Shadhil Metro Heights · Mudichur, Tambaram
+            </p>
+            <h1 className="mb-6 font-serif text-4xl font-semibold leading-[1.05] tracking-tight text-chrome-text sm:mb-7 sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5.5rem]">
+              Say goodbye to flat culture.
+            </h1>
+            <p className="mb-6 max-w-xl text-base leading-relaxed text-chrome-text/85 sm:mb-8 sm:text-lg md:text-xl">
+              114 premium 3 to 5 BHK villas in a private gated community.
+              CMDA &amp; RERA approved.
+            </p>
+            <p className="mb-8 text-sm font-medium text-brand-secondary sm:mb-10 sm:text-base">
+              Live the life you deserve.
+            </p>
+
+            {/* Price as a data line - not prose, not a chip */}
+            <div className="mb-8 flex flex-wrap items-baseline gap-x-4 gap-y-2 border-y border-chrome-text/40 py-4 sm:mb-10 sm:gap-x-6 sm:py-5">
+              <span className="font-mono text-2xl font-medium tracking-tight text-chrome-text sm:text-3xl md:text-4xl">
+                ₹6,499<span className="text-sm text-chrome-text/60 sm:text-base">/sq. ft.</span>
+              </span>
+              <span className="font-mono text-sm text-chrome-text/75 sm:text-base">
+                3 to 5 BHK · 1407–3804 sq. ft.
+              </span>
+            </div>
+
+            {/* Two CTAs only - Call is the highest-frequency action */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <CallPhoneDialog
+                label="Call Now"
+                size="lg"
+                variant="default"
+                icon={<Phone className="h-5 w-5" />}
+                className="h-14 px-8 text-base"
+                ariaLabel="Open call dialog"
+              />
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-14 items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-chrome-text/60 bg-transparent px-8 text-base font-medium text-chrome-text transition-colors hover:bg-chrome-text hover:text-brand-primary"
+              >
+                <MessageCircle className="h-5 w-5" /> WhatsApp
+              </a>
+            </div>
+            <p className="mt-4 text-sm text-chrome-text/70">
+              or{" "}
+              <Link href="/contact" className="underline-offset-4 hover:underline">
+                request a callback
+              </Link>
+              {" "}- we&apos;ll call you back within the hour.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* Trust / Key stats */}
-      <section className="border-b border-brand-gold/20 bg-raised px-6 py-14">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 text-center md:grid-cols-4">
-          {featured?.stats.map((s) => (
-            <div key={s.label}>
-              <p className="font-serif text-4xl font-bold text-ink">{s.value}</p>
-              <p className="mt-1 text-xs uppercase tracking-[0.15em] text-ink/60">{s.label}</p>
-            </div>
-          ))}
+      {/* Trust strip - editorial, price is the heaviest data line */}
+      <section className="border-b border-brand-primary/15 bg-raised px-4 py-10 sm:px-6 sm:py-12 md:py-16">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-6 sm:gap-y-0 md:grid-cols-5 md:items-center">
+          <div className="col-span-2 mb-2 border-b border-brand-primary/10 pb-4 sm:col-span-2 sm:mb-0 sm:border-b-0 sm:pb-0 md:col-span-1 md:border-r md:border-brand-primary/15 md:pr-8">
+            <p className="text-xs uppercase tracking-[0.2em] text-ink/60">Launching</p>
+            <p className="mt-1 font-serif text-2xl text-ink">Shadhil Metro Heights</p>
+            <p className="mt-1 flex items-center gap-1 text-sm text-ink/70">
+              <MapPin className="h-3.5 w-3.5" /> Mudichur, Tambaram
+            </p>
+          </div>
+
+          <DataPoint label="Launch Price" emphasis>
+            <span className="font-mono text-3xl font-medium text-ink md:text-4xl">₹6,499</span>
+            <span className="ml-1 text-sm text-ink/60">/sq. ft.</span>
+          </DataPoint>
+          <DataPoint label="Configuration">
+            <span className="font-mono text-2xl text-ink md:text-3xl">3 to 5 BHK</span>
+          </DataPoint>
+          <DataPoint label="Villa Size">
+            <span className="font-mono text-2xl text-ink md:text-3xl">1407–3804</span>
+            <span className="ml-1 text-sm text-ink/60">sq. ft.</span>
+          </DataPoint>
+          <DataPoint label="Total Villas">
+            <span className="font-mono text-2xl text-ink md:text-3xl">114</span>
+          </DataPoint>
+        </div>
+
+        {/* Builder track-record line - one row, the only place the 18 yrs / 200+ live */}
+        <div className="mx-auto mt-6 flex max-w-7xl flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-brand-primary/10 pt-4 text-sm text-ink/70 sm:mt-8 sm:gap-x-6 sm:pt-6">
+          <span className="font-mono text-ink">18 years</span>
+          <span>of building premium homes across Tamil Nadu.</span>
+          <span className="font-mono text-ink">200+ projects</span>
+          <span>delivered.</span>
+        </div>
+      </section>
+
+      {/* Video showcase - brochure walkthrough */}
+      <section className="bg-brand-primary px-4 py-12 sm:px-6 sm:py-16 md:py-24">
+        <div className="mx-auto max-w-5xl text-center">
+          <p className="mb-2 text-xs uppercase tracking-[0.25em] text-brand-secondary">Video Tour</p>
+          <h2 className="mb-4 font-serif text-4xl font-normal leading-tight text-chrome-text md:text-5xl">
+            See Shadhil Metro Heights in motion
+          </h2>
+          <p className="mb-10 text-lg text-chrome-text/80">
+            A quick walkthrough of the community, villas, and amenities.
+          </p>
+          <div className="overflow-hidden rounded-lg bg-chrome-soft shadow-2xl">
+            <video
+              src="/videos/intro.mp4"
+              controls
+              preload="none"
+              playsInline
+              poster="/brochure-source/Slide8.JPG"
+              aria-label="Shadhil Metro Heights project walkthrough video"
+              className="w-full"
+            >
+              <track kind="captions" srcLang="en" label="English captions" />
+              Your browser does not support the video tag.
+            </video>
+          </div>
         </div>
       </section>
 
       {/* Featured project */}
-      <section className="px-6 py-20 md:py-28">
+      <section className="px-4 py-12 sm:px-6 sm:py-16 md:py-24">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-10 text-center">
-            <p className="mb-3 text-sm uppercase tracking-[0.2em] text-brand-gold">Featured Project</p>
-            <h2 className="text-3xl font-serif font-semibold text-ink md:text-4xl">Shadhil Metro Heights</h2>
+          <div className="mb-8 md:mb-12">
+            <p className="mb-2 text-xs uppercase tracking-[0.2em] text-brand-primary">Featured Project</p>
+            <h2 className="mb-4 font-serif text-4xl font-normal leading-tight text-ink md:text-5xl">
+              Shadhil Metro Heights
+            </h2>
+            <p className="text-lg leading-relaxed text-ink/75">
+              A premium gated community of independent villas - no wall sharing,
+              100% Vasthu-compliant, with a private gym, private theatre, and
+              a resort-style clubhouse.
+            </p>
           </div>
-          <div className="grid items-center gap-12 md:grid-cols-2">
+
+          <div className="grid items-start gap-8 sm:gap-12 md:grid-cols-2">
             {featured?.heroImage && (
-              <div className="overflow-hidden rounded-lg border border-brand-gold/20">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={featured.heroImage} alt={featured.name} className="h-full w-full object-cover" />
+              <div className="relative overflow-hidden rounded-md bg-surface aspect-[4/3]">
+                <Image
+                  src={featured.heroImage}
+                  alt={`${featured.name} - ${featured.location}`}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="h-full w-full object-cover"
+                  priority
+                />
               </div>
             )}
             <div>
-              <p className="mb-4 flex items-center gap-1.5 text-ink/70">
-                <MapPin className="h-4 w-4 text-brand-gold" /> {featured?.location}
+              <p className="mb-6 flex items-center gap-2 text-sm font-medium uppercase tracking-wide text-ink/60">
+                <MapPin className="h-4 w-4 text-brand-primary" /> {featured?.location}
               </p>
-              <p className="mb-6 text-lg leading-relaxed text-ink/85">{featured?.description}</p>
-              <ul className="mb-8 space-y-2">
+              <p className="mb-8 text-lg leading-relaxed text-ink/80">{featured?.description}</p>
+              <ul className="mb-10 space-y-3">
                 {featured?.highlights.slice(0, 4).map((h) => (
-                  <li key={h.title} className="flex items-center gap-2 text-ink/80">
-                    <Check className="h-4 w-4 text-brand-gold" /> {h.title}
+                  <li key={h.title} className="flex items-start gap-3 text-ink/85">
+                    <Check className="mt-0.5 h-5 w-5 shrink-0 text-brand-secondary" />
+                    <span>{h.title}</span>
                   </li>
                 ))}
               </ul>
               <Link href="/projects/shadhil-metro-heights">
-                <Button>
+                <Button size="lg" variant="outline">
                   View Project Details <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
@@ -112,38 +219,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Why Shadhil */}
-      <section className="bg-raised px-6 py-20 md:py-28">
+      {/* Projects grid */}
+      <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16 md:py-24">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-10 text-center">
-            <p className="mb-3 text-sm uppercase tracking-[0.2em] text-brand-gold">Why Shadhil</p>
-            <h2 className="text-3xl font-serif font-semibold text-ink md:text-4xl">
-              Built on Trust, Delivered with Care
-            </h2>
+          <div className="mb-8 sm:mb-12 flex items-end justify-between gap-6">
+            <div>
+              <p className="mb-2 text-xs uppercase tracking-[0.2em] text-brand-primary">Current Developments</p>
+              <h2 className="font-serif text-4xl font-normal text-ink md:text-5xl">Our Projects</h2>
+            </div>
           </div>
-          <div className="grid gap-6 md:grid-cols-3">
-            {[
-              { t: "Quality Construction", d: "RCC framed structure, premium materials (ISI TMT, Dalmia/UltraTech cement, Asian Paints), and 100% Vasthu-compliant design." },
-              { t: "Transparent Process", d: "Clear title documents and a transparent, on-time delivery process since 2007." },
-              { t: "Thoughtful Location", d: "Mudichur, Tambaram — minutes from the railway station and Kilambakkam bus stand, with strong connectivity." },
-            ].map((item) => (
-              <div key={item.t} className="rounded-lg border border-brand-gold/20 bg-surface p-8">
-                <h3 className="mb-3 font-serif text-xl text-ink">{item.t}</h3>
-                <p className="text-sm leading-relaxed text-ink/75">{item.d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Projects */}
-      <section className="px-6 py-20 md:py-28">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-10 text-center">
-            <p className="mb-3 text-sm uppercase tracking-[0.2em] text-brand-gold">Our Projects</p>
-            <h2 className="text-3xl font-serif font-semibold text-ink md:text-4xl">Current Developments</h2>
-          </div>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
             {projects.map((p) => (
               <ProjectCard key={p.slug} project={p} />
             ))}
@@ -151,30 +236,123 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Lead CTA */}
-      <section className="bg-chrome px-6 py-20 text-center text-chrome-text">
-        <div className="mx-auto max-w-3xl">
-          <h2 className="mb-4 font-serif text-3xl font-semibold md:text-4xl">Plan Your Next Home with Shadhil</h2>
-          <p className="mb-8 text-lg text-chrome-text/80">
-            Schedule a site visit, get price details, or talk to our team today.
+      {/* Lead CTA - single bar, two CTAs only */}
+      <section className="bg-brand-primary px-4 py-12 text-chrome-text sm:px-6 sm:py-16 md:py-24">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="mb-3 text-xs uppercase tracking-[0.25em] text-brand-secondary">Visit Us</p>
+          <h2 className="mb-5 font-serif text-4xl font-normal leading-tight md:text-5xl">
+            Plan your next home with Shadhil.
+          </h2>
+          <p className="mb-10 text-lg text-chrome-text/80">
+            Walk the site, see the villas, talk to the team.
           </p>
-          <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <Link href="/contact">
-              <Button size="lg">Schedule a Site Visit</Button>
-            </Link>
-            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-              <Button size="lg" variant="whatsapp">
-                <MessageCircle className="h-5 w-5" /> WhatsApp Us
-              </Button>
+          <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <CallPhoneDialog
+              label="Call Now"
+              size="lg"
+              variant="default"
+              icon={<Phone className="h-5 w-5" />}
+              className="h-14 px-8 text-base"
+              ariaLabel="Open call dialog"
+            />
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-14 items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-chrome-text/60 bg-transparent px-8 text-base font-medium text-chrome-text transition-colors hover:bg-chrome-text hover:text-brand-primary"
+            >
+              <MessageCircle className="h-5 w-5" /> WhatsApp
             </a>
-            <a href={telUrl(site.phones[0])}>
-              <Button size="lg" variant="outline">
-                <Phone className="h-5 w-5" /> Call Now
-              </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Marketing - Instagram + Facebook QR codes */}
+      <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16 md:py-24">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-8 sm:mb-12 text-center">
+            <p className="mb-2 text-xs uppercase tracking-[0.25em] text-brand-primary">Stay Connected</p>
+            <h2 className="font-serif text-4xl font-normal text-ink md:text-5xl">
+              Follow Shadhil on Social
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl text-ink/70">
+              Scan to follow construction updates, walkthroughs, and the story behind the build.
+            </p>
+          </div>
+
+          <div className="mx-auto grid max-w-2xl gap-8 sm:grid-cols-2">
+            <a
+              href={site.social.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex flex-col items-center gap-4 text-center"
+              aria-label="Follow Shadhil Builders on Instagram"
+            >
+              <div className="overflow-hidden rounded-md bg-surface p-4">
+                <Image
+                  src={site.social.instagramQrSrc}
+                  alt="Instagram QR code - Shadhil Builders"
+                  width={200}
+                  height={200}
+                  className="h-48 w-48 object-contain"
+                />
+              </div>
+              <div className="flex items-center gap-2 text-base font-medium text-ink">
+                <InstagramIcon className="h-5 w-5 text-brand-primary" />
+                <span>Instagram</span>
+              </div>
+              <p className="text-xs text-ink/60">@shadhilbuilders</p>
+            </a>
+
+            <a
+              href={site.social.facebookUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex flex-col items-center gap-4 text-center"
+              aria-label="Follow Shadhil Builders on Facebook"
+            >
+              <div className="flex h-56 w-full items-center justify-center rounded-md bg-surface p-4">
+                {site.social.facebookQrSrc ? (
+                  <Image
+                    src={site.social.facebookQrSrc}
+                    alt="Facebook QR code - Shadhil Builders"
+                    width={200}
+                    height={200}
+                    className="h-48 w-48 object-contain"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center gap-2 text-ink/40">
+                    <FacebookIcon className="h-12 w-12" />
+                    <span className="text-[10px] uppercase tracking-wide">QR coming soon</span>
+                  </div>
+                )}
+              </div>
+              <div className="flex items-center gap-2 text-base font-medium text-ink">
+                <FacebookIcon className="h-5 w-5 text-brand-primary" />
+                <span>Facebook</span>
+              </div>
+              <p className="text-xs text-ink/60">Shadhil Builders</p>
             </a>
           </div>
         </div>
       </section>
     </>
+  );
+}
+
+function DataPoint({
+  label,
+  children,
+  emphasis,
+}: {
+  label: string;
+  children: React.ReactNode;
+  emphasis?: boolean;
+}) {
+  return (
+    <div className={`flex flex-col gap-1 ${emphasis ? "md:pl-8" : "md:border-l md:border-brand-primary/15 md:pl-8"}`}>
+      <span className="text-xs uppercase tracking-[0.15em] text-ink/55">{label}</span>
+      <span className="flex items-baseline">{children}</span>
+    </div>
   );
 }

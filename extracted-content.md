@@ -1,4 +1,4 @@
-# Shadhil Metro Heights — Extracted Brochure Content
+# Shadhil Metro Heights - Extracted Brochure Content
 
 Source: 28 photo scan pages of the printed brochure, OCR via Gemini 2.5 Flash vision.
 
@@ -7,7 +7,7 @@ Source: 28 photo scan pages of the printed brochure, OCR via Gemini 2.5 Flash vi
 ## Brand snapshot
 
 - **Brand:** Shadhil Builders & Constructions
-- **Project:** Shadhil Metro Heights — Premium Luxury Villas
+- **Project:** Shadhil Metro Heights - Premium Luxury Villas
 - **Tagline (English):** Crafting Luxury, Defining Living
 - **Sister project:** AKM Garden
 - **Website:** <https://www.shadhilbuilders.com>
@@ -42,7 +42,7 @@ Values: Trust, Quality, Vision, Commitment, Excellence
 
 > We don't just build houses, we build spaces where life happens and memories are made.
 
-## Cover — Tamil tagline
+## Cover - Tamil tagline
 
 Tamil: தாம்பரத்தில் அபார்ட்மெண்ட் விலையில் வீடு? நீங்க நம்பலைன்னாலும்... அதான் நெசம்! Live the Life You Deserve!
 
@@ -69,7 +69,7 @@ Transliteration: In Tambaram, a house at apartment price? Even if you don't beli
 
 ## Security
 
-**SECURED COMMUNITY** — *Complete Peace of Mind for Your Family*
+**SECURED COMMUNITY** - *Complete Peace of Mind for Your Family*
 
 - 24/7 security surveillance
 - Gated entry & exit
@@ -206,13 +206,13 @@ Transliteration: In Tambaram, a house at apartment price? Even if you don't beli
 ## OCR notes & caveats
 
 - OCR frequently rendered the brand as 'SHARHIL' or 'SHABHIL'; actual brand name is SHADHIL.
-- OCR caught the brand-canonical '+91 90922 56799 | +91 84899 76799 | +91 70942 08186' on the back cover; '9025012311 / 7094567877' appear elsewhere in the brochure — include both for completeness until client confirms which is current.
+- OCR caught the brand-canonical '+91 90922 56799 | +91 84899 76799 | +91 70942 08186' on the back cover; '9025012311 / 7094567877' appear elsewhere in the brochure - include both for completeness until client confirms which is current.
 - Tamil cover text was OCR'd as Tamil Unicode and transliterated for readability.
 - Photo `WhatsApp Image 2026-08-24 at 1.25.15 AM.jpeg` initially came back with an unrelated product fragment; cleaned to the actual brochure content (PREMIUM INTERIORS page).
 - Pages that returned <50 chars of text are mostly exterior renderings, interior mockups, and the back cover without visible body copy. They carry no extractable text beyond the brand mark.
 
-## Floor plan data — source notes
+## Floor plan data - source notes
 
 - Ground-floor dimensions in this document come from the second-floor photo set delivered on 2026-08-24 at 02:44 (file: `WhatsApp Image 2026-08-24 at 2.44.26 AM.jpeg`). These values supersede the earlier ground-floor numbers extracted from the original brochure scan, which differed slightly (Kitchen 8'9" x 11'6", Bed Room 10'4.5" x 11'6", Hall 18'9" x 14'6", Car Porch 11'10.5" x 16'6", Toilet 5'1.5" x 4'9"). Confirm with the architect which is canonical before publishing.
-- Second-floor dimensions added from the same new photo — not present in the original brochure scan.
+- Second-floor dimensions added from the same new photo - not present in the original brochure scan.
 - First-floor dimensions still come from the original brochure scan; confirm against the newer set if needed.

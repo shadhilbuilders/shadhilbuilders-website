@@ -14,7 +14,9 @@ export type AnalyticsEvent =
   | "directions_clicked"
   | "lead_form_started"
   | "lead_form_submitted"
-  | "site_visit_requested";
+  | "site_visit_requested"
+  | "cookie_consent_accepted"
+  | "cookie_consent_declined";
 
 type Props = Record<string, string | number | boolean | undefined>;
 

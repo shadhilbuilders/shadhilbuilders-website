@@ -4,7 +4,10 @@ import { projects } from "@/lib/projects";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = site.url;
-  const staticRoutes = ["", "/projects", "/about", "/contact", "/privacy", "/terms", "/disclaimer"].map(
+  const staticRoutes = [
+    "", "/projects", "/about", "/contact", "/privacy", "/terms", "/disclaimer",
+    "/area-guide/villas-in-tambaram",
+  ].map(
     (path) => ({ url: `${base}${path}`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: path === "" ? 1 : 0.7 })
   );
   const projectRoutes = projects.map((p) => ({
