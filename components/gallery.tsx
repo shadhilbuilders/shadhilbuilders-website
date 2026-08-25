@@ -110,7 +110,7 @@ export function Gallery({
           <button
             onClick={(e) => { e.stopPropagation(); prev(); }}
             aria-label="Previous image"
-            className="absolute left-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
+            className="absolute left-4 hidden rounded-full bg-white/10 p-2 text-white hover:bg-white/20 md:flex"
           >
             <ChevronLeft className="h-6 w-6" />
           </button>
@@ -128,7 +128,7 @@ export function Gallery({
           <button
             onClick={(e) => { e.stopPropagation(); next(); }}
             aria-label="Next image"
-            className="absolute right-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
+            className="absolute right-4 hidden rounded-full bg-white/10 p-2 text-white hover:bg-white/20 md:flex"
           >
             <ChevronRight className="h-6 w-6" />
           </button>

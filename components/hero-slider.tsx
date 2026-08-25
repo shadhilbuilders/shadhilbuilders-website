@@ -93,7 +93,7 @@ export function HeroSlider({
             type="button"
             aria-label="Previous slide"
             onClick={() => go(active - 1)}
-            className="absolute left-4 top-1/2 z-20 -translate-y-1/2 inline-flex size-10 items-center justify-center rounded-full bg-chrome/30 text-chrome-text backdrop-blur-sm transition-colors hover:bg-brand-primary hover:text-on-brand"
+            className="absolute left-4 top-1/2 z-20 hidden -translate-y-1/2 size-10 items-center justify-center rounded-full bg-chrome/30 text-chrome-text backdrop-blur-sm transition-colors hover:bg-brand-primary hover:text-on-brand md:inline-flex"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -101,7 +101,7 @@ export function HeroSlider({
             type="button"
             aria-label="Next slide"
             onClick={() => go(active + 1)}
-            className="absolute right-4 top-1/2 z-20 -translate-y-1/2 inline-flex size-10 items-center justify-center rounded-full bg-chrome/30 text-chrome-text backdrop-blur-sm transition-colors hover:bg-brand-primary hover:text-on-brand"
+            className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 size-10 items-center justify-center rounded-full bg-chrome/30 text-chrome-text backdrop-blur-sm transition-colors hover:bg-brand-primary hover:text-on-brand md:inline-flex"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
