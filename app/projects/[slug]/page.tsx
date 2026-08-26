@@ -24,12 +24,13 @@ import { HeroSlider, type HeroSlide } from "@/components/hero-slider";
 import { CallPhoneDialog } from "@/components/call-phone-dialog";
 
 const projectHeroSlides: HeroSlide[] = [
-  { src: "/brochure-source/Slide8.JPG", alt: "Shadhil Metro Heights villa streetscape in Mudichur Tambaram Chennai" },
+  { src: "/brochure-source/Hero_light.JPG", alt: "Shadhil Metro Heights villa streetscape in Mudichur Tambaram Chennai" },
   { src: "/brochure-source/Slide6.JPG", alt: "Luxury villa exterior at Shadhil Metro Heights Tambaram" },
   { src: "/brochure-source/Slide10.JPG", alt: "Premium bedroom interior in 3 to 5 BHK villa Shadhil Metro Heights" },
   { src: "/brochure-source/Slide19.JPG", alt: "Spacious living room in Shadhil Metro Heights luxury villa Chennai" },
   { src: "/brochure-source/Slide34.JPG", alt: "Clubhouse and amenities at Shadhil Metro Heights gated community Tambaram" },
   { src: "/brochure-source/Slide41.JPG", alt: "Community amenities and landscaped gardens at Shadhil Metro Heights Chennai" },
+  { src: "/brochure-source/Slide8.JPG", alt: "Shadhil Metro Heights villa streetscape in Mudichur Tambaram Chennai" },
 ];
 
 const villaIcons: Record<string, typeof BedDouble> = {

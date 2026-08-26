@@ -35,9 +35,11 @@ export function CallPhoneDialog({
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const hasOpenedRef = useRef(false);
 
   // Open/close the native dialog
   const handleOpen = useCallback(() => {
+    hasOpenedRef.current = true;
     dialogRef.current?.showModal();
     setOpen(true);
   }, []);
@@ -73,9 +75,9 @@ export function CallPhoneDialog({
     }
   }, [open]);
 
-  // Return focus to trigger when dialog closes
+  // Return focus to trigger when dialog closes (only after it has been opened)
   useEffect(() => {
-    if (!open) {
+    if (!open && hasOpenedRef.current) {
       triggerRef.current?.focus();
     }
   }, [open]);
@@ -104,6 +106,7 @@ export function CallPhoneDialog({
         aria-expanded={open}
         aria-label={ariaLabel ?? `Call ${site.name}`}
         autoFocus={false}
+        tabIndex={-1}
         className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 ${variantClass} ${sizeClass} ${className}`}
       >
         {icon ?? <Phone className="h-4 w-4" />}

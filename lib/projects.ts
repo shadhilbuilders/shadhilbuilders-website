@@ -61,7 +61,7 @@ export const projects: Project[] = [
     ],
     description:
       "A premium gated villa community thoughtfully designed for families seeking a luxurious, secure, and peaceful lifestyle. Every villa is crafted with modern architecture, spacious interiors, and high-quality construction to deliver exceptional comfort and long-term value. The project features 114 premium 5 BHK independent luxury villas, ensuring complete privacy and a true independent living experience.",
-    heroImage: "/brochure-source/Slide8.JPG",
+    heroImage: "/brochure-source/Hero_light.JPG",
 
     stats: [
       { label: "Total Villas", value: "114" },
@@ -132,7 +132,7 @@ export const projects: Project[] = [
 
     gallery: [
       // All images from Broucher-image (source of truth).
-      { src: "/brochure-source/Slide8.JPG", alt: "Shadhil Metro Heights villa streetscape in Mudichur Tambaram Chennai", category: "Exterior" },
+      { src: "/brochure-source/Hero_light.JPG", alt: "Shadhil Metro Heights villa streetscape in Mudichur Tambaram Chennai", category: "Exterior" },
       { src: "/brochure-source/Slide6.JPG", alt: "Luxury villa exterior at Shadhil Metro Heights Tambaram", category: "Exterior" },
       { src: "/brochure-source/Slide10.JPG", alt: "Premium bedroom interior in 3 to 5 BHK villa Shadhil Metro Heights", category: "Bedroom" },
       { src: "/brochure-source/Slide19.JPG", alt: "Spacious living room in Shadhil Metro Heights luxury villa Chennai", category: "Interior" },

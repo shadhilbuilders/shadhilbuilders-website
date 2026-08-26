@@ -25,12 +25,13 @@ const FacebookIcon = (props: React.SVGProps<SVGSVGElement>) => (
 const featured = getProject("shadhil-metro-heights");
 
 const heroSlides = [
-  { src: "/brochure-source/Slide8.JPG", alt: "Shadhil Metro Heights villa streetscape in Mudichur Tambaram Chennai" },
+  { src: "/brochure-source/Hero_light.JPG", alt: "Shadhil Metro Heights villa streetscape in Mudichur Tambaram Chennai" },
   { src: "/brochure-source/Slide6.JPG", alt: "Luxury villa exterior at Shadhil Metro Heights Tambaram" },
   { src: "/brochure-source/Slide10.JPG", alt: "Premium bedroom interior in 3 to 5 BHK villa Shadhil Metro Heights" },
   { src: "/brochure-source/Slide19.JPG", alt: "Spacious living room in Shadhil Metro Heights luxury villa Chennai" },
   { src: "/brochure-source/Slide34.JPG", alt: "Clubhouse and amenities at Shadhil Metro Heights gated community Tambaram" },
   { src: "/brochure-source/Slide41.JPG", alt: "Community amenities and landscaped gardens at Shadhil Metro Heights Chennai" },
+  { src: "/brochure-source/Slide8.JPG", alt: "Shadhil Metro Heights villa streetscape in Mudichur Tambaram Chennai" },
 ];
 
 export default function HomePage() {
@@ -43,9 +44,10 @@ export default function HomePage() {
         </div>
         {/* Left-side scrim: dark on the left for text legibility,
             transparent on the right so the villa image is fully visible.
-            On mobile the scrim covers full width (no image visible behind text). */}
+            On mobile the scrim covers full width (no image visible behind text).
+            Scrim starts below the header so the logo's green is not washed out by navy. */}
         <div
-          className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-brand-primary via-brand-primary/70 to-brand-primary/30 sm:w-2/3 sm:via-brand-primary/60 sm:to-transparent"
+          className="pointer-events-none absolute bottom-0 left-0 top-20 w-full bg-gradient-to-r from-brand-primary/80 via-brand-primary/50 to-brand-primary/20 sm:top-28 sm:w-2/3 sm:via-brand-primary/40 sm:to-transparent"
           aria-hidden="true"
         />
 
@@ -157,7 +159,7 @@ export default function HomePage() {
               controls
               preload="none"
               playsInline
-              poster="/brochure-source/Slide8.JPG"
+              poster="/brochure-source/Hero_light.JPG"
               aria-label="Shadhil Metro Heights project walkthrough video"
               className="w-full"
             >
