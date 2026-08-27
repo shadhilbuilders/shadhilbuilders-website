@@ -247,7 +247,7 @@ export function LeadForm() {
                   <label className="flex items-start gap-2 text-sm text-ink dark:text-chrome-text cursor-pointer">
                     <input
                       type="checkbox"
-                      className="mt-0.5 h-4 w-4 rounded-sm border-brand-primary/30 accent-brand-secondary"
+                      className="mt-0.5 h-4 w-4 rounded-sm border-brand-primary/30 accent-brand-secondary dark:border-brand-secondary"
                       {...register("whatsappOptIn")}
                     />
                     <span>

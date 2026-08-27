@@ -108,9 +108,9 @@ export default function HomePage() {
       </section>
 
       {/* Trust strip - editorial, price is the heaviest data line */}
-      <section className="border-b border-brand-primary/15 bg-raised px-4 py-10 sm:px-6 sm:py-12 md:py-16">
+      <section className="border-b border-brand-primary/15 bg-raised px-4 py-10 sm:px-6 sm:py-12 md:py-16 dark:border-b-chrome-text/15">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-6 sm:gap-y-0 md:grid-cols-5 md:items-center">
-          <div className="col-span-2 mb-2 border-b border-brand-primary/10 pb-4 sm:col-span-2 sm:mb-0 sm:border-b-0 sm:pb-0 md:col-span-1 md:border-r md:border-brand-primary/15 md:pr-8">
+          <div className="col-span-2 mb-2 border-b border-brand-primary/10 pb-4 sm:col-span-2 sm:mb-0 sm:border-b-0 sm:pb-0 md:col-span-1 md:border-r md:border-brand-primary/15 md:pr-8 dark:border-b-chrome-text/10 dark:md:border-r-chrome-text/15">
             <p className="text-xs uppercase tracking-[0.2em] text-ink/60">Launching</p>
             <p className="mt-1 font-serif text-2xl text-ink">Shadhil Metro Heights</p>
             <p className="mt-1 flex items-center gap-1 text-sm text-ink/70">
@@ -135,7 +135,7 @@ export default function HomePage() {
         </div>
 
         {/* Builder track-record line - one row, the only place the 18 yrs / 200+ live */}
-        <div className="mx-auto mt-6 flex max-w-7xl flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-brand-primary/10 pt-4 text-sm text-ink/70 sm:mt-8 sm:gap-x-6 sm:pt-6">
+        <div className="mx-auto mt-6 flex max-w-7xl flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-brand-primary/10 pt-4 text-sm text-ink/70 sm:mt-8 sm:gap-x-6 sm:pt-6 dark:border-t-chrome-text/10">
           <span className="font-mono text-ink">18 years</span>
           <span>of building premium homes across Tamil Nadu.</span>
           <span className="font-mono text-ink">200+ projects</span>
@@ -174,7 +174,7 @@ export default function HomePage() {
       <section className="px-4 py-12 sm:px-6 sm:py-16 md:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="mb-8 md:mb-12">
-            <p className="mb-2 text-xs uppercase tracking-[0.2em] text-brand-primary">Featured Project</p>
+            <p className="mb-2 text-xs uppercase tracking-[0.2em] text-brand-primary dark:text-brand-secondary">Featured Project</p>
             <h2 className="mb-4 font-serif text-4xl font-normal leading-tight text-ink md:text-5xl">
               Shadhil Metro Heights
             </h2>
@@ -226,7 +226,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl">
           <div className="mb-8 sm:mb-12 flex items-end justify-between gap-6">
             <div>
-              <p className="mb-2 text-xs uppercase tracking-[0.2em] text-brand-primary">Current Developments</p>
+              <p className="mb-2 text-xs uppercase tracking-[0.2em] text-brand-primary dark:text-brand-secondary">Current Developments</p>
               <h2 className="font-serif text-4xl font-normal text-ink md:text-5xl">Our Projects</h2>
             </div>
           </div>
@@ -273,7 +273,7 @@ export default function HomePage() {
       <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16 md:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="mb-8 sm:mb-12 text-center">
-            <p className="mb-2 text-xs uppercase tracking-[0.25em] text-brand-primary">Stay Connected</p>
+            <p className="mb-2 text-xs uppercase tracking-[0.25em] text-brand-primary dark:text-brand-secondary">Stay Connected</p>
             <h2 className="font-serif text-4xl font-normal text-ink md:text-5xl">
               Follow Shadhil on Social
             </h2>
@@ -352,7 +352,7 @@ function DataPoint({
   emphasis?: boolean;
 }) {
   return (
-    <div className={`flex flex-col gap-1 ${emphasis ? "md:pl-8" : "md:border-l md:border-brand-primary/15 md:pl-8"}`}>
+    <div className={`flex flex-col gap-1 ${emphasis ? "md:pl-8" : "md:border-l md:border-brand-primary/15 md:pl-8 dark:md:border-l-chrome-text/15"}`}>
       <span className="text-xs uppercase tracking-[0.15em] text-ink/55">{label}</span>
       <span className="flex items-baseline">{children}</span>
     </div>

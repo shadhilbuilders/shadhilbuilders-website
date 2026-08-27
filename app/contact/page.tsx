@@ -79,7 +79,7 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="rounded-lg border border-brand-primary/20 bg-surface p-6 sm:p-8">
+          <div className="rounded-lg border border-brand-primary/20 bg-surface p-6 sm:p-8 dark:border-chrome-text/15">
             <h2 className="mb-6 font-serif text-2xl text-ink">Schedule a Site Visit</h2>
             <LeadForm />
           </div>

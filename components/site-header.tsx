@@ -70,7 +70,7 @@ export function SiteHeader() {
         className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
           transparent
             ? "border-b border-transparent bg-transparent"
-            : "border-b border-brand-primary/10 bg-raised/95 backdrop-blur supports-[backdrop-filter]:bg-raised/80"
+            : "border-b border-brand-primary/10 bg-raised/95 backdrop-blur supports-[backdrop-filter]:bg-raised/80 dark:border-b-chrome-text/10"
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:gap-6 sm:px-6 sm:py-4">
@@ -123,7 +123,7 @@ export function SiteHeader() {
             />
             <Link
               href="/contact"
-              className="hidden h-8 items-center rounded-sm bg-brand-primary px-3 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-secondary-dark hover:text-chrome-text sm:inline-flex"
+              className="hidden h-8 items-center rounded-sm bg-brand-primary px-3 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-secondary-dark hover:text-chrome-text dark:bg-brand-secondary sm:inline-flex"
             >
               Schedule a Site Visit
             </Link>
@@ -171,12 +171,12 @@ export function SiteHeader() {
           }`}
         >
           <div className="flex items-center justify-between border-b border-brand-primary/10 px-4 py-3">
-            <span className="font-serif text-base text-brand-primary">Menu</span>
+            <span className="font-serif text-base text-brand-primary dark:text-brand-secondary">Menu</span>
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close menu"
-              className="inline-flex size-9 items-center justify-center rounded-sm border border-brand-primary/60 text-brand-primary hover:bg-brand-primary hover:text-on-brand"
+              className="inline-flex size-9 items-center justify-center rounded-sm border border-brand-primary/60 text-brand-primary hover:bg-brand-primary hover:text-on-brand dark:border-brand-secondary/40 dark:text-brand-secondary dark:hover:bg-brand-secondary dark:hover:text-on-brand"
             >
               <X className="h-5 w-5" />
             </button>
@@ -188,7 +188,7 @@ export function SiteHeader() {
                 <Link
                   href={item.href}
                   tabIndex={open ? 0 : -1}
-                  className={`block rounded-sm px-4 py-3 text-base transition-colors hover:bg-surface hover:text-brand-primary ${
+                  className={`block rounded-sm px-4 py-3 text-base transition-colors hover:bg-surface hover:text-brand-primary dark:hover:text-brand-secondary ${
                     pathname === item.href
                       ? "text-brand-primary dark:text-brand-secondary"
                       : "text-ink dark:text-chrome-text"
@@ -200,7 +200,7 @@ export function SiteHeader() {
             ))}
           </ul>
 
-          <div className="mx-4 border-t border-brand-primary/10 pt-4">
+          <div className="mx-4 border-t border-brand-primary/10 pt-4 dark:border-t-chrome-text/10">
             <CallPhoneDialog
               label="Call Us"
               variant="outline"
@@ -211,7 +211,7 @@ export function SiteHeader() {
             <Link
               href="/contact"
               tabIndex={open ? 0 : -1}
-              className="flex items-center justify-center rounded-sm bg-brand-primary px-4 py-3 text-sm font-semibold text-on-brand hover:bg-brand-secondary-dark hover:text-chrome-text"
+              className="flex items-center justify-center rounded-sm bg-brand-primary px-4 py-3 text-sm font-semibold text-on-brand hover:bg-brand-secondary-dark hover:text-chrome-text dark:bg-brand-secondary"
             >
               Schedule a Site Visit
             </Link>

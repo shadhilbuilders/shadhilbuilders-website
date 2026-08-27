@@ -283,7 +283,7 @@ export default async function ProjectPage({
                       <span
                         className={`rounded-sm px-2 py-0.5 text-xs font-semibold ${
                           phase.status === "Launching"
-                            ? "bg-brand-primary text-on-brand"
+                            ? "bg-brand-primary text-on-brand dark:bg-brand-secondary"
                             : "bg-surface text-ink/70"
                         }`}
                       >
@@ -325,7 +325,7 @@ export default async function ProjectPage({
                   <h3 className="mb-3 font-serif text-xl text-ink">{fp.name}</h3>
 
                   {/* Floor plan image, clipped inside the same card */}
-                  <div className="relative mb-4 overflow-hidden rounded-md border border-brand-primary/30 bg-surface aspect-[3/2]">
+                  <div className="relative mb-4 overflow-hidden rounded-md border border-brand-primary/30 bg-surface aspect-[3/2] dark:border-chrome-text/20">
                     <Image
                       src={fp.image}
                       alt={`${fp.name} floor plan - ${project.name}`}
@@ -340,7 +340,7 @@ export default async function ProjectPage({
                     <table className="w-full text-left text-sm">
                       <tbody>
                         {fp.dimensions.map((d) => (
-                          <tr key={d.room} className="border-t border-brand-primary/10">
+                          <tr key={d.room} className="border-t border-brand-primary/10 dark:border-t-chrome-text/10">
                             <td className="py-1.5 font-medium text-ink">{d.room}</td>
                             <td className="py-1.5 font-mono text-ink/70">{d.size}</td>
                           </tr>
@@ -428,7 +428,7 @@ export default async function ProjectPage({
         <div className="mx-auto max-w-7xl">
           <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">What&apos;s Included</h2>
           <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-lg border border-brand-primary/20 bg-surface p-5 sm:p-8">
+            <div className="rounded-lg border border-brand-primary/20 bg-surface p-5 sm:p-8 dark:border-chrome-text/15">
               <h3 className="mb-4 font-serif text-xl text-ink">Included</h3>
               <ul className="space-y-2">
                 {project.included.map((i) => (
@@ -438,7 +438,7 @@ export default async function ProjectPage({
                 ))}
               </ul>
             </div>
-            <div className="rounded-lg border border-brand-primary/20 bg-raised p-8">
+            <div className="rounded-lg border border-brand-primary/20 bg-raised p-8 dark:border-chrome-text/15">
               <h3 className="mb-4 font-serif text-xl text-ink">Not Included</h3>
               <ul className="space-y-2">
                 {project.notIncluded.map((i) => (
@@ -488,7 +488,7 @@ export default async function ProjectPage({
           <h2 className="mb-6 font-serif text-3xl text-ink sm:text-4xl">Pricing</h2>
           {project.pricing ? (
             <>
-              <p className="mb-2 text-sm uppercase tracking-wide text-brand-primary">{project.pricing.label}</p>
+              <p className="mb-2 text-sm uppercase tracking-wide text-brand-primary dark:text-brand-secondary">{project.pricing.label}</p>
               <p className="mb-6 font-serif text-4xl font-bold text-ink sm:text-5xl">{project.pricing.value}</p>
               {project.pricing.notes?.map((n) => (
                 <p key={n} className="mb-2 text-sm text-ink/60">{n}</p>
@@ -523,7 +523,7 @@ export default async function ProjectPage({
           </div>
 
           {/* Brochure PDF download */}
-          <div className="mt-6 flex flex-col items-center gap-4 rounded-lg border border-brand-primary/30 bg-surface p-6 text-center sm:flex-row sm:justify-between sm:text-left">
+          <div className="mt-6 flex flex-col items-center gap-4 rounded-lg border border-brand-primary/30 bg-surface p-6 text-center sm:flex-row sm:justify-between sm:text-left dark:border-chrome-text/20">
             <div>
               <h3 className="mb-1 font-serif text-xl text-ink">Project Brochure</h3>
               <p className="text-sm text-ink/70">Full colour brochure with floor plans, specifications, and amenities.</p>
@@ -531,7 +531,7 @@ export default async function ProjectPage({
             <a
               href="/Shadhil_Metro_Heights_Luxury_Villas.pdf"
               download
-              className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-brand-primary px-6 text-sm font-medium text-on-brand transition-colors hover:bg-brand-primary-dark"
+              className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-brand-primary px-6 text-sm font-medium text-on-brand transition-colors hover:bg-brand-primary-dark dark:bg-brand-secondary dark:hover:bg-brand-secondary-dark"
             >
               <Download className="h-4 w-4" /> Download Brochure (PDF)
             </a>
@@ -591,7 +591,7 @@ export default async function ProjectPage({
             </div>
           )}
 
-          <div className="mb-8 overflow-hidden rounded-lg border border-brand-primary/40">
+          <div className="mb-8 overflow-hidden rounded-lg border border-brand-primary/40 dark:border-chrome-text/30">
             <iframe
               title="Shadhil Metro Heights location map"
               src="https://maps.google.com/maps?q=12.914832,80.065323&z=15&output=embed"
@@ -629,7 +629,7 @@ export default async function ProjectPage({
       {/* Lead form */}
       <section className="px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-2xl">
-          <div className="rounded-lg border border-brand-primary/20 bg-surface p-8">
+          <div className="rounded-lg border border-brand-primary/20 bg-surface p-8 dark:border-chrome-text/15">
             <h2 className="mb-6 font-serif text-2xl text-ink">Enquire About {project.name}</h2>
             <LeadForm />
           </div>
