@@ -7,7 +7,7 @@ import { CallPhoneDialog } from "@/components/call-phone-dialog";
 
 export function StickyMobileCTA() {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-3 border-t border-brand-primary/30 bg-chrome/95 text-chrome-text backdrop-blur md:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-3 border-t border-brand-primary/30 bg-chrome/95 text-chrome-text backdrop-blur md:hidden dark:border-t-brand-secondary/30">
       <CallPhoneDialog
         label="Call"
         variant="outline"
@@ -25,7 +25,7 @@ export function StickyMobileCTA() {
       </a>
       <Link
         href="/contact"
-        className="flex flex-col items-center justify-center gap-1 bg-brand-primary py-3 text-[11px] font-semibold text-on-brand hover:bg-brand-secondary-dark hover:text-chrome-text"
+        className="flex flex-col items-center justify-center gap-1 bg-brand-primary py-3 text-[11px] font-semibold text-on-brand hover:bg-brand-secondary-dark hover:text-chrome-text dark:bg-brand-secondary dark:hover:bg-brand-secondary-dark"
       >
         <CalendarClock className="h-5 w-5" /> Enquire
       </Link>

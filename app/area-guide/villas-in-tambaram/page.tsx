@@ -48,7 +48,7 @@ export default function VillasInTambaramGuide() {
 
       <section className="px-4 pt-28 pb-10 sm:px-6 sm:pt-32 sm:pb-12 md:pt-36 md:pb-16">
         <div className="mx-auto max-w-3xl">
-          <p className="mb-3 text-xs uppercase tracking-[0.25em] text-brand-primary">Area Guide</p>
+          <p className="mb-3 text-xs uppercase tracking-[0.25em] text-brand-primary dark:text-brand-secondary">Area Guide</p>
           <h1 className="mb-4 font-serif text-4xl font-normal leading-tight text-ink sm:text-5xl">
             Villas in Tambaram, Chennai
           </h1>
@@ -72,9 +72,9 @@ export default function VillasInTambaramGuide() {
             {connectivity.map((c) => (
               <div
                 key={c.label}
-                className="rounded-md border border-brand-primary/15 bg-surface p-6"
+                className="rounded-md border border-brand-primary/15 bg-surface p-6 dark:border-chrome-text/15"
               >
-                <c.icon className="mb-3 h-8 w-8 text-brand-primary" />
+                <c.icon className="mb-3 h-8 w-8 text-brand-primary dark:text-brand-secondary" />
                 <p className="text-sm font-medium text-ink">{c.label}</p>
                 <p className="mt-1 font-mono text-2xl text-brand-secondary">{c.distance}</p>
               </div>
@@ -93,9 +93,9 @@ export default function VillasInTambaramGuide() {
             {nearbyAreas.map((area) => (
               <span
                 key={area}
-                className="rounded-full border border-brand-primary/20 bg-surface px-4 py-2 text-sm text-ink/70"
+                className="rounded-full border border-brand-primary/20 bg-surface px-4 py-2 text-sm text-ink/70 dark:border-chrome-text/20"
               >
-                <MapPin className="mr-1.5 inline h-3.5 w-3.5 text-brand-primary" />
+                <MapPin className="mr-1.5 inline h-3.5 w-3.5 text-brand-primary dark:text-brand-secondary" />
                 {area}
               </span>
             ))}
@@ -111,7 +111,7 @@ export default function VillasInTambaramGuide() {
           </h2>
           <div className="grid gap-6 sm:gap-8 md:grid-cols-3">
             <div>
-              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-primary">Schools</h3>
+              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-primary dark:text-brand-secondary">Schools</h3>
               <ul className="space-y-1.5 text-sm text-ink/80">
                 <li>Vels Vidhyashram Global School</li>
                 <li>Velammal CBSE School</li>
@@ -126,7 +126,7 @@ export default function VillasInTambaramGuide() {
               </ul>
             </div>
             <div>
-              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-primary">Colleges</h3>
+              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-primary dark:text-brand-secondary">Colleges</h3>
               <ul className="space-y-1.5 text-sm text-ink/80">
                 <li>Madras Christian College</li>
                 <li>SRM University</li>
@@ -138,7 +138,7 @@ export default function VillasInTambaramGuide() {
               </ul>
             </div>
             <div>
-              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-primary">Hospitals</h3>
+              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-primary dark:text-brand-secondary">Hospitals</h3>
               <ul className="space-y-1.5 text-sm text-ink/80">
                 <li>SRM Hospital</li>
                 <li>Hindu Mission Hospital</li>

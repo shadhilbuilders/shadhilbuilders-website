@@ -86,7 +86,7 @@ export function CallPhoneDialog({
     variant === "outline"
       ? "border border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-on-brand dark:border-brand-secondary dark:text-brand-secondary dark:hover:bg-brand-secondary dark:hover:text-on-brand"
       : variant === "dark"
-      ? "bg-brand-primary text-on-brand hover:bg-brand-primary-dark"
+      ? "bg-brand-primary text-on-brand hover:bg-brand-primary-dark dark:bg-brand-secondary dark:hover:bg-brand-secondary-dark"
       : "bg-brand-secondary text-on-brand hover:bg-brand-secondary-dark";
 
   const sizeClass =
@@ -107,7 +107,7 @@ export function CallPhoneDialog({
         aria-label={ariaLabel ?? `Call ${site.name}`}
         autoFocus={false}
         tabIndex={-1}
-        className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 ${variantClass} ${sizeClass} ${className}`}
+        className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 dark:focus-visible:ring-brand-secondary ${variantClass} ${sizeClass} ${className}`}
       >
         {icon ?? <Phone className="h-4 w-4" />}
         {label}
@@ -141,13 +141,13 @@ export function CallPhoneDialog({
             </button>
           </div>
 
-          <ul className="divide-y divide-brand-primary/15 overflow-y-auto">
+          <ul className="divide-y divide-brand-primary/15 overflow-y-auto dark:divide-chrome-text/15">
             {site.phones.map((phone) => (
               <li key={phone}>
                 <button
                   type="button"
                   onClick={() => handlePick(phone)}
-                  className="group flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-surface focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-primary"
+                  className="group flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-surface focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-primary dark:focus-visible:ring-brand-secondary"
                   aria-label={`Call ${phone}`}
                 >
                   <span className="flex flex-col">
@@ -164,7 +164,7 @@ export function CallPhoneDialog({
             ))}
           </ul>
 
-          <div className="border-t border-brand-primary/15 bg-surface px-5 py-3 text-center text-xs text-ink/70">
+          <div className="border-t border-brand-primary/15 bg-surface px-5 py-3 text-center text-xs text-ink/70 dark:border-t-chrome-text/15">
             Tap a number to open your dialer.
           </div>
         </div>

@@ -18,7 +18,7 @@ export default function Error({
   return (
     <section className="flex min-h-[60vh] items-center justify-center px-4 py-20 sm:px-6">
       <div className="mx-auto max-w-lg text-center">
-        <p className="mb-4 font-mono text-6xl font-medium text-brand-primary">Error</p>
+        <p className="mb-4 font-mono text-6xl font-medium text-brand-primary dark:text-brand-secondary">Error</p>
         <h1 className="mb-4 font-serif text-3xl font-normal text-ink sm:text-4xl">
           Something went wrong
         </h1>

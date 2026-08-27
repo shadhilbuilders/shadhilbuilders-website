@@ -27,7 +27,7 @@ export default function AboutPage() {
       <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16 md:py-20">
         <div className="mx-auto grid max-w-5xl gap-6 sm:gap-8 md:grid-cols-[1fr,2fr]">
           <div>
-            <p className="text-xs uppercase tracking-[0.25em] text-brand-primary">Featured Project</p>
+            <p className="text-xs uppercase tracking-[0.25em] text-brand-primary dark:text-brand-secondary">Featured Project</p>
             <h2 className="mt-2 font-serif text-3xl font-normal leading-tight text-ink md:text-4xl">
               Shadhil Metro Heights
             </h2>
@@ -57,7 +57,7 @@ export default function AboutPage() {
       <section className="px-4 py-12 sm:px-6 sm:py-16 md:py-20">
         <div className="mx-auto grid max-w-5xl gap-6 sm:gap-8 md:grid-cols-[1fr,2fr]">
           <div>
-            <p className="text-xs uppercase tracking-[0.25em] text-brand-primary">Our Journey</p>
+            <p className="text-xs uppercase tracking-[0.25em] text-brand-primary dark:text-brand-secondary">Our Journey</p>
             <h2 className="mt-2 font-serif text-3xl font-normal leading-tight text-ink md:text-4xl">
               Since 2007.
             </h2>
@@ -81,7 +81,7 @@ export default function AboutPage() {
       {/* Company values */}
       <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16 md:py-20">
         <div className="mx-auto max-w-5xl text-center">
-          <p className="mb-3 text-xs uppercase tracking-[0.25em] text-brand-primary">What We Stand For</p>
+          <p className="mb-3 text-xs uppercase tracking-[0.25em] text-brand-primary dark:text-brand-secondary">What We Stand For</p>
           <h2 className="mb-10 font-serif text-3xl font-normal leading-tight text-ink md:text-4xl">
             Our Values
           </h2>
@@ -94,7 +94,7 @@ export default function AboutPage() {
               { label: "Excellence", desc: "Premium finishes in every home we build." },
             ].map((v) => (
               <div key={v.label} className="flex flex-col items-center gap-2 text-center">
-                <span className="inline-flex size-10 items-center justify-center rounded-full border border-brand-primary/30 bg-surface text-brand-primary">
+                <span className="inline-flex size-10 items-center justify-center rounded-full border border-brand-primary/30 bg-surface text-brand-primary dark:border-brand-secondary/40 dark:bg-chrome-soft dark:text-brand-secondary-light">
                   <span className="font-mono text-sm font-semibold">{v.label.charAt(0)}</span>
                 </span>
                 <p className="text-sm font-semibold text-ink">{v.label}</p>

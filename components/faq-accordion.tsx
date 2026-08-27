@@ -12,7 +12,7 @@ export function FaqAccordion({ items }: { items: { question: string; answer: str
       {items.map((item, i) => {
         const isOpen = open === i;
         return (
-          <div key={item.question} className="rounded-lg border border-brand-primary/20 bg-raised">
+          <div key={item.question} className="rounded-lg border border-brand-primary/20 bg-raised dark:border-chrome-text/15">
             <button
               type="button"
               onClick={() => setOpen(isOpen ? null : i)}
@@ -25,7 +25,7 @@ export function FaqAccordion({ items }: { items: { question: string; answer: str
               />
             </button>
             {isOpen && (
-              <div className="border-t border-brand-primary/10 px-5 py-4 text-sm leading-relaxed text-ink/80">
+              <div className="border-t border-brand-primary/10 px-5 py-4 text-sm leading-relaxed text-ink/80 dark:border-t-chrome-text/10">
                 {item.answer}
               </div>
             )}

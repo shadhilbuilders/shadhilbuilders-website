@@ -116,7 +116,7 @@ export function HeroSlider({
                 onClick={() => go(i)}
                 className={`h-2 rounded-full transition-all ${
                   i === active
-                    ? "w-8 bg-brand-primary"
+                    ? "w-8 bg-brand-primary dark:bg-brand-secondary"
                     : "w-2 bg-chrome-text/50 hover:bg-chrome-text/80"
                 }`}
               />
