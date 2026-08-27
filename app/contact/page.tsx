@@ -21,7 +21,7 @@ export default function ContactPage() {
     <section className="px-4 pt-28 pb-16 sm:px-6 sm:pt-32 sm:pb-24 md:pt-36 md:pb-32">
       <div className="mx-auto max-w-7xl">
         <div className="mb-12 text-center">
-          <p className="mb-3 text-sm uppercase tracking-[0.2em] text-brand-primary">Contact</p>
+          <p className="mb-3 text-sm uppercase tracking-[0.2em] text-brand-primary dark:text-brand-secondary">Contact</p>
           <h1 className="text-4xl font-serif font-semibold text-ink md:text-5xl">Get in Touch</h1>
           <p className="mx-auto mt-4 max-w-2xl text-ink/70">
             Schedule a site visit or enquire about pricing and availability.

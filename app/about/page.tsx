@@ -16,7 +16,7 @@ export default function AboutPage() {
       {/* Page header */}
       <section className="px-4 pt-28 pb-10 sm:px-6 sm:pt-32 sm:pb-12 md:pt-36 md:pb-16">
         <div className="mx-auto max-w-3xl text-center">
-          <p className="mb-3 text-xs uppercase tracking-[0.25em] text-brand-primary">About Us</p>
+          <p className="mb-3 text-xs uppercase tracking-[0.25em] text-brand-primary dark:text-brand-secondary">About Us</p>
           <h1 className="font-serif text-4xl font-normal leading-tight text-ink md:text-5xl">
             {site.name}
           </h1>
