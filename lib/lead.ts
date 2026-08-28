@@ -44,7 +44,7 @@ export const localFileAdapter: LeadAdapter = {
 };
 
 // ---------------------------------------------------------------------------
-// Adapter selection — use Google Sheets + WhatsApp when env vars present,
+// Adapter selection - use Google Sheets + WhatsApp when env vars present,
 // fall back to local file adapter in dev.
 // ---------------------------------------------------------------------------
 

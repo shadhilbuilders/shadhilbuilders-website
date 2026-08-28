@@ -5,7 +5,7 @@ import type { EnquiryRow } from "@/lib/enquiry-types";
  * Google Sheets helper.
  *
  * Authenticates with a service account (JSON key) and appends enquiry
- * rows to a configured spreadsheet. Server-side only — never expose
+ * rows to a configured spreadsheet. Server-side only - never expose
  * credentials to the client.
  */
 
@@ -21,7 +21,7 @@ function getSheetsClient() {
     throw new Error("Google Sheets env vars not configured (GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_PRIVATE_KEY)");
   }
 
-  // Handle multiline private keys — env vars may have literal \n that need unescaping.
+  // Handle multiline private keys - env vars may have literal \n that need unescaping.
   const privateKey = privateKeyRaw.replace(/\\n/g, "\n");
 
   const auth = new google.auth.JWT({
@@ -78,7 +78,7 @@ export async function appendEnquiryRow(row: EnquiryRow): Promise<void> {
   });
 }
 
-/** Column headers for the Google Sheet — use when initializing a new sheet. */
+/** Column headers for the Google Sheet - use when initializing a new sheet. */
 export const SHEET_HEADERS = [
   "Enquiry ID",
   "Submitted At",

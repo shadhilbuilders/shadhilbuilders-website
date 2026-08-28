@@ -185,7 +185,7 @@ export function LeadForm() {
             className="space-y-4"
             aria-describedby={state.status === "error" ? "form-error" : undefined}
           >
-            {/* Honeypot field — visually hidden, never visible to real users */}
+            {/* Honeypot field - visually hidden, never visible to real users */}
             <div
               aria-hidden="true"
               style={{

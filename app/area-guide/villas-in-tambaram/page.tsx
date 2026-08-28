@@ -103,7 +103,7 @@ export default function VillasInTambaramGuide() {
         </div>
       </section>
 
-      {/* Nearby schools, colleges, hospitals — local SEO */}
+      {/* Nearby schools, colleges, hospitals - local SEO */}
       <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16 md:py-24">
         <div className="mx-auto max-w-5xl">
           <h2 className="mb-8 font-serif text-3xl font-normal text-ink sm:text-4xl">
