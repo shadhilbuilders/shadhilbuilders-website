@@ -152,7 +152,7 @@ the WhatsApp API setup dashboard). You can add test recipients to a allowlist.
 ### Failure handling
 
 - Google Sheets is the primary record. If it fails, the enquiry is considered failed.
-- WhatsApp notifications use `Promise.allSettled` — individual failures are logged
+- WhatsApp notifications use `Promise.allSettled` - individual failures are logged
   but do not invalidate the enquiry.
 - Customer WhatsApp is skipped when: no WhatsApp number provided, or no opt-in given.
 - All errors are logged via `console.error` (visible in Vercel dashboard).
@@ -162,7 +162,7 @@ the WhatsApp API setup dashboard). You can add test recipients to a allowlist.
 
 See `.env.example` for the complete list. Never put real credentials in `.env.example`.
 Use `.env.local` for local development and Vercel project settings for production.
-No `NEXT_PUBLIC_` prefixed secrets — all credentials are server-side only.
+No `NEXT_PUBLIC_` prefixed secrets - all credentials are server-side only.
 
 ## Analytics
 

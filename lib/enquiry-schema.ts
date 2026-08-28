@@ -40,7 +40,7 @@ export const leadSchema = z.object({
   fullName: z.string().min(2, "Name is required").max(100, "Name is too long"),
   phone: z.string().min(10, "Please enter a valid 10-digit mobile number").max(13, "Phone number is too long"),
   whatsapp: z.string().max(13, "WhatsApp number is too long").optional().or(z.literal("")),
-  email: z.string().email("Please enter a valid email").max(200, "Email is too long").optional().or(z.literal("")),
+  email: z.email("Please enter a valid email").max(200, "Email is too long").optional().or(z.literal("")),
   requirement: z.string().min(1, "Please select a requirement").max(50, "Requirement is too long"),
   message: z.string().max(2000, "Message is too long").optional().or(z.literal("")),
   contactMethod: z.enum(["phone", "whatsapp", "email"]).default("phone"),
@@ -54,7 +54,7 @@ export const leadSchema = z.object({
   utmCampaign: z.string().max(200).optional().or(z.literal("")),
   utmTerm: z.string().max(200).optional().or(z.literal("")),
   utmContent: z.string().max(200).optional().or(z.literal("")),
-  // Honeypot — must be empty for real users
+  // Honeypot - must be empty for real users
   company: z.string().max(0, "Invalid submission").optional().or(z.literal("")),
 });
 

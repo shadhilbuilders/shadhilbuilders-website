@@ -12,7 +12,7 @@ import { sendWhatsAppEnquiry, sendCustomerConfirmation, toE164, type EnquiryForW
  * Reliability contract:
  * - Google Sheets is the primary record. If it fails, the enquiry is
  *   considered failed and an error is returned.
- * - WhatsApp notifications use Promise.allSettled — individual failures
+ * - WhatsApp notifications use Promise.allSettled - individual failures
  *   are logged but do not invalidate the enquiry.
  * - The customer WhatsApp notification is sent only when:
  *     1. A WhatsApp number was provided
@@ -44,7 +44,7 @@ export const googleSheetsWhatsAppAdapter: LeadAdapter = {
         utmCampaign: input.utmCampaign,
         utmTerm: input.utmTerm,
         utmContent: input.utmContent,
-        // Placeholder statuses — updated below after notifications
+        // Placeholder statuses - updated below after notifications
         whatsapp1Status: "skipped",
         whatsapp2Status: "skipped",
         customerWhatsappStatus: "skipped",
@@ -83,7 +83,7 @@ export const googleSheetsWhatsAppAdapter: LeadAdapter = {
       tasks.push({ key: "wa2", fn: () => sendWhatsAppEnquiry(recipient2, enquiryForWA) });
     }
 
-    // Customer confirmation — only if WhatsApp number provided AND opted in
+    // Customer confirmation - only if WhatsApp number provided AND opted in
     let customerWaReason: WhatsAppDeliveryStatus = "skipped";
     if (!input.whatsapp || input.whatsapp.trim() === "") {
       customerWaReason = "skipped";

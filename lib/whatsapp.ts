@@ -4,7 +4,7 @@ import type { WhatsAppDeliveryStatus } from "@/lib/enquiry-types";
  * Meta WhatsApp Cloud API helper.
  *
  * Sends approved message templates to recipients via the WhatsApp Cloud
- * API. Uses the global fetch (Node 20+) — no SDK required.
+ * API. Uses the global fetch (Node 20+) - no SDK required.
  *
  * Server-side only. All credentials come from env vars; nothing is
  * hardcoded and nothing is exposed to the client.

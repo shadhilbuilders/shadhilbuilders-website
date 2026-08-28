@@ -10,11 +10,11 @@ Also bump font-size from 14px to 16px to prevent iOS zoom-on-focus.
 **Why:** Current inputs are below WCAG touch target guidelines. iOS
 zooms on inputs smaller than 16px.
 **Pros:** Full WCAG compliance, better mobile UX, no iOS zoom.
-**Cons:** Changes form visual density — may look different from other
+**Cons:** Changes form visual density - may look different from other
 inputs on the site.
 **Context:** The enquiry form uses py-2 (text-sm) giving ~36px height.
 This is pre-existing design debt surfaced by the plan-design-review.
-**Depends on:** Nothing — independent work.
+**Depends on:** Nothing - independent work.
 
 ## Rate limiting (from design review D14)
 

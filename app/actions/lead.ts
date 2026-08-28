@@ -32,7 +32,7 @@ export async function submitLead(
     utmCampaign: String(formData.get("utmCampaign") ?? ""),
     utmTerm: String(formData.get("utmTerm") ?? ""),
     utmContent: String(formData.get("utmContent") ?? ""),
-    // Honeypot field — real users never fill this
+    // Honeypot field - real users never fill this
     company: String(formData.get("company") ?? ""),
   };
 
@@ -48,7 +48,7 @@ export async function submitLead(
 
   // --- Honeypot: silent fake success, save nothing ---
   if (parsed.data.company && parsed.data.company.trim() !== "") {
-    console.warn(`[honeypot] Bot detected — fake success returned. Name: ${parsed.data.fullName}`);
+    console.warn(`[honeypot] Bot detected - fake success returned. Name: ${parsed.data.fullName}`);
     return {
       status: "success",
       message: "Thank you! We'll be in touch shortly.",
@@ -98,7 +98,7 @@ export async function submitLead(
   if (!result.ok) {
     return {
       status: "error",
-      message: "We couldn't save your enquiry. Please try again — your information is still here.",
+      message: "We couldn't save your enquiry. Please try again - your information is still here.",
     };
   }
 
