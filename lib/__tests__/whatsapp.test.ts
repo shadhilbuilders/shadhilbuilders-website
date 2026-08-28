@@ -12,6 +12,7 @@ beforeEach(() => {
   vi.stubEnv("WHATSAPP_INTERNAL_TEMPLATE_NAME", "internal_enquiry");
   vi.stubEnv("WHATSAPP_CUSTOMER_TEMPLATE_NAME", "customer_enquiry_confirmation");
   vi.stubEnv("WHATSAPP_TEMPLATE_LANGUAGE", "en");
+  vi.stubEnv("WHATSAPP_BROCHURE_URL", "https://example.com/brochure.pdf");
   mockFetch.mockReset();
 });
 
@@ -55,7 +56,7 @@ describe("sendTemplateMessage", () => {
 });
 
 describe("sendWhatsAppEnquiry", () => {
-  it("sends 10 parameters to internal template", async () => {
+  it("sends 4 parameters to internal template", async () => {
     mockFetch.mockResolvedValueOnce({ ok: true, text: () => Promise.resolve("{}") });
     await sendWhatsAppEnquiry("919025012311", {
       enquiryId: "ENQ-20260826-A3F9",
@@ -72,12 +73,14 @@ describe("sendWhatsAppEnquiry", () => {
     const body = JSON.parse(mockFetch.mock.calls[0][1].body);
     expect(body.template.name).toBe("internal_enquiry");
     const params = body.template.components[0].parameters;
-    expect(params).toHaveLength(10);
-    expect(params[0].text).toBe("ENQ-20260826-A3F9");
-    expect(params[1].text).toBe("John Doe");
+    expect(params).toHaveLength(4);
+    expect(params[0].text).toBe("John Doe");
+    expect(params[1].text).toBe("919876543210");
+    expect(params[2].text).toBe("site-visit");
+    expect(params[3].text).toBe("ENQ-20260826-A3F9");
   });
 
-  it("uses dash for missing optional fields", async () => {
+  it("works with only required fields", async () => {
     mockFetch.mockResolvedValueOnce({ ok: true, text: () => Promise.resolve("{}") });
     await sendWhatsAppEnquiry("919025012311", {
       enquiryId: "ENQ-20260826-A3F9",
@@ -87,14 +90,16 @@ describe("sendWhatsAppEnquiry", () => {
       contactMethod: "whatsapp",
     });
     const params = JSON.parse(mockFetch.mock.calls[0][1].body).template.components[0].parameters;
-    expect(params[3].text).toBe("—"); // whatsapp
-    expect(params[4].text).toBe("—"); // email
-    expect(params[8].text).toBe("—"); // preferredDate
+    expect(params).toHaveLength(4);
+    expect(params[0].text).toBe("John");
+    expect(params[1].text).toBe("919876543210");
+    expect(params[2].text).toBe("pricing");
+    expect(params[3].text).toBe("ENQ-20260826-A3F9");
   });
 });
 
 describe("sendCustomerConfirmation", () => {
-  it("sends 2 parameters (firstName + enquiryId)", async () => {
+  it("sends 2 body parameters (firstName + enquiryId) with document header", async () => {
     mockFetch.mockResolvedValueOnce({ ok: true, text: () => Promise.resolve("{}") });
     await sendCustomerConfirmation("919876543210", {
       enquiryId: "ENQ-20260826-A3F9",
@@ -105,9 +110,33 @@ describe("sendCustomerConfirmation", () => {
     });
     const body = JSON.parse(mockFetch.mock.calls[0][1].body);
     expect(body.template.name).toBe("customer_enquiry_confirmation");
-    const params = body.template.components[0].parameters;
+    const components = body.template.components;
+    // Header component (document) should be first
+    expect(components[0].type).toBe("header");
+    expect(components[0].parameters[0].type).toBe("document");
+    expect(components[0].parameters[0].document.link).toBe("https://example.com/brochure.pdf");
+    expect(components[0].parameters[0].document.filename).toBe("Shadhil_Metro_Heights_Brochure.pdf");
+    // Body component should be second
+    const params = components[1].parameters;
     expect(params).toHaveLength(2);
     expect(params[0].text).toBe("Jane"); // first name only
     expect(params[1].text).toBe("ENQ-20260826-A3F9");
+  });
+
+  it("works without brochure URL (no header component)", async () => {
+    vi.stubEnv("WHATSAPP_BROCHURE_URL", "");
+    mockFetch.mockResolvedValueOnce({ ok: true, text: () => Promise.resolve("{}") });
+    await sendCustomerConfirmation("919876543210", {
+      enquiryId: "ENQ-20260826-A3F9",
+      fullName: "Jane Smith",
+      phone: "919876543210",
+      requirement: "site-visit",
+      contactMethod: "whatsapp",
+    });
+    const body = JSON.parse(mockFetch.mock.calls[0][1].body);
+    const components = body.template.components;
+    // No header, only body component
+    expect(components).toHaveLength(1);
+    expect(components[0].type).toBe("body");
   });
 });
