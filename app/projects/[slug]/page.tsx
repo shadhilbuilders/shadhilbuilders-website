@@ -529,7 +529,7 @@ export default async function ProjectPage({
               <p className="text-sm text-ink/70">Full colour brochure with floor plans, specifications, and amenities.</p>
             </div>
             <a
-              href="/Shadhil_Metro_Heights_Luxury_Villas.pdf"
+              href="/Shadhil_Metro_Heights_Broucher.pdf"
               download
               className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-brand-primary px-6 text-sm font-medium text-on-brand transition-colors hover:bg-brand-primary-dark dark:bg-brand-secondary dark:hover:bg-brand-secondary-dark"
             >

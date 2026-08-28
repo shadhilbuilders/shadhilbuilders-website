@@ -11,7 +11,7 @@ They are wired to the landing page's existing integration (`lib/whatsapp.ts`), s
 > - `WHATSAPP_INTERNAL_TEMPLATE_NAME=internal_enquiry_notification`
 > - `WHATSAPP_CUSTOMER_TEMPLATE_NAME=customer_enquiry_confirmation`
 > - `WHATSAPP_TEMPLATE_LANGUAGE=en`
-> - `WHATSAPP_BROCHURE_URL=https://shadhilbuilders.in/Shadhil_Metro_Heights_Luxury_Villas.pdf`
+> - `WHATSAPP_BROCHURE_URL=https://shadhilbuilders.in/Shadhil_Metro_Heights_Broucher.pdf`
 
 ---
 
