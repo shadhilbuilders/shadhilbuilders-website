@@ -37,23 +37,39 @@ export interface TemplateParameter {
   text: string;
 }
 
+export interface TemplateHeaderComponent {
+  type: "header";
+  parameters: Array<{ type: "document"; document: { link: string; filename: string } }>;
+}
+
 /**
  * Send a template message via the WhatsApp Cloud API.
  *
  * @param to      recipient phone number in E.164 (e.g. "919025012311")
  * @param templateName   approved Meta template name
- * @param parameters     ordered {{1}}, {{2}}, ... parameter values
+ * @param parameters     ordered {{1}}, {{2}}, ... body parameter values
+ * @param header         optional header component (e.g. document for brochure PDF)
  * @returns the delivery status
  */
 export async function sendTemplateMessage(
   to: string,
   templateName: string,
-  parameters: TemplateParameter[]
+  parameters: TemplateParameter[],
+  header?: TemplateHeaderComponent
 ): Promise<WhatsAppDeliveryStatus> {
   const accessToken = getAccessToken();
   const phoneNumberId = getPhoneNumberId();
 
   const url = `https://graph.facebook.com/${GRAPH_API_VERSION}/${phoneNumberId}/messages`;
+
+  const components: Array<Record<string, unknown>> = [];
+  if (header) {
+    components.push(header as unknown as Record<string, unknown>);
+  }
+  components.push({
+    type: "body",
+    parameters,
+  });
 
   const body = {
     messaging_product: "whatsapp",
@@ -62,12 +78,7 @@ export async function sendTemplateMessage(
     template: {
       name: templateName,
       language: { code: process.env.WHATSAPP_TEMPLATE_LANGUAGE ?? "en" },
-      components: [
-        {
-          type: "body",
-          parameters,
-        },
-      ],
+      components,
     },
   };
 
@@ -103,10 +114,14 @@ export type EnquiryForWhatsApp = {
 
 /**
  * Send the internal "New Shadhil Builders Enquiry" notification to a
- * configured recipient. Uses the internal template with 10 params:
- *   {{1}} ID, {{2}} Name, {{3}} Phone, {{4}} WhatsApp, {{5}} Email,
- *   {{6}} Requirement, {{7}} Contact Method, {{8}} Preferred Date,
- *   {{9}} Preferred Time, {{10}} Message
+ * configured recipient. Uses the internal template with 4 params:
+ *   {{1}} Name, {{2}} Phone, {{3}} Requirement, {{4}} Enquiry ID
+ *
+ * Template body (UTILITY, en):
+ *   🔔 New website enquiry on shadhilbuilders.in. Customer {{1}} submitted
+ *   the enquiry form with phone number {{2}}. They are interested in:
+ *   {{3}}. Please follow up promptly. Enquiry reference: {{4}}. Full
+ *   details are in the Google Sheet.
  */
 export async function sendWhatsAppEnquiry(
   recipient: string,
@@ -117,23 +132,25 @@ export async function sendWhatsAppEnquiry(
     throw new Error("WHATSAPP_INTERNAL_TEMPLATE_NAME not configured");
   }
   return sendTemplateMessage(toE164(recipient), templateName, [
-    { type: "text", text: enquiry.enquiryId },
     { type: "text", text: enquiry.fullName },
     { type: "text", text: enquiry.phone },
-    { type: "text", text: enquiry.whatsapp ?? "—" },
-    { type: "text", text: enquiry.email ?? "—" },
     { type: "text", text: enquiry.requirement },
-    { type: "text", text: enquiry.contactMethod },
-    { type: "text", text: enquiry.preferredDate ?? "—" },
-    { type: "text", text: enquiry.preferredTime ?? "—" },
-    { type: "text", text: enquiry.message ?? "—" },
+    { type: "text", text: enquiry.enquiryId },
   ]);
 }
 
 /**
  * Send the customer-facing thank-you confirmation.
- * Uses the customer template with 2 params:
+ * Uses the customer template with 2 body params + a DOCUMENT header:
+ *   Header: brochure PDF (from WHATSAPP_BROCHURE_URL)
  *   {{1}} Customer first name, {{2}} Enquiry ID
+ *
+ * Template body (MARKETING, en):
+ *   🙏 Thank you for your enquiry with Shadhil Builders & Constructions.
+ *   Dear {{1}}, we have received your request and our team will contact
+ *   you within 24 hours. Your enquiry reference is {{2}}. 📎 Please find
+ *   attached the Shadhil Metro Heights brochure for your reference. 🏡 We
+ *   look forward to helping you find your dream home.
  */
 export async function sendCustomerConfirmation(
   customerWhatsApp: string,
@@ -144,8 +161,30 @@ export async function sendCustomerConfirmation(
     throw new Error("WHATSAPP_CUSTOMER_TEMPLATE_NAME not configured");
   }
   const firstName = enquiry.fullName.trim().split(/\s+/)[0] ?? enquiry.fullName;
-  return sendTemplateMessage(toE164(customerWhatsApp), templateName, [
-    { type: "text", text: firstName },
-    { type: "text", text: enquiry.enquiryId },
-  ]);
+
+  const brochureUrl = process.env.WHATSAPP_BROCHURE_URL;
+  const header: TemplateHeaderComponent | undefined = brochureUrl
+    ? {
+        type: "header",
+        parameters: [
+          {
+            type: "document",
+            document: {
+              link: brochureUrl,
+              filename: "Shadhil_Metro_Heights_Brochure.pdf",
+            },
+          },
+        ],
+      }
+    : undefined;
+
+  return sendTemplateMessage(
+    toE164(customerWhatsApp),
+    templateName,
+    [
+      { type: "text", text: firstName },
+      { type: "text", text: enquiry.enquiryId },
+    ],
+    header
+  );
 }
