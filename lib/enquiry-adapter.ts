@@ -1,8 +1,15 @@
 import type { EnquiryInput, EnquiryRow, LeadResult, WhatsAppDeliveryStatus } from "@/lib/enquiry-types";
 import type { LeadAdapter } from "@/lib/lead";
 import { generateEnquiryId } from "@/lib/enquiry-id";
-import { appendEnquiryRow } from "@/lib/google-sheets";
-import { sendWhatsAppEnquiry, sendCustomerConfirmation, toE164, type EnquiryForWhatsApp } from "@/lib/whatsapp";
+import { appendEnquiryRow, updateEnquiryStatuses } from "@/lib/google-sheets";
+import {
+  sendWhatsAppEnquiry,
+  sendCustomerConfirmation,
+  toE164,
+  type EnquiryForWhatsApp,
+  type WhatsAppDelivery,
+} from "@/lib/whatsapp";
+import { buildDeliveryCell, type DeliverySlot } from "@/lib/delivery-status";
 
 /**
  * Production adapter: persists enquiries to Google Sheets and sends
@@ -14,6 +21,8 @@ import { sendWhatsAppEnquiry, sendCustomerConfirmation, toE164, type EnquiryForW
  *   considered failed and an error is returned.
  * - WhatsApp notifications use Promise.allSettled - individual failures
  *   are logged but do not invalidate the enquiry.
+ * - Final delivery statuses are written back to the sheet row after the
+ *   notifications settle; a write-back failure is logged only.
  * - The customer WhatsApp notification is sent only when:
  *     1. A WhatsApp number was provided
  *     2. The customer explicitly opted in
@@ -25,8 +34,9 @@ export const googleSheetsWhatsAppAdapter: LeadAdapter = {
     const submittedAt = new Date().toISOString();
 
     // --- 1. Persist to Google Sheets (primary record) ---
+    let sheetRowNumber = 0;
     try {
-      await appendEnquiryRow({
+      sheetRowNumber = await appendEnquiryRow({
         enquiryId,
         submittedAt,
         fullName: input.fullName,
@@ -74,7 +84,10 @@ export const googleSheetsWhatsAppAdapter: LeadAdapter = {
 
     // Build the list of notification tasks
     type NotificationKey = "wa1" | "wa2" | "customer";
-    const tasks: { key: NotificationKey; fn: () => Promise<WhatsAppDeliveryStatus> }[] = [];
+    const tasks: { key: NotificationKey; fn: () => Promise<WhatsAppDelivery> }[] = [];
+    // Per-slot delivery (status + wamid) for the sheet's Delivery column;
+    // the webhook matches status callbacks against these wamids.
+    const deliveryCellData: Partial<Record<DeliverySlot, { status: string; wamid?: string }>> = {};
 
     if (recipient1) {
       tasks.push({ key: "wa1", fn: () => sendWhatsAppEnquiry(recipient1, enquiryForWA) });
@@ -111,20 +124,39 @@ export const googleSheetsWhatsAppAdapter: LeadAdapter = {
 
     results.forEach((result, i) => {
       const key = tasks[i].key;
+      const slot: DeliverySlot = key === "customer" ? "cust" : key;
       if (result.status === "fulfilled") {
-        statuses[key] = result.value;
+        statuses[key] = result.value.status;
+        deliveryCellData[slot] = { status: result.value.status, wamid: result.value.wamid };
       } else {
         statuses[key] = "failed";
+        deliveryCellData[slot] = { status: "failed" };
         console.error(`[${enquiryId}] WhatsApp ${key} failed:`, result.reason);
       }
     });
 
-    // --- 4. Update the Google Sheet with delivery statuses ---
-    // Note: We already appended the row with "skipped" placeholders.
-    // In a production system with a database, we'd update the row here.
-    // With Google Sheets, we can do a second call to update, but for
-    // simplicity and reliability, we log the statuses server-side.
     console.log(`[${enquiryId}] Delivery: WA1=${statuses.wa1} WA2=${statuses.wa2} Customer=${statuses.customer}`);
+
+    // --- 4. Write the final delivery statuses back to the sheet row ---
+    // The row was appended with "skipped" placeholders; now that every
+    // notification has settled, overwrite the status cells with the real
+    // outcomes. The enquiry itself is already saved, so a write-back
+    // failure is logged but must not fail the enquiry.
+    if (sheetRowNumber > 0) {
+      try {
+        await updateEnquiryStatuses(
+          sheetRowNumber,
+          {
+            whatsapp1Status: statuses.wa1,
+            whatsapp2Status: statuses.wa2,
+            customerWhatsappStatus: statuses.customer,
+          },
+          buildDeliveryCell(deliveryCellData)
+        );
+      } catch (err) {
+        console.error(`[${enquiryId}] Status write-back to sheet row ${sheetRowNumber} failed:`, err);
+      }
+    }
 
     return {
       ok: true,

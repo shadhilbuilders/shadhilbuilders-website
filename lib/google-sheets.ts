@@ -34,7 +34,12 @@ function getSheetsClient() {
   return sheetsClient;
 }
 
-export async function appendEnquiryRow(row: EnquiryRow): Promise<void> {
+/**
+ * Appends an enquiry row and returns the sheet row number it landed on
+ * (0 if the API did not report one), so delivery statuses can be written
+ * back to that exact row after notifications settle.
+ */
+export async function appendEnquiryRow(row: EnquiryRow): Promise<number> {
   const sheetId = process.env.GOOGLE_SHEET_ID;
   const sheetName = process.env.GOOGLE_SHEET_NAME ?? "Shadhil Enquiries";
 
@@ -66,16 +71,148 @@ export async function appendEnquiryRow(row: EnquiryRow): Promise<void> {
       row.whatsapp1Status,
       row.whatsapp2Status,
       row.customerWhatsappStatus,
+      row.deliveryCell ?? "",
       row.status,
     ],
   ];
 
-  await sheets.spreadsheets.values.append({
+  const res = await sheets.spreadsheets.values.append({
     spreadsheetId: sheetId,
     range: `${sheetName}!A1`,
     valueInputOption: "RAW",
     requestBody: { values },
   });
+
+  // The append response reports the range that was actually written, e.g.
+  // "Shadhil Enquiries!A21:U21". Strip the sheet name (which may itself
+  // contain digits) and pull out the row number the row landed on, so the
+  // caller can update the status cells on that exact row.
+  const updatedRange = res.data.updates?.updatedRange ?? "";
+  const parts = updatedRange.split("!");
+  const gridPart = parts[parts.length - 1] ?? "";
+  const rowNumbers = [...gridPart.matchAll(/\d+/g)].map(Number);
+  return rowNumbers.length > 0 ? Math.max(...rowNumbers) : 0;
+}
+
+/** Convert a 1-based column index to A1-style letters (1 -> A, 27 -> AA). */
+function columnToA1(index: number): string {
+  let letters = "";
+  let remaining = index;
+  while (remaining > 0) {
+    const rem = (remaining - 1) % 26;
+    letters = String.fromCharCode(65 + rem) + letters;
+    remaining = Math.floor((remaining - 1) / 26);
+  }
+  return letters;
+}
+
+export type EnquiryStatusColumns = Pick<
+  EnquiryRow,
+  "whatsapp1Status" | "whatsapp2Status" | "customerWhatsappStatus"
+>;
+
+/**
+ * Overwrite the three WhatsApp delivery-status cells (plus the Delivery
+ * wamid cell when provided) for a previously appended enquiry row. Column
+ * positions are derived from SHEET_HEADERS, which is the layout the manual
+ * sheet setup follows (see README).
+ */
+export async function updateEnquiryStatuses(
+  rowNumber: number,
+  statuses: EnquiryStatusColumns,
+  deliveryCell?: string
+): Promise<void> {
+  const sheetId = process.env.GOOGLE_SHEET_ID;
+  const sheetName = process.env.GOOGLE_SHEET_NAME ?? "Shadhil Enquiries";
+
+  if (!sheetId) {
+    throw new Error("GOOGLE_SHEET_ID not configured");
+  }
+
+  const firstCol = columnToA1(SHEET_HEADERS.indexOf("WhatsApp #1 Status") + 1);
+  const lastCol = deliveryCell !== undefined
+    ? columnToA1(SHEET_HEADERS.indexOf("Delivery") + 1)
+    : columnToA1(SHEET_HEADERS.indexOf("Customer WhatsApp Status") + 1);
+
+  const sheets = getSheetsClient();
+  await sheets.spreadsheets.values.update({
+    spreadsheetId: sheetId,
+    range: `${sheetName}!${firstCol}${rowNumber}:${lastCol}${rowNumber}`,
+    valueInputOption: "RAW",
+    requestBody: {
+      values:
+        deliveryCell !== undefined
+          ? [
+              [
+                statuses.whatsapp1Status,
+                statuses.whatsapp2Status,
+                statuses.customerWhatsappStatus,
+                deliveryCell,
+              ],
+            ]
+          : [[statuses.whatsapp1Status, statuses.whatsapp2Status, statuses.customerWhatsappStatus]],
+    },
+  });
+}
+
+/**
+ * Overwrite just the Delivery cell (wamids + webhook status trail) on one
+ * enquiry row. Used by the WhatsApp webhook route.
+ */
+export async function updateEnquiryDelivery(
+  rowNumber: number,
+  deliveryCell: string
+): Promise<void> {
+  const sheetId = process.env.GOOGLE_SHEET_ID;
+  const sheetName = process.env.GOOGLE_SHEET_NAME ?? "Shadhil Enquiries";
+
+  if (!sheetId) {
+    throw new Error("GOOGLE_SHEET_ID not configured");
+  }
+
+  const deliveryCol = columnToA1(SHEET_HEADERS.indexOf("Delivery") + 1);
+  const sheets = getSheetsClient();
+  await sheets.spreadsheets.values.update({
+    spreadsheetId: sheetId,
+    range: `${sheetName}!${deliveryCol}${rowNumber}:${deliveryCol}${rowNumber}`,
+    valueInputOption: "RAW",
+    requestBody: { values: [[deliveryCell]] },
+  });
+}
+
+/**
+ * Read the whole Delivery column (skipping the header). Returns one entry
+ * per row that has content there: the sheet row number plus the raw cell
+ * text. The webhook scans this list to find which row a status callback
+ * belongs to.
+ */
+export async function readDeliveryColumn(): Promise<
+  Array<{ row: number; deliveryCell: string }>
+> {
+  const sheetId = process.env.GOOGLE_SHEET_ID;
+  const sheetName = process.env.GOOGLE_SHEET_NAME ?? "Shadhil Enquiries";
+
+  if (!sheetId) {
+    throw new Error("GOOGLE_SHEET_ID not configured");
+  }
+
+  const deliveryCol = columnToA1(SHEET_HEADERS.indexOf("Delivery") + 1);
+  const sheets = getSheetsClient();
+  const res = await sheets.spreadsheets.values.get({
+    spreadsheetId: sheetId,
+    range: `${sheetName}!${deliveryCol}2:${deliveryCol}`,
+    valueRenderOption: "UNFORMATTED_VALUE",
+  });
+
+  const values = res.data.values ?? [];
+  const out: Array<{ row: number; deliveryCell: string }> = [];
+  values.forEach((rowVals, i) => {
+    const cell = typeof rowVals[0] === "string" ? rowVals[0] : "";
+    if (cell.trim() !== "") {
+      out.push({ row: i + 2, deliveryCell: cell });
+    }
+  });
+  return out;
 }
 
 /** Column headers for the Google Sheet - use when initializing a new sheet. */
@@ -100,5 +237,6 @@ export const SHEET_HEADERS = [
   "WhatsApp #1 Status",
   "WhatsApp #2 Status",
   "Customer WhatsApp Status",
+  "Delivery",
   "Status",
 ];

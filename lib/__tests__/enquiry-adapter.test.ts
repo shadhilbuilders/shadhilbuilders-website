@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // Mock google-sheets and whatsapp before importing the adapter
 vi.mock("@/lib/google-sheets", () => ({
   appendEnquiryRow: vi.fn(),
+  updateEnquiryStatuses: vi.fn(),
 }));
 
 vi.mock("@/lib/whatsapp", () => ({
@@ -12,7 +13,7 @@ vi.mock("@/lib/whatsapp", () => ({
 }));
 
 import { googleSheetsWhatsAppAdapter } from "@/lib/enquiry-adapter";
-import { appendEnquiryRow } from "@/lib/google-sheets";
+import { appendEnquiryRow, updateEnquiryStatuses } from "@/lib/google-sheets";
 import { sendWhatsAppEnquiry, sendCustomerConfirmation } from "@/lib/whatsapp";
 import type { EnquiryInput } from "@/lib/enquiry-types";
 
@@ -32,9 +33,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv("WHATSAPP_RECIPIENT_1", "919025012311");
   vi.stubEnv("WHATSAPP_RECIPIENT_2", "917094567877");
-  vi.mocked(appendEnquiryRow).mockResolvedValue(undefined);
-  vi.mocked(sendWhatsAppEnquiry).mockResolvedValue("sent");
-  vi.mocked(sendCustomerConfirmation).mockResolvedValue("sent");
+  vi.mocked(appendEnquiryRow).mockResolvedValue(7);
+  vi.mocked(updateEnquiryStatuses).mockResolvedValue(undefined);
+  vi.mocked(sendWhatsAppEnquiry).mockResolvedValue({ status: "sent", wamid: "wamid.INT" });
+  vi.mocked(sendCustomerConfirmation).mockResolvedValue({ status: "sent", wamid: "wamid.CUST" });
 });
 
 describe("googleSheetsWhatsAppAdapter", () => {
@@ -80,7 +82,7 @@ describe("googleSheetsWhatsAppAdapter", () => {
   it("still succeeds when WhatsApp #1 fails", async () => {
     vi.mocked(sendWhatsAppEnquiry)
       .mockRejectedValueOnce(new Error("WA1 down"))
-      .mockResolvedValueOnce("sent");
+      .mockResolvedValueOnce({ status: "sent", wamid: "wamid.INT" });
     const result = await googleSheetsWhatsAppAdapter.submit(validInput);
     expect(result.ok).toBe(true);
     expect(result.customerWhatsAppStatus).toBe("sent");
@@ -88,7 +90,7 @@ describe("googleSheetsWhatsAppAdapter", () => {
 
   it("still succeeds when WhatsApp #2 fails", async () => {
     vi.mocked(sendWhatsAppEnquiry)
-      .mockResolvedValueOnce("sent")
+      .mockResolvedValueOnce({ status: "sent", wamid: "wamid.A" })
       .mockRejectedValueOnce(new Error("WA2 down"));
     const result = await googleSheetsWhatsAppAdapter.submit(validInput);
     expect(result.ok).toBe(true);
@@ -129,5 +131,40 @@ describe("googleSheetsWhatsAppAdapter", () => {
     const r1 = await googleSheetsWhatsAppAdapter.submit(validInput);
     const r2 = await googleSheetsWhatsAppAdapter.submit(validInput);
     expect(r1.enquiryId).not.toBe(r2.enquiryId);
+  });
+
+  it("writes final delivery statuses back to the sheet row", async () => {
+    vi.mocked(sendWhatsAppEnquiry)
+      .mockResolvedValueOnce({ status: "sent", wamid: "wamid.A1" })
+      .mockRejectedValueOnce(new Error("WA2 down"));
+    vi.mocked(sendCustomerConfirmation).mockResolvedValue({ status: "sent", wamid: "wamid.C1" });
+
+    await googleSheetsWhatsAppAdapter.submit(validInput);
+
+    expect(appendEnquiryRow).toHaveBeenCalledOnce();
+    expect(updateEnquiryStatuses).toHaveBeenCalledOnce();
+    const [rowNumber, statuses, deliveryCell] = vi.mocked(updateEnquiryStatuses).mock.calls[0];
+    expect(rowNumber).toBe(7); // row number reported by the append mock
+    expect(statuses).toEqual({
+      whatsapp1Status: "sent",
+      whatsapp2Status: "failed",
+      customerWhatsappStatus: "sent",
+    });
+    // wamids recorded for the webhook to correlate status callbacks
+    expect(deliveryCell).toBe("wa1 sent wamid.A1 | wa2 failed | cust sent wamid.C1");
+  });
+
+  it("still succeeds when the status write-back fails", async () => {
+    vi.mocked(updateEnquiryStatuses).mockRejectedValueOnce(new Error("Sheets write-back failed"));
+    const result = await googleSheetsWhatsAppAdapter.submit(validInput);
+    expect(result.ok).toBe(true);
+    expect(result.customerWhatsAppStatus).toBe("sent");
+  });
+
+  it("skips the status write-back when append did not report a row number", async () => {
+    vi.mocked(appendEnquiryRow).mockResolvedValue(0);
+    const result = await googleSheetsWhatsAppAdapter.submit(validInput);
+    expect(result.ok).toBe(true);
+    expect(updateEnquiryStatuses).not.toHaveBeenCalled();
   });
 });
