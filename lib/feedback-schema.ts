@@ -28,7 +28,7 @@ export const feedbackSchema = z.object({
     .int("Please choose a rating")
     .min(1, "Please choose a rating")
     .max(5, "Please choose a rating"),
-  project: z.enum(FEEDBACK_PROJECTS).optional(),
+  project: z.enum(FEEDBACK_PROJECTS).optional().or(z.literal("")),
   message: z
     .string()
     .trim()
