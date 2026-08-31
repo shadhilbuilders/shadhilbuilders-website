@@ -14,6 +14,7 @@ const nav = [
   { href: "/projects", label: "Projects" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
+  { href: "/feedback", label: "Feedback" },
 ];
 
 /** Pages that have a full-bleed hero image at the top of the page. */
