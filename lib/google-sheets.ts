@@ -36,8 +36,14 @@ function getSheetsClient() {
 
 /**
  * Appends an enquiry row and returns the sheet row number it landed on
- * (0 if the API did not report one), so delivery statuses can be written
- * back to that exact row after notifications settle.
+ * (0 if the row number could not be determined), so delivery statuses can
+ * be written back to that exact row after notifications settle.
+ *
+ * We deliberately do NOT use values.append here: its table auto-detection
+ * shrank to the header row on this sheet and new appends started
+ * OVERWRITING row 2, silently replacing the newest enquiry. Instead we
+ * scan column A for the last non-empty row and write below it with an
+ * explicit cell update.
  */
 export async function appendEnquiryRow(row: EnquiryRow): Promise<number> {
   const sheetId = process.env.GOOGLE_SHEET_ID;
@@ -48,6 +54,16 @@ export async function appendEnquiryRow(row: EnquiryRow): Promise<number> {
   }
 
   const sheets = getSheetsClient();
+
+  // values.get returns one entry per row up to the last non-empty row
+  // in the requested range, so its length IS the last row with data.
+  const colA = await sheets.spreadsheets.values.get({
+    spreadsheetId: sheetId,
+    range: `${sheetName}!A:A`,
+  });
+  const lastRow = colA.data.values?.length ?? 0;
+  // Skip the header row when the sheet is otherwise empty.
+  const targetRow = Math.max(lastRow, 1) + 1;
 
   const values = [
     [
@@ -76,22 +92,17 @@ export async function appendEnquiryRow(row: EnquiryRow): Promise<number> {
     ],
   ];
 
-  const res = await sheets.spreadsheets.values.append({
+  // Explicit write below the last data row - no table auto-detection.
+  const firstColA1 = columnToA1(1);
+  const lastColA1 = columnToA1(SHEET_HEADERS.length);
+  await sheets.spreadsheets.values.update({
     spreadsheetId: sheetId,
-    range: `${sheetName}!A1`,
+    range: `${sheetName}!${firstColA1}${targetRow}:${lastColA1}${targetRow}`,
     valueInputOption: "RAW",
     requestBody: { values },
   });
 
-  // The append response reports the range that was actually written, e.g.
-  // "Shadhil Enquiries!A21:U21". Strip the sheet name (which may itself
-  // contain digits) and pull out the row number the row landed on, so the
-  // caller can update the status cells on that exact row.
-  const updatedRange = res.data.updates?.updatedRange ?? "";
-  const parts = updatedRange.split("!");
-  const gridPart = parts[parts.length - 1] ?? "";
-  const rowNumbers = [...gridPart.matchAll(/\d+/g)].map(Number);
-  return rowNumbers.length > 0 ? Math.max(...rowNumbers) : 0;
+  return targetRow;
 }
 
 /** Convert a 1-based column index to A1-style letters (1 -> A, 27 -> AA). */
