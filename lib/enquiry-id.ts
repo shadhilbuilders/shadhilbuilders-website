@@ -27,6 +27,16 @@ function formatDate(d: Date): string {
   return `${y}${m}${day}`;
 }
 
+function generateReferenceId(prefix: string, date: Date = new Date()): string {
+  return `${prefix}-${formatDate(date)}-${randomSuffix(6)}`;
+}
+
+export { generateReferenceId };
+
 export function generateEnquiryId(date: Date = new Date()): string {
-  return `ENQ-${formatDate(date)}-${randomSuffix(6)}`;
+  return generateReferenceId("ENQ", date);
+}
+
+export function generateFeedbackId(date: Date = new Date()): string {
+  return generateReferenceId("FB", date);
 }
