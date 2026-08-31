@@ -5,6 +5,7 @@ import { useForm, type UseFormRegisterReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle2, Loader2, RotateCcw } from "lucide-react";
+import Link from "next/link";
 import { z } from "zod";
 import { submitLead, type LeadState } from "@/app/actions/lead";
 import { leadSchema } from "@/lib/enquiry-schema";
@@ -153,6 +154,17 @@ export function LeadForm() {
                 {state.enquiryId && state.enquiryId !== "ENQ-FAKE" && (
                   <p className="text-xs text-ink/60 dark:text-chrome-text/60">
                     Your enquiry ID: <span className="font-mono font-semibold">{state.enquiryId}</span>
+                  </p>
+                )}
+                {state.enquiryId && state.enquiryId !== "ENQ-FAKE" && (
+                  <p className="text-xs text-ink/70 dark:text-chrome-text/70">
+                    How was your experience?{" "}
+                    <Link
+                      href="/feedback"
+                      className="underline underline-offset-2 hover:text-brand-primary dark:hover:text-brand-secondary"
+                    >
+                      Leave feedback
+                    </Link>
                   </p>
                 )}
                 {showWhatsAppNote && (
