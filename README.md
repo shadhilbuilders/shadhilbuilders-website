@@ -85,8 +85,9 @@ Customer → lead-form.tsx → server action → Zod validation
   → normalizePhone (E.164)
   → googleSheetsWhatsAppAdapter
     → generate enquiry ID (ENQ-YYYYMMDD-XXXX)
-    → await Google Sheets append (primary record)
+    → await Google Sheets append (primary record, placeholders "skipped")
     → Promise.allSettled([WhatsApp #1, WhatsApp #2, Customer WhatsApp])
+    → write final delivery statuses back to the sheet row
     → return enquiryId + delivery statuses
   → success panel (or error banner)
 ```
@@ -154,9 +155,47 @@ the WhatsApp API setup dashboard). You can add test recipients to a allowlist.
 - Google Sheets is the primary record. If it fails, the enquiry is considered failed.
 - WhatsApp notifications use `Promise.allSettled` - individual failures are logged
   but do not invalidate the enquiry.
+- Delivery statuses start as "skipped" placeholders in the appended row. After the
+  notifications settle, the three status columns (`WhatsApp #1 Status`,
+  `WhatsApp #2 Status`, `Customer WhatsApp Status`) are overwritten on that exact
+  row with the real outcome (`sent` / `failed` / `skipped`). A write-back failure
+  is logged to the server console but does not fail the enquiry.
+- "sent" means Meta accepted the message, not that it reached the phone. Delivery
+  confirmation comes from the webhook (`/api/webhook/whatsapp`): Meta calls it
+  with `delivered` / `read` / `failed` events, and the handler appends the result
+  to the same row's Delivery column, e.g. `wa1 sent->delivered 15:04`. See
+  "WhatsApp webhook (delivery statuses)" below.
 - Customer WhatsApp is skipped when: no WhatsApp number provided, or no opt-in given.
 - All errors are logged via `console.error` (visible in Vercel dashboard).
 - No raw API errors are exposed to the customer.
+
+### WhatsApp webhook (delivery statuses)
+
+`app/api/webhook/whatsapp/route.ts` receives Meta's status callbacks so the sheet
+shows real delivery, not just API acceptance.
+
+How it works:
+
+1. Every send stores the wamid Meta returns into the row's Delivery column
+   (`wa1 <status> <wamid> | wa2 ... | cust ...`).
+2. Meta POSTs status events to `/api/webhook/whatsapp`. The handler verifies the
+   `x-hub-signature-256` HMAC (using `WHATSAPP_APP_SECRET`), finds the row whose
+   Delivery cell contains the wamid, and rewrites that segment, e.g.
+   `wa1 sent->delivered 15:04` or `cust failed (code 131026)`.
+3. Unmatched wamids (rows sent before this feature, manual test sends) are
+   ignored with a 200 so Meta does not retry-storm.
+
+Setup in the Meta App Dashboard (WhatsApp -> Configuration):
+
+1. Deploy first - the callback URL must be live before verification.
+2. Callback URL: `https://shadhilbuilders.in/api/webhook/whatsapp`
+3. Verify token: any random string; set the same value in
+   `WHATSAPP_WEBHOOK_VERIFY_TOKEN`. Click "Verify and save" - the GET handler
+   echoes Meta's challenge.
+4. Subscribe to the `messages` field.
+5. Copy the App Secret (App settings) into `WHATSAPP_APP_SECRET`. POSTs without
+   a valid `x-hub-signature-256` are rejected.
+6. Add both env vars in Vercel, then redeploy.
 
 ### Environment variables
 

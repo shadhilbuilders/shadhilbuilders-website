@@ -42,6 +42,13 @@ export interface TemplateHeaderComponent {
   parameters: Array<{ type: "document"; document: { link: string; filename: string } }>;
 }
 
+/** Outcome of one send: delivery status plus Meta's message ID (wamid). */
+export interface WhatsAppDelivery {
+  status: WhatsAppDeliveryStatus;
+  /** Meta message ID (wamid.*) - used by the webhook to correlate status callbacks. */
+  wamid?: string;
+}
+
 /**
  * Send a template message via the WhatsApp Cloud API.
  *
@@ -56,7 +63,7 @@ export async function sendTemplateMessage(
   templateName: string,
   parameters: TemplateParameter[],
   header?: TemplateHeaderComponent
-): Promise<WhatsAppDeliveryStatus> {
+): Promise<WhatsAppDelivery> {
   const accessToken = getAccessToken();
   const phoneNumberId = getPhoneNumberId();
 
@@ -96,7 +103,25 @@ export async function sendTemplateMessage(
     throw new Error(`WhatsApp API error ${res.status}: ${text}`);
   }
 
-  return "sent";
+  // Meta can return HTTP 200 with message_status "failed" inside the body
+  // (e.g. 131026 undeliverable, 131030 recipient not on the test allowlist).
+  // Treat those as failures instead of reporting a false "sent".
+  const data = (await res.json()) as {
+    messages?: Array<{ id?: string; message_status?: string; errors?: Array<{ code?: number; title?: string }> }>;
+  };
+  const message = data.messages?.[0];
+
+  if (message?.message_status === "failed") {
+    const code = message.errors?.[0]?.code;
+    const title = message.errors?.[0]?.title;
+    throw new Error(`WhatsApp delivery failed${code ? ` (code ${code})` : ""}${title ? `: ${title}` : ""}`);
+  }
+
+  if (message?.id) {
+    console.log(`[whatsapp] accepted wamid=${message.id}`);
+  }
+
+  return { status: "sent", wamid: message?.id };
 }
 
 export type EnquiryForWhatsApp = {
@@ -126,7 +151,7 @@ export type EnquiryForWhatsApp = {
 export async function sendWhatsAppEnquiry(
   recipient: string,
   enquiry: EnquiryForWhatsApp
-): Promise<WhatsAppDeliveryStatus> {
+): Promise<WhatsAppDelivery> {
   const templateName = process.env.WHATSAPP_INTERNAL_TEMPLATE_NAME;
   if (!templateName) {
     throw new Error("WHATSAPP_INTERNAL_TEMPLATE_NAME not configured");
@@ -155,7 +180,7 @@ export async function sendWhatsAppEnquiry(
 export async function sendCustomerConfirmation(
   customerWhatsApp: string,
   enquiry: EnquiryForWhatsApp
-): Promise<WhatsAppDeliveryStatus> {
+): Promise<WhatsAppDelivery> {
   const templateName = process.env.WHATSAPP_CUSTOMER_TEMPLATE_NAME;
   if (!templateName) {
     throw new Error("WHATSAPP_CUSTOMER_TEMPLATE_NAME not configured");

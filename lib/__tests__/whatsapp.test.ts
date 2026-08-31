@@ -25,11 +25,16 @@ describe("toE164", () => {
 
 describe("sendTemplateMessage", () => {
   it("sends a template message and returns sent", async () => {
-    mockFetch.mockResolvedValueOnce({ ok: true, text: () => Promise.resolve("{}") });
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      text: () => Promise.resolve("{}"),
+      json: () => Promise.resolve({ messages: [{ id: "wamid.X", message_status: "accepted" }] }),
+    });
     const result = await sendTemplateMessage("919876543210", "test_template", [
       { type: "text", text: "hello" },
     ]);
-    expect(result).toBe("sent");
+    expect(result.status).toBe("sent");
+    expect(result.wamid).toBe("wamid.X");
     expect(mockFetch).toHaveBeenCalledOnce();
     const [url, opts] = mockFetch.mock.calls[0];
     expect(url).toContain("test-phone-id");
@@ -38,6 +43,26 @@ describe("sendTemplateMessage", () => {
     expect(body.to).toBe("919876543210");
     expect(body.template.name).toBe("test_template");
     expect(body.template.components[0].parameters[0].text).toBe("hello");
+  });
+
+  it("throws when Meta returns 200 with message_status failed", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      text: () => Promise.resolve("{}"),
+      json: () =>
+        Promise.resolve({
+          messages: [
+            {
+              id: "wamid.Y",
+              message_status: "failed",
+              errors: [{ code: 131030, title: "Recipient phone number not in allowed list" }],
+            },
+          ],
+        }),
+    });
+    await expect(
+      sendTemplateMessage("919876543210", "test_template", [{ type: "text", text: "x" }])
+    ).rejects.toThrow(/131030/);
   });
 
   it("throws on API error", async () => {
@@ -57,7 +82,11 @@ describe("sendTemplateMessage", () => {
 
 describe("sendWhatsAppEnquiry", () => {
   it("sends 4 parameters to internal template", async () => {
-    mockFetch.mockResolvedValueOnce({ ok: true, text: () => Promise.resolve("{}") });
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      text: () => Promise.resolve("{}"),
+      json: () => Promise.resolve({ messages: [{ id: "wamid.T", message_status: "accepted" }] }),
+    });
     await sendWhatsAppEnquiry("919025012311", {
       enquiryId: "ENQ-20260826-A3F9",
       fullName: "John Doe",
@@ -81,7 +110,11 @@ describe("sendWhatsAppEnquiry", () => {
   });
 
   it("works with only required fields", async () => {
-    mockFetch.mockResolvedValueOnce({ ok: true, text: () => Promise.resolve("{}") });
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      text: () => Promise.resolve("{}"),
+      json: () => Promise.resolve({ messages: [{ id: "wamid.T", message_status: "accepted" }] }),
+    });
     await sendWhatsAppEnquiry("919025012311", {
       enquiryId: "ENQ-20260826-A3F9",
       fullName: "John",
@@ -100,7 +133,11 @@ describe("sendWhatsAppEnquiry", () => {
 
 describe("sendCustomerConfirmation", () => {
   it("sends 2 body parameters (firstName + enquiryId) with document header", async () => {
-    mockFetch.mockResolvedValueOnce({ ok: true, text: () => Promise.resolve("{}") });
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      text: () => Promise.resolve("{}"),
+      json: () => Promise.resolve({ messages: [{ id: "wamid.T", message_status: "accepted" }] }),
+    });
     await sendCustomerConfirmation("919876543210", {
       enquiryId: "ENQ-20260826-A3F9",
       fullName: "Jane Smith",
@@ -125,7 +162,11 @@ describe("sendCustomerConfirmation", () => {
 
   it("works without brochure URL (no header component)", async () => {
     vi.stubEnv("WHATSAPP_BROCHURE_URL", "");
-    mockFetch.mockResolvedValueOnce({ ok: true, text: () => Promise.resolve("{}") });
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      text: () => Promise.resolve("{}"),
+      json: () => Promise.resolve({ messages: [{ id: "wamid.T", message_status: "accepted" }] }),
+    });
     await sendCustomerConfirmation("919876543210", {
       enquiryId: "ENQ-20260826-A3F9",
       fullName: "Jane Smith",

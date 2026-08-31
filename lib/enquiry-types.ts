@@ -51,6 +51,8 @@ export interface EnquiryRow {
   whatsapp1Status: WhatsAppDeliveryStatus;
   whatsapp2Status: WhatsAppDeliveryStatus;
   customerWhatsappStatus: WhatsAppDeliveryStatus;
+  /** Per-message delivery cell text ("wa1 sent wamid... | cust ..."). */
+  deliveryCell?: string;
   status: string;
 }
 
