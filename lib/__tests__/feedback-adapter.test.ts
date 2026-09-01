@@ -20,7 +20,7 @@ beforeEach(() => {
   vi.stubEnv("NODE_ENV", "test");
   // Default: Supabase configured
   vi.stubEnv("SUPABASE_URL", "https://example.supabase.co");
-  vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "publishable-key");
+  vi.stubEnv("SUPABASE_SECRET_KEY", "secret-key");
   vi.mocked(getSupabaseServerClient).mockReturnValue({
     from: () => fromChain,
   } as never);
@@ -57,7 +57,7 @@ describe("getFeedbackAdapter / submit", () => {
 
   it("appends JSONL in dev when config is absent", async () => {
     vi.stubEnv("SUPABASE_URL", "");
-    vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "");
+    vi.stubEnv("SUPABASE_SECRET_KEY", "");
     const result = await getFeedbackAdapter().submit({ rating: 4 });
     expect(result.ok).toBe(true);
     expect(result.feedbackId).toMatch(/^FB-/);

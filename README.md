@@ -234,7 +234,7 @@ Setup (one-time):
 1. Run the table SQL from `.hermes/plans/2026-08-31_141814-feedback-feature.md`
    (Task 2) in the Supabase SQL editor - RLS enabled, zero public policies;
    the service_role key is the only writer.
-2. Vercel env vars: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY (server-only,
+2. Vercel env vars: SUPABASE_URL, SUPABASE_SECRET_KEY (server-only,
    never NEXT_PUBLIC_-prefixed), UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN,
    NEXT_PUBLIC_TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY.
 3. Behavior without env vars: dev falls back to .data/feedback.jsonl; production

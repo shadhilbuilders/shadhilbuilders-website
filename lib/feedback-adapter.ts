@@ -102,12 +102,12 @@ export const supabaseFeedbackAdapter: FeedbackAdapter = {
 
 export function getFeedbackAdapter(): FeedbackAdapter {
   const hasSupabaseConfig =
-    !!process.env.SUPABASE_URL && !!process.env.SUPABASE_PUBLISHABLE_KEY;
+    !!process.env.SUPABASE_URL && !!process.env.SUPABASE_SECRET_KEY;
   if (hasSupabaseConfig) {
     return supabaseFeedbackAdapter;
   }
   if (process.env.NODE_ENV === "production") {
-    throw new Error("Feedback storage not configured (SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)");
+    throw new Error("Feedback storage not configured (SUPABASE_URL, SUPABASE_SECRET_KEY)");
   }
   return localFeedbackAdapter;
 }
