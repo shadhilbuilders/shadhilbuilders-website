@@ -61,3 +61,25 @@ infrastructure to maintain.
 **Context:** Deferred per engineering decision E8. Add when the form is
 stable and changing often.
 **Depends on:** Form being stable in production for a while.
+## WhatsApp feedback loop (from eng review D7)
+
+**What:** Optionally notify sales on WhatsApp per feedback row and optionally
+send a post-visit template linking to /feedback.
+**Why:** Immediate sales visibility; attributed post-visit feedback.
+**Pros:** Faster follow-up on bad experiences; attributed feedback volume.
+**Cons:** Template approval, per-message cost, WA tier limits.
+**Context:** Declined 2026-08-31 (user: not needed now). Design doc
+docs/designs/feedback-customer-ratings.md Approach C is the recorded path back.
+**Depends on:** Business wanting real-time feedback alerts.
+
+## Adopt rate limiter on the enquiries endpoint (from eng review D8)
+
+**What:** Route submitLead through lib/rate-limit.ts (same 10/hour keyed by IP).
+**Why:** Completes the D14 reversal; the helper exists and is proven on
+feedback - the enquiry write path (Sheets + WhatsApp quota) deserves the same
+flood protection.
+**Pros:** ~15-min change with existing tests as the pattern.
+**Cons:** None known; env vars already shared.
+**Context:** lib/rate-limit.ts exports checkFeedbackRateLimit + ipFromHeaders,
+endpoint-agnostic by design.
+**Depends on:** Nothing - follow-up PR any time.
