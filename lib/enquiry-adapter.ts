@@ -3,6 +3,10 @@ import type { LeadAdapter } from "@/lib/lead";
 import { generateEnquiryId } from "@/lib/enquiry-id";
 import { appendEnquiryRow, updateEnquiryStatuses } from "@/lib/google-sheets";
 import {
+  buildEnquiryMirrorRow,
+  mirrorEnquiryToSupabase,
+} from "@/lib/enquiry-supabase";
+import {
   sendWhatsAppEnquiry,
   sendCustomerConfirmation,
   toE164,
@@ -19,6 +23,10 @@ import { buildDeliveryCell, type DeliverySlot } from "@/lib/delivery-status";
  * Reliability contract:
  * - Google Sheets is the primary record. If it fails, the enquiry is
  *   considered failed and an error is returned.
+ * - Supabase is a best-effort STRUCTURED MIRROR. The mirror insert runs
+ *   after the Sheets append succeeds. A Supabase failure is logged only
+ *   and does not invalidate the enquiry. The mirror is non-throwing by
+ *   contract (see lib/enquiry-supabase.ts).
  * - WhatsApp notifications use Promise.allSettled - individual failures
  *   are logged but do not invalidate the enquiry.
  * - Final delivery statuses are written back to the sheet row after the
@@ -63,6 +71,36 @@ export const googleSheetsWhatsAppAdapter: LeadAdapter = {
     } catch (err) {
       console.error(`[${enquiryId}] Google Sheets save failed:`, err);
       return { ok: false, error: "Failed to save enquiry" };
+    }
+
+    // --- 1b. Mirror to Supabase (best-effort, structured copy) ---
+    // Sheets is still the primary record and the sales team's reading
+    // surface. The mirror gives us SQL analytics and a future migration
+    // path. A Supabase failure here MUST NOT fail the enquiry - log and
+    // continue. The mirrorEnquiryToSupabase helper is non-throwing by
+    // contract, so this block cannot crash the WhatsApp flow below.
+    try {
+      const mirrorRow = buildEnquiryMirrorRow({
+        enquiryId,
+        submittedAt,
+        sheetRowNumber,
+        input,
+      });
+      const mirrorResult = await mirrorEnquiryToSupabase(mirrorRow);
+      if (!mirrorResult.ok) {
+        console.error(
+          `[${enquiryId}] Supabase enquiries mirror failed:`,
+          mirrorResult.error
+        );
+      }
+    } catch (err) {
+      // Defensive: buildEnquiryMirrorRow is pure, so this catch is
+      // unreachable in practice, but the WA delivery tracking below
+      // must not be at risk from a stray throw.
+      console.error(
+        `[${enquiryId}] Supabase enquiries mirror crashed:`,
+        err instanceof Error ? err.message : err
+      );
     }
 
     // --- 2. Prepare WhatsApp data ---

@@ -241,3 +241,36 @@ Setup (one-time):
    fails with an honest error (never a fake success).
 
 Entry points: header nav, footer nav, and the lead-form success panel.
+
+## Enquiries
+
+When a customer submits the lead form on `/contact` or a project page, the
+row is written to two places:
+
+1. **Google Sheets** (primary record, sales team's reading surface). Same
+   flow as before - the row carries the WhatsApp delivery statuses in
+   column U via the webhook.
+2. **Supabase `public.enquiries`** (best-effort mirror, structured copy).
+   A non-throwing `mirrorEnquiryToSupabase` call runs after the Sheets
+   append succeeds. If Supabase is down, the enquiry still succeeds and
+   the failure is logged. The mirror uses the same `enquiry_id` as the
+   sheet, plus the sheet's row number for correlation.
+
+Setup (one-time, in addition to the Google Sheets env vars):
+1. Run `docs/enquiries-table.sql` in the Supabase SQL editor - RLS
+   enabled, zero public policies; the service_role (sb_secret_*) key is
+   the only writer.
+2. The mirror reuses the same `SUPABASE_URL` and `SUPABASE_SECRET_KEY`
+   the feedback feature uses. No new env vars.
+3. Smoke test: `bash scripts/verify-supabase-enquiries.sh` (exit 0 means
+   the table exists, the key works, and the round-trip holds).
+
+Failure semantics:
+- Sheets fail -> enquiry fails (same as before this change).
+- Sheets OK, Supabase mirror fail -> enquiry succeeds, error is logged.
+- Sheets OK, Supabase mirror throws -> enquiry succeeds, error is logged.
+
+The mirror is non-throwing by contract - the helper returns
+`{ ok: false, error }` rather than throwing, and the adapter has a
+defensive catch in case of a stray throw. The WhatsApp delivery flow
+below the mirror is never at risk from a Supabase problem.

@@ -12,9 +12,28 @@ vi.mock("@/lib/whatsapp", () => ({
   toE164: (raw: string) => raw.replace(/[^0-9]/g, ""),
 }));
 
+// Mock the Supabase mirror so the adapter test runs without a real
+// service-role key. The mirror itself is tested in
+// lib/__tests__/enquiry-supabase.test.ts.
+vi.mock("@/lib/enquiry-supabase", () => ({
+  buildEnquiryMirrorRow: vi.fn((args) => ({
+    enquiryId: args.enquiryId,
+    submittedAt: args.submittedAt,
+    fullName: args.input.fullName,
+    phone: args.input.phone,
+    requirement: args.input.requirement,
+    contactMethod: args.input.contactMethod,
+    source: args.input.source ?? "website",
+    status: "New",
+    sheetRowNumber: args.sheetRowNumber,
+  })),
+  mirrorEnquiryToSupabase: vi.fn(),
+}));
+
 import { googleSheetsWhatsAppAdapter } from "@/lib/enquiry-adapter";
 import { appendEnquiryRow, updateEnquiryStatuses } from "@/lib/google-sheets";
 import { sendWhatsAppEnquiry, sendCustomerConfirmation } from "@/lib/whatsapp";
+import { mirrorEnquiryToSupabase } from "@/lib/enquiry-supabase";
 import type { EnquiryInput } from "@/lib/enquiry-types";
 
 const validInput: EnquiryInput = {
@@ -37,6 +56,8 @@ beforeEach(() => {
   vi.mocked(updateEnquiryStatuses).mockResolvedValue(undefined);
   vi.mocked(sendWhatsAppEnquiry).mockResolvedValue({ status: "sent", wamid: "wamid.INT" });
   vi.mocked(sendCustomerConfirmation).mockResolvedValue({ status: "sent", wamid: "wamid.CUST" });
+  // Default: Supabase mirror succeeds
+  vi.mocked(mirrorEnquiryToSupabase).mockResolvedValue({ ok: true });
 });
 
 describe("googleSheetsWhatsAppAdapter", () => {
@@ -166,5 +187,49 @@ describe("googleSheetsWhatsAppAdapter", () => {
     const result = await googleSheetsWhatsAppAdapter.submit(validInput);
     expect(result.ok).toBe(true);
     expect(updateEnquiryStatuses).not.toHaveBeenCalled();
+  });
+
+  // -----------------------------------------------------------------------
+  // Supabase mirror (best-effort, never fails the enquiry)
+  // -----------------------------------------------------------------------
+
+  it("mirrors the enquiry to Supabase after a successful Sheets append", async () => {
+    const result = await googleSheetsWhatsAppAdapter.submit(validInput);
+    expect(result.ok).toBe(true);
+    expect(mirrorEnquiryToSupabase).toHaveBeenCalledOnce();
+    // The mirror row uses the SAME enquiryId the sheet got
+    const mirrorRow = vi.mocked(mirrorEnquiryToSupabase).mock.calls[0][0];
+    expect(mirrorRow.enquiryId).toBe(result.enquiryId);
+    // The mirror row records the sheet row number for correlation
+    expect(mirrorRow.sheetRowNumber).toBe(7);
+  });
+
+  it("does not mirror when the Google Sheets append fails", async () => {
+    vi.mocked(appendEnquiryRow).mockRejectedValueOnce(new Error("Sheets API down"));
+    const result = await googleSheetsWhatsAppAdapter.submit(validInput);
+    expect(result.ok).toBe(false);
+    expect(mirrorEnquiryToSupabase).not.toHaveBeenCalled();
+  });
+
+  it("still succeeds when the Supabase mirror fails", async () => {
+    vi.mocked(mirrorEnquiryToSupabase).mockResolvedValueOnce({
+      ok: false,
+      error: "Could not find the table 'public.enquiries' in the schema cache",
+    });
+    const result = await googleSheetsWhatsAppAdapter.submit(validInput);
+    expect(result.ok).toBe(true);
+    expect(result.enquiryId).toMatch(/^ENQ-/);
+    // WhatsApp flow still ran - the mirror is truly best-effort
+    expect(sendWhatsAppEnquiry).toHaveBeenCalledTimes(2);
+    expect(sendCustomerConfirmation).toHaveBeenCalledOnce();
+  });
+
+  it("still succeeds when the Supabase mirror throws (defensive catch)", async () => {
+    vi.mocked(mirrorEnquiryToSupabase).mockRejectedValueOnce(
+      new Error("Network blip"),
+    );
+    const result = await googleSheetsWhatsAppAdapter.submit(validInput);
+    expect(result.ok).toBe(true);
+    expect(sendWhatsAppEnquiry).toHaveBeenCalledTimes(2);
   });
 });
