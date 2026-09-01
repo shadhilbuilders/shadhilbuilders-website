@@ -297,7 +297,7 @@ export function LeadForm() {
                 <option value="other">Other</option>
               </select>
               {errors.requirement && (
-                <p id="requirement-error" className="mt-1 text-xs text-red-600" role="alert">
+                <p id="requirement-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
                   {errors.requirement.message}
                 </p>
               )}
@@ -427,7 +427,7 @@ function Field({
         />
       )}
       {error && (
-        <p id={errorId} className="mt-1 text-xs text-red-600" role="alert">
+        <p id={errorId} className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
           {error}
         </p>
       )}
