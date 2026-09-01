@@ -14,13 +14,13 @@ let client: SupabaseClient | null = null;
 export function getSupabaseServerClient(): SupabaseClient {
   if (client) return client;
   const url = process.env.SUPABASE_URL;
-  const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !publishableKey) {
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !secretKey) {
     throw new Error(
-      "Supabase env vars not configured (SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)"
+      "Supabase env vars not configured (SUPABASE_URL, SUPABASE_SECRET_KEY)"
     );
   }
-  client = createClient(url, publishableKey, {
+  client = createClient(url, secretKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   return client;
