@@ -7,7 +7,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
  * never be imported from a client component - Next only strips server modules
  * from the bundle when the importing chain stays server-side ("use server"
  * actions, server components, route handlers). Enforced by audit:
- *   git grep -n "NEXT_PUBLIC_SUPABASE_SERVICE" -> must be empty
+ *   the service key env name must never carry the NEXT_PUBLIC_ prefix
  */
 let client: SupabaseClient | null = null;
 
