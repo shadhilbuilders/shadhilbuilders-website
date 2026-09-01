@@ -224,3 +224,20 @@ no-ops unless `window.gtag` exists. To enable GA4/GTM, add the tag script in
 - Final canonical domain (update `lib/site.ts`).
 - Which of the 5 phone numbers are current.
 - Exact Google Maps embed URL for the project (currently a search link).
+
+## Feedback
+
+Customers rate their experience (1-5 stars + optional name/phone/project/message)
+at /feedback. Rows live in Supabase (`public.feedback`), not Google Sheets.
+
+Setup (one-time):
+1. Run the table SQL from `.hermes/plans/2026-08-31_141814-feedback-feature.md`
+   (Task 2) in the Supabase SQL editor - RLS enabled, zero public policies;
+   the service_role key is the only writer.
+2. Vercel env vars: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (server-only,
+   never NEXT_PUBLIC_-prefixed), UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN,
+   NEXT_PUBLIC_TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY.
+3. Behavior without env vars: dev falls back to .data/feedback.jsonl; production
+   fails with an honest error (never a fake success).
+
+Entry points: header nav, footer nav, and the lead-form success panel.
