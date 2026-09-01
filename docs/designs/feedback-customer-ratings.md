@@ -78,7 +78,7 @@ B, provisionally. The user named captcha AND rate limiting as requirements, and 
 
 ## The Assignment
 
-Create (or locate) the Supabase project and put SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY into Vercel env vars, then confirm with the client which surface they will read feedback in (the premise-2 open question). Everything else in this doc is buildable once those exist.
+Create (or locate) the Supabase project and put SUPABASE_URL + SUPABASE_PUBLISHABLE_KEY into Vercel env vars, then confirm with the client which surface they will read feedback in (the premise-2 open question). Everything else in this doc is buildable once those exist.
 
 ## Distribution Plan
 
