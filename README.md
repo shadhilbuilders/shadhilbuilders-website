@@ -231,9 +231,9 @@ Customers rate their experience (1-5 stars + optional name/phone/project/message
 at /feedback. Rows live in Supabase (`public.feedback`), not Google Sheets.
 
 Setup (one-time):
-1. Run the table SQL from `.hermes/plans/2026-08-31_141814-feedback-feature.md`
-   (Task 2) in the Supabase SQL editor - RLS enabled, zero public policies;
-   the service_role key is the only writer.
+1. Run the table SQL from `docs/feedback-table.sql` in the Supabase SQL
+   editor - RLS enabled, zero public policies; the service_role (sb_secret_*)
+   key is the only writer.
 2. Vercel env vars: SUPABASE_URL, SUPABASE_SECRET_KEY (server-only,
    never NEXT_PUBLIC_-prefixed), UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN,
    NEXT_PUBLIC_TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY.
