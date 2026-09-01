@@ -15,6 +15,9 @@ export type AnalyticsEvent =
   | "lead_form_started"
   | "lead_form_submitted"
   | "site_visit_requested"
+  | "feedback_started"
+  | "feedback_submitted"
+  | "feedback_failed"
   | "cookie_consent_accepted"
   | "cookie_consent_declined";
 

@@ -5,6 +5,7 @@ import { useForm, type UseFormRegisterReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle2, Loader2, RotateCcw } from "lucide-react";
+import Link from "next/link";
 import { z } from "zod";
 import { submitLead, type LeadState } from "@/app/actions/lead";
 import { leadSchema } from "@/lib/enquiry-schema";
@@ -155,6 +156,17 @@ export function LeadForm() {
                     Your enquiry ID: <span className="font-mono font-semibold">{state.enquiryId}</span>
                   </p>
                 )}
+                {state.enquiryId && state.enquiryId !== "ENQ-FAKE" && (
+                  <p className="text-xs text-ink/70 dark:text-chrome-text/70">
+                    How was your experience?{" "}
+                    <Link
+                      href="/feedback"
+                      className="underline underline-offset-2 hover:text-brand-primary dark:hover:text-brand-secondary"
+                    >
+                      Leave feedback
+                    </Link>
+                  </p>
+                )}
                 {showWhatsAppNote && (
                   <p className="text-xs text-brand-secondary dark:text-brand-secondary-light">
                     We&apos;ve also sent a confirmation to your WhatsApp.
@@ -285,7 +297,7 @@ export function LeadForm() {
                 <option value="other">Other</option>
               </select>
               {errors.requirement && (
-                <p id="requirement-error" className="mt-1 text-xs text-red-600" role="alert">
+                <p id="requirement-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
                   {errors.requirement.message}
                 </p>
               )}
@@ -415,7 +427,7 @@ function Field({
         />
       )}
       {error && (
-        <p id={errorId} className="mt-1 text-xs text-red-600" role="alert">
+        <p id={errorId} className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
           {error}
         </p>
       )}

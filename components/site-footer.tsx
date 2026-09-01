@@ -30,6 +30,7 @@ export function SiteFooter() {
               <li><Link href="/projects" className="hover:text-brand-secondary">Projects</Link></li>
               <li><Link href="/about" className="hover:text-brand-secondary">About</Link></li>
               <li><Link href="/contact" className="hover:text-brand-secondary">Contact</Link></li>
+              <li><Link href="/feedback" className="hover:text-brand-secondary">Feedback</Link></li>
             </ul>
           </div>
 
