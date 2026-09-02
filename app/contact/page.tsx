@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import Image from "next/image";
 import { Phone, Mail, Globe, MapPin } from "lucide-react";
 import { site, telUrl, whatsappUrl } from "@/lib/site";
 import { CallPhoneDialog } from "@/components/call-phone-dialog";
@@ -84,6 +85,43 @@ export default function ContactPage() {
             <LeadForm />
           </div>
         </div>
+
+        {/* Visited-us feedback QR. Tile is pinned to bg-white (not bg-surface)
+            so the QR stays scannable in dark mode, where --color-surface flips
+            near-black. The text link below is the on-screen fallback - a QR on
+            a webpage can't be scanned by the device displaying it. */}
+        {site.social.feedbackQrSrc && (
+          <div className="mt-10 flex flex-col items-center gap-6 rounded-lg border border-brand-primary/20 bg-raised p-6 text-center sm:mt-12 sm:flex-row sm:gap-8 sm:p-8 sm:text-left dark:border-chrome-text/15">
+            <a
+              href="/feedback"
+              aria-label="Open the feedback page"
+              className="shrink-0 rounded-md bg-white p-4 ring-1 ring-black/10 dark:ring-white/15"
+            >
+              <Image
+                src={site.social.feedbackQrSrc}
+                alt="QR code linking to the Shadhil Builders feedback page"
+                width={144}
+                height={144}
+                className="h-36 w-36 sm:h-40 sm:w-40"
+              />
+            </a>
+            <div>
+              <h2 className="mb-2 font-serif text-2xl text-ink">
+                Visited us? Tell us how we did.
+              </h2>
+              <p className="mb-3 text-sm text-ink/70">
+                The same QR is printed at our site office - scan it on your way
+                out to rate your visit.
+              </p>
+              <Link
+                href="/feedback"
+                className="text-sm font-medium text-brand-primary hover:underline dark:text-brand-secondary"
+              >
+                Or rate your experience online →
+              </Link>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

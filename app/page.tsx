@@ -290,13 +290,13 @@ export default function HomePage() {
               className="group flex flex-col items-center gap-4 text-center"
               aria-label="Follow Shadhil Builders on Instagram"
             >
-              <div className="relative h-48 w-48 overflow-hidden rounded-md bg-surface p-4">
+              <div className="relative h-48 w-48 overflow-hidden rounded-lg bg-white p-2 ring-1 ring-black/10 dark:ring-white/15">
                 <Image
                   src={site.social.instagramQrSrc}
                   alt="Instagram QR code - Shadhil Builders"
                   fill
                   sizes="192px"
-                  className="object-contain p-4"
+                  className="object-contain"
                 />
               </div>
               <div className="flex items-center gap-2 text-base font-medium text-ink">
@@ -313,17 +313,17 @@ export default function HomePage() {
               className="group flex flex-col items-center gap-4 text-center"
               aria-label="Follow Shadhil Builders on Facebook"
             >
-              <div className="relative h-48 w-48 overflow-hidden rounded-md bg-surface p-4">
+              <div className="relative h-48 w-48 overflow-hidden rounded-lg bg-white p-2 ring-1 ring-black/10 dark:ring-white/15">
                 {site.social.facebookQrSrc ? (
                   <Image
                     src={site.social.facebookQrSrc}
                     alt="Facebook QR code - Shadhil Builders"
                     fill
                     sizes="192px"
-                    className="object-contain p-4"
+                    className="object-contain"
                   />
                 ) : (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-ink/40">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white text-black/60">
                     <FacebookIcon className="h-12 w-12" />
                     <span className="text-[10px] uppercase tracking-wide">QR coming soon</span>
                   </div>

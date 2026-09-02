@@ -20,6 +20,10 @@ export const site = {
     // TODO(client): provide Facebook QR image. Until then the slot renders
     // a placeholder card linking to the Facebook URL above.
     facebookQrSrc: null as string | null,
+    // Feedback QR (encodes https://shadhilbuilders.in/feedback). Rendered on
+    // /contact next to "Schedule a Site Visit" - the audience that has just
+    // visited and can rate the experience. Also print-ready for site signage.
+    feedbackQrSrc: "/qrcode/feedback_qrcode.png",
   },
   // Brand colors per client brief (Aug 2026).
   brand: {

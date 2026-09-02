@@ -9,7 +9,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl">
         <div className="mb-8 grid gap-6 sm:gap-8 md:grid-cols-2 lg:grid-cols-4">
           <div>
-            <span className="mb-4 inline-flex items-center rounded-md bg-raised px-3 py-2">
+            <Link href="/" className="mb-4 inline-flex items-center rounded-md bg-white px-3 py-2">
               <Image
                 src="/brand/logo.png"
                 alt={site.name}
@@ -17,7 +17,7 @@ export function SiteFooter() {
                 height={369}
                 className="h-12 w-auto sm:h-14"
                 />
-            </span>
+            </Link>
             <p className="text-sm leading-relaxed text-chrome-text/70">
               {site.experienceYears} years of building premium residential spaces across Tamil Nadu.
             </p>
