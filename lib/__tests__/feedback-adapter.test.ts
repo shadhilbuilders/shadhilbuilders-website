@@ -1,63 +1,105 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-// Mock the server client factory before importing the adapter
-vi.mock("@/lib/supabase-server", () => ({
-  getSupabaseServerClient: vi.fn(),
-}));
+import {
+  crmFeedbackAdapter,
+  getFeedbackAdapter,
+} from "@/lib/feedback-adapter";
 
-import { getFeedbackAdapter } from "@/lib/feedback-adapter";
-import { getSupabaseServerClient } from "@/lib/supabase-server";
+// --- CRM adapter behavior (fetch-based) ---
 
-const fromChain = {
-  insert: vi.fn().mockReturnThis(),
-  select: vi.fn().mockReturnThis(),
-  single: vi.fn(),
-};
+async function mockFetchOnce(
+  status: number,
+  body: unknown
+): Promise<ReturnType<typeof vi.fn>> {
+  const fetchMock = vi.fn().mockResolvedValueOnce({
+    ok: status >= 200 && status < 300,
+    status,
+    text: vi.fn().mockResolvedValueOnce(JSON.stringify(body)),
+    json: vi.fn().mockResolvedValueOnce(body),
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
 
-beforeEach(() => {
-  vi.clearAllMocks();
-  vi.unstubAllEnvs();
-  vi.stubEnv("NODE_ENV", "test");
-  // Default: Supabase configured
-  vi.stubEnv("SUPABASE_URL", "https://example.supabase.co");
-  vi.stubEnv("SUPABASE_SECRET_KEY", "secret-key");
-  vi.mocked(getSupabaseServerClient).mockReturnValue({
-    from: () => fromChain,
-  } as never);
-});
-
-// process.env mutation doesn't survive between vitest environments the way
-// vi.stubEnv + expect on getFeedbackAdapter would for selection logic - so
-// selection is tested through behavior: submit() routes to the right backend.
-describe("getFeedbackAdapter / submit", () => {
-  it("inserts via Supabase when configured and returns the FB- id", async () => {
-    fromChain.single.mockResolvedValueOnce({
-      data: { feedback_id: "FB-ABCD12" },
-      error: null,
-    });
-    const adapter = getFeedbackAdapter();
-    const result = await adapter.submit({ rating: 5 });
-    expect(result.ok).toBe(true);
-    expect(result.feedbackId).toMatch(/^FB-/);
-    expect(fromChain.insert).toHaveBeenCalledOnce();
-    const row = fromChain.insert.mock.calls[0][0];
-    expect(row.rating).toBe(5);
-    expect(row.status).toBe("new");
+describe("crmFeedbackAdapter", () => {
+  beforeEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.stubEnv("NODE_ENV", "test");
+    vi.stubEnv("CRM_FEEDBACK_URL", "https://api.shadhilbuilders.in");
+    vi.stubEnv("CRM_FEEDBACK_API_KEY", "test-key");
   });
 
-  it("returns ok:false when the insert reports an error", async () => {
-    fromChain.single.mockResolvedValueOnce({
-      data: null,
-      error: { message: "insert failed" },
+  it("POSTs to the CRM /api/public/feedback with the api key and returns the CRM id", async () => {
+    const fetchMock = await mockFetchOnce(201, { ok: true, id: "fb_crm_1" });
+    const result = await crmFeedbackAdapter.submit({
+      rating: 5,
+      name: "Amit",
+      project: "shadhil-metro-heights",
+      message: "Great site",
     });
-    const result = await getFeedbackAdapter().submit({ rating: 3 });
+    expect(result.ok).toBe(true);
+    expect(result.feedbackId).toBe("fb_crm_1");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://api.shadhilbuilders.in/api/public/feedback");
+    expect((init.headers as Record<string, string>)["x-api-key"]).toBe("test-key");
+    const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+    expect(body.rating).toBe(5);
+    expect(body.message).toBe("Great site");
+  });
+
+  it("returns ok:false with an honest error when the API responds non-2xx", async () => {
+    await mockFetchOnce(500, { message: "boom" });
+    const result = await crmFeedbackAdapter.submit({ rating: 3 });
     expect(result.ok).toBe(false);
     expect(result.error).toBe("Failed to save feedback");
   });
 
-  it("appends JSONL in dev when config is absent", async () => {
-    vi.stubEnv("SUPABASE_URL", "");
-    vi.stubEnv("SUPABASE_SECRET_KEY", "");
+  it("returns ok:false without calling fetch when CRM env is missing", async () => {
+    vi.stubEnv("CRM_FEEDBACK_URL", "");
+    vi.stubEnv("CRM_FEEDBACK_API_KEY", "");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await crmFeedbackAdapter.submit({ rating: 4 });
+    expect(result.ok).toBe(false);
+    expect(result.error).toContain("not configured");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("strips a trailing slash from the base URL before POSTing", async () => {
+    vi.stubEnv("CRM_FEEDBACK_URL", "https://api.shadhilbuilders.in/");
+    const fetchMock = await mockFetchOnce(201, { ok: true, id: "fb_x" });
+    await crmFeedbackAdapter.submit({ rating: 2 });
+    const url = (fetchMock.mock.calls[0] as [string])[0];
+    expect(url).not.toContain("//api/public");
+    expect(url).toBe("https://api.shadhilbuilders.in/api/public/feedback");
+  });
+});
+
+describe("getFeedbackAdapter / submit selection", () => {
+  beforeEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.stubEnv("NODE_ENV", "test");
+  });
+
+  it("uses the CRM adapter when CRM env is present", () => {
+    vi.stubEnv("CRM_FEEDBACK_URL", "https://api.shadhilbuilders.in");
+    vi.stubEnv("CRM_FEEDBACK_API_KEY", "key");
+    expect(getFeedbackAdapter()).toBe(crmFeedbackAdapter);
+  });
+
+  it("throws in production when neither CRM config is present (honest UI error)", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("CRM_FEEDBACK_URL", "");
+    vi.stubEnv("CRM_FEEDBACK_API_KEY", "");
+    expect(() => getFeedbackAdapter()).toThrow(/not configured/);
+  });
+
+  it("appends JSONL in dev when CRM config is absent", async () => {
+    vi.stubEnv("CRM_FEEDBACK_URL", "");
+    vi.stubEnv("CRM_FEEDBACK_API_KEY", "");
     const result = await getFeedbackAdapter().submit({ rating: 4 });
     expect(result.ok).toBe(true);
     expect(result.feedbackId).toMatch(/^FB-/);
