@@ -1,0 +1,77 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+import {
+  buildCrmLeadPayload,
+  mirrorEnquiryToCrm,
+} from "@/lib/enquiry-crm";
+
+const validEnquiry = {
+  fullName: "Amit Kumar",
+  phone: "9876543210",
+  email: "amit@example.com",
+  requirement: "3 BHK villa",
+  message: "Interested in a site visit",
+  contactMethod: "whatsapp" as const,
+  source: "website",
+};
+
+async function mockFetchOnce(status: number, body: unknown) {
+  const fetchMock = vi.fn().mockResolvedValueOnce({
+    ok: status >= 200 && status < 300,
+    status,
+    text: vi.fn().mockResolvedValueOnce(JSON.stringify(body)),
+    json: vi.fn().mockResolvedValueOnce(body),
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+describe("mirrorEnquiryToCrm", () => {
+  beforeEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.stubEnv("CRM_LEADS_URL", "https://api.shadhilbuilders.in");
+    vi.stubEnv("CRM_LEADS_API_KEY", "leads-key");
+  });
+
+  it("POSTs to /api/public/leads with the api key and returns ok on success", async () => {
+    const fetchMock = await mockFetchOnce(201, {
+      ok: true,
+      id: "cm-lead-1",
+      state: "NEW",
+    });
+    const result = await mirrorEnquiryToCrm(validEnquiry);
+    expect(result).toEqual({ ok: true });
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://api.shadhilbuilders.in/api/public/leads");
+    expect((init.headers as Record<string, string>)["x-api-key"]).toBe("leads-key");
+    const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+    expect(body.fullName).toBe("Amit Kumar");
+    expect(body.phone).toBe("9876543210");
+  });
+
+  it("returns ok:false and does NOT fetch when CRM env is missing", async () => {
+    vi.stubEnv("CRM_LEADS_URL", "");
+    vi.stubEnv("CRM_LEADS_API_KEY", "");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await mirrorEnquiryToCrm(validEnquiry);
+    expect(result.ok).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("returns ok:false when the API reports an error (never throws)", async () => {
+    await mockFetchOnce(400, { message: "phone already exists" });
+    const result = await mirrorEnquiryToCrm(validEnquiry);
+    expect(result.ok).toBe(false);
+    expect((result as { error: string }).error).toContain("HTTP 400");
+  });
+
+  it("buildCrmLeadPayload maps the enquiry shape without source (CRM forces LANDING)", () => {
+    const payload = buildCrmLeadPayload(validEnquiry);
+    expect(payload.fullName).toBe("Amit Kumar");
+    expect(payload.email).toBe("amit@example.com");
+    expect(payload.requirement).toBe("3 BHK villa");
+    expect(payload.source).toBeUndefined();
+  });
+});

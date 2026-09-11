@@ -3,7 +3,8 @@ import type { FeedbackData } from "@/lib/feedback-schema";
 /** Validated feedback (post-Zod). */
 export type FeedbackPayload = FeedbackData;
 
-/** One row in the Supabase `feedback` table (columns 1:1, minus uuid id). */
+/** One row of feedback as stored in the CRM `Feedback` table. Mirrors the
+ *  landing form payload (columns 1:1, minus the CRM-assigned id). */
 export interface FeedbackRow {
   feedbackId: string;
   submittedAt: string; // ISO string

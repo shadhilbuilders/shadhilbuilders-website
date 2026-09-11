@@ -228,17 +228,17 @@ no-ops unless `window.gtag` exists. To enable GA4/GTM, add the tag script in
 ## Feedback
 
 Customers rate their experience (1-5 stars + optional name/phone/project/message)
-at /feedback. Rows live in Supabase (`public.feedback`), not Google Sheets.
+at /feedback. Rows are stored in the **Shadhil CRM** backend
+(`POST /api/public/feedback`, API-key gated), not Google Sheets.
 
 Setup (one-time):
-1. Run the table SQL from `docs/feedback-table.sql` in the Supabase SQL
-   editor - RLS enabled, zero public policies; the service_role (sb_secret_*)
-   key is the only writer.
-2. Vercel env vars: SUPABASE_URL, SUPABASE_SECRET_KEY (server-only,
-   never NEXT_PUBLIC_-prefixed), UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN,
-   NEXT_PUBLIC_TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY.
-3. Behavior without env vars: dev falls back to .data/feedback.jsonl; production
-   fails with an honest error (never a fake success).
+1. CRM env vars: CRM_FEEDBACK_URL (the CRM backend base URL) and
+   CRM_FEEDBACK_API_KEY (the CRM's FEEDBACK_API_KEY; server-only,
+   never NEXT_PUBLIC_-prefixed), plus UPSTASH_REDIS_REST_URL,
+   UPSTASH_REDIS_REST_TOKEN, NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+   TURNSTILE_SECRET_KEY.
+2. Behavior without env vars: dev falls back to .data/feedback.jsonl;
+   production fails with an honest error (never a fake success).
 
 Entry points: header nav, footer nav, and the lead-form success panel.
 
@@ -250,27 +250,25 @@ row is written to two places:
 1. **Google Sheets** (primary record, sales team's reading surface). Same
    flow as before - the row carries the WhatsApp delivery statuses in
    column U via the webhook.
-2. **Supabase `public.enquiries`** (best-effort mirror, structured copy).
-   A non-throwing `mirrorEnquiryToSupabase` call runs after the Sheets
-   append succeeds. If Supabase is down, the enquiry still succeeds and
-   the failure is logged. The mirror uses the same `enquiry_id` as the
-   sheet, plus the sheet's row number for correlation.
+2. **Shadhil CRM `Lead`** (best-effort mirror, structured copy). A
+   non-throwing `mirrorEnquiryToCrm` call runs after the Sheets append
+   succeeds and POSTs to `POST /api/public/leads` (API-key gated,
+   source=LANDING, auto-assigned). If the CRM is down, the enquiry still
+   succeeds and the failure is logged. The CRM Lead is created on the
+   same enquiry the sheet captured.
 
 Setup (one-time, in addition to the Google Sheets env vars):
-1. Run `docs/enquiries-table.sql` in the Supabase SQL editor - RLS
-   enabled, zero public policies; the service_role (sb_secret_*) key is
-   the only writer.
-2. The mirror reuses the same `SUPABASE_URL` and `SUPABASE_SECRET_KEY`
-   the feedback feature uses. No new env vars.
-3. Smoke test: `bash scripts/verify-supabase-enquiries.sh` (exit 0 means
-   the table exists, the key works, and the round-trip holds).
+1. CRM env vars: CRM_LEADS_URL (the CRM backend base URL) and
+   CRM_LEADS_API_KEY (the CRM's LEADS_API_KEY; server-only, never
+   NEXT_PUBLIC_-prefixed).
 
 Failure semantics:
 - Sheets fail -> enquiry fails (same as before this change).
-- Sheets OK, Supabase mirror fail -> enquiry succeeds, error is logged.
-- Sheets OK, Supabase mirror throws -> enquiry succeeds, error is logged.
+- Sheets OK, CRM mirror fail -> enquiry succeeds, error is logged.
+- Sheets OK, CRM mirror throws -> enquiry succeeds, error is logged.
 
 The mirror is non-throwing by contract - the helper returns
 `{ ok: false, error }` rather than throwing, and the adapter has a
 defensive catch in case of a stray throw. The WhatsApp delivery flow
-below the mirror is never at risk from a Supabase problem.
+below the mirror is never at risk from a CRM problem.
+

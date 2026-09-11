@@ -3,16 +3,13 @@ import type { LeadAdapter } from "@/lib/lead";
 import { generateEnquiryId } from "@/lib/enquiry-id";
 import { appendEnquiryRow, updateEnquiryStatuses } from "@/lib/google-sheets";
 import {
-  buildEnquiryMirrorRow,
-  mirrorEnquiryToSupabase,
-} from "@/lib/enquiry-supabase";
-import {
   sendWhatsAppEnquiry,
   sendCustomerConfirmation,
   toE164,
   type EnquiryForWhatsApp,
   type WhatsAppDelivery,
 } from "@/lib/whatsapp";
+import { mirrorEnquiryToCrm } from "@/lib/enquiry-crm";
 import { buildDeliveryCell, type DeliverySlot } from "@/lib/delivery-status";
 
 /**
@@ -23,10 +20,10 @@ import { buildDeliveryCell, type DeliverySlot } from "@/lib/delivery-status";
  * Reliability contract:
  * - Google Sheets is the primary record. If it fails, the enquiry is
  *   considered failed and an error is returned.
- * - Supabase is a best-effort STRUCTURED MIRROR. The mirror insert runs
- *   after the Sheets append succeeds. A Supabase failure is logged only
- *   and does not invalidate the enquiry. The mirror is non-throwing by
- *   contract (see lib/enquiry-supabase.ts).
+ * - The CRM is a best-effort STRUCTURED MIRROR (lib/enquiry-crm.ts). The
+ *   mirror insert runs after the Sheets append succeeds and turns the
+ *   enquiry into a real CRM Lead. A CRM failure is logged only and does
+ *   not invalidate the enquiry.
  * - WhatsApp notifications use Promise.allSettled - individual failures
  *   are logged but do not invalidate the enquiry.
  * - Final delivery statuses are written back to the sheet row after the
@@ -73,32 +70,24 @@ export const googleSheetsWhatsAppAdapter: LeadAdapter = {
       return { ok: false, error: "Failed to save enquiry" };
     }
 
-    // --- 1b. Mirror to Supabase (best-effort, structured copy) ---
-    // Sheets is still the primary record and the sales team's reading
-    // surface. The mirror gives us SQL analytics and a future migration
-    // path. A Supabase failure here MUST NOT fail the enquiry - log and
-    // continue. The mirrorEnquiryToSupabase helper is non-throwing by
-    // contract, so this block cannot crash the WhatsApp flow below.
+    // --- 1b. Mirror to CRM (best-effort, non-throwing) ---
+    // The CRM is an ADDITIONAL structured copy of the enquiry - it becomes
+    // a real CRM Lead via the public leads endpoint. Sheets stays the
+    // primary record and the sales team's reading surface. A CRM failure
+    // is logged only and must NOT fail the enquiry or block the WhatsApp
+    // flow. mirrorEnquiryToCrm is non-throwing by contract; the try/catch
+    // is defense-in-depth against a stray throw.
     try {
-      const mirrorRow = buildEnquiryMirrorRow({
-        enquiryId,
-        submittedAt,
-        sheetRowNumber,
-        input,
-      });
-      const mirrorResult = await mirrorEnquiryToSupabase(mirrorRow);
-      if (!mirrorResult.ok) {
+      const crmResult = await mirrorEnquiryToCrm(input);
+      if (!crmResult.ok) {
         console.error(
-          `[${enquiryId}] Supabase enquiries mirror failed:`,
-          mirrorResult.error
+          `[${enquiryId}] CRM leads mirror failed:`,
+          crmResult.error
         );
       }
     } catch (err) {
-      // Defensive: buildEnquiryMirrorRow is pure, so this catch is
-      // unreachable in practice, but the WA delivery tracking below
-      // must not be at risk from a stray throw.
       console.error(
-        `[${enquiryId}] Supabase enquiries mirror crashed:`,
+        `[${enquiryId}] CRM leads mirror crashed:`,
         err instanceof Error ? err.message : err
       );
     }

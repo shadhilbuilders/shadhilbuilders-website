@@ -41,12 +41,11 @@ export const localFeedbackAdapter: FeedbackAdapter = {
 // ---------------------------------------------------------------------------
 // CRM adapter: POST to the Shadhil CRM public feedback endpoint.
 // ---------------------------------------------------------------------------
-// The CRM owns customer feedback now (was Supabase before). The adapter
-// POSTs to POST /api/public/feedback with the CRM's API key in the
-// `x-api-key` header. The CRM captures ipAddress + userAgent server-side;
-// this function only forwards the visitor's form payload.
-// The endpoint is served by the CRM backend at CRM_FEEDBACK_URL; the key is
-// a shared secret (NEVER expose it with a NEXT_PUBLIC_ prefix).
+// The CRM owns customer feedback (migrated from Supabase). POSTs to
+// POST /api/public/feedback with the CRM API key in `x-api-key`; the CRM
+// captures ipAddress + userAgent server-side. The endpoint is served by the
+// CRM backend at CRM_FEEDBACK_URL; the key is a shared secret (NEVER expose
+// it with a NEXT_PUBLIC_ prefix).
 
 export const crmFeedbackAdapter: FeedbackAdapter = {
   async submit(input: FeedbackPayload): Promise<FeedbackResult> {
