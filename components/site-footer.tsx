@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+
 import { site, telUrl } from "@/lib/site";
 
 export function SiteFooter() {
@@ -57,7 +59,8 @@ export function SiteFooter() {
               rel="noopener noreferrer"
               className="text-sm text-chrome-text hover:text-brand-secondary hover:underline"
             >
-              View on Google Maps →
+              View on Google Maps
+              <ArrowRight className="ml-1 inline-block h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
         </div>
