@@ -2,6 +2,7 @@
 
 import { leadSchema, getLeadAdapter, normalizePhone } from "@/lib/lead";
 import type { EnquiryInput } from "@/lib/enquiry-types";
+import { site } from "@/lib/site";
 
 export type LeadState = {
   status: "idle" | "success" | "error";
@@ -34,6 +35,9 @@ export async function submitLead(
     utmContent: String(formData.get("utmContent") ?? ""),
     // Honeypot field - real users never fill this
     company: String(formData.get("company") ?? ""),
+    // T-ORG (2026-09-12): the project the form is embedded in (project
+    // detail pages pass it).
+    projectSlug: String(formData.get("projectSlug") ?? ""),
   };
 
   const parsed = leadSchema.safeParse(raw);
@@ -90,6 +94,12 @@ export async function submitLead(
     utmTerm: parsed.data.utmTerm || undefined,
     utmContent: parsed.data.utmContent || undefined,
     whatsappOptIn: parsed.data.whatsappOptIn,
+    // T-ORG (2026-09-12): org + project targeting for the CRM leads mirror.
+    // orgSlug is the single Shadhil org (not a form field); projectSlug came
+    // through a hidden field, so read it from the raw FormData (zod strips
+    // unknown keys).
+    orgSlug: site.orgSlug,
+    projectSlug: raw.projectSlug || undefined,
   };
 
   const adapter = getLeadAdapter();

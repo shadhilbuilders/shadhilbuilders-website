@@ -5,6 +5,9 @@ export const site = {
   name: "Shadhil Builders & Constructions",
   tagline: "Crafting Luxury, Defining Living",
   url: "https://shadhilbuilders.in",
+  // T-ORG (2026-09-12): the CRM org slug the landing page sends on every
+  // lead mirror so the backend resolves it -> the org id.
+  orgSlug: "shadhil-builders",
   email: "shadhilbuilders@gmail.com",
   phones: [
     "+91 9025012311",

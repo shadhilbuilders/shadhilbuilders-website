@@ -628,7 +628,7 @@ export default async function ProjectPage({
         <div className="mx-auto max-w-2xl">
           <div className="rounded-lg border border-brand-primary/20 bg-surface p-8 dark:border-chrome-text/15">
             <h2 className="mb-6 font-serif text-2xl text-ink">Enquire About {project.name}</h2>
-            <LeadForm />
+            <LeadForm projectSlug={project.slug} />
           </div>
         </div>
       </section>

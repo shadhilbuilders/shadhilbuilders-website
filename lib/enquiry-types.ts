@@ -27,6 +27,12 @@ export interface EnquiryInput {
   utmTerm?: string;
   utmContent?: string;
   whatsappOptIn?: boolean;
+  /** T-ORG (2026-09-12): org + project targeting for the CRM leads mirror. */
+  orgSlug?: string;
+  projectSlug?: string;
+  /** Optional direct-owner override for the CRM leads mirror (validated on
+   *  the backend; blank/absent falls through to engine assignment). */
+  ownerId?: string;
 }
 
 /** A fully-processed enquiry with generated ID and delivery statuses. */

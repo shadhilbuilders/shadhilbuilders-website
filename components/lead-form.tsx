@@ -24,7 +24,7 @@ function digitsOnly(value: string, max: number): string {
   return value.replace(/\D/g, "").slice(0, max);
 }
 
-export function LeadForm() {
+export function LeadForm({ projectSlug }: { projectSlug?: string }) {
   const [state, setState] = useState<LeadState>(initialState);
   const [isPending, startTransition] = useTransition();
   const [formResetKey, setFormResetKey] = useState(0);
@@ -146,6 +146,10 @@ export function LeadForm() {
     formData.set("utmTerm", data.utmTerm ?? "");
     formData.set("utmContent", data.utmContent ?? "");
     formData.set("company", data.company ?? "");
+    // T-ORG (2026-09-12): carry the project the form is embedded in (the
+    // project detail page passes it). The server action threads it through
+    // to the CRM leads mirror so landing leads target the right project.
+    formData.set("projectSlug", projectSlug ?? "");
 
     startTransition(async () => {
       const result = await submitLead(state, formData);

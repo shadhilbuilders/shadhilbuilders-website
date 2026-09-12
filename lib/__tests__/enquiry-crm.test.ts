@@ -74,4 +74,23 @@ describe("mirrorEnquiryToCrm", () => {
     expect(payload.requirement).toBe("3 BHK villa");
     expect(payload.source).toBeUndefined();
   });
+
+  it("buildCrmLeadPayload carries orgSlug/projectSlug/ownerId targeting", () => {
+    const payload = buildCrmLeadPayload({
+      ...validEnquiry,
+      orgSlug: "shadhil-builders",
+      projectSlug: "shadhil-metro-heights",
+      ownerId: "usr-1",
+    });
+    expect(payload.orgSlug).toBe("shadhil-builders");
+    expect(payload.projectSlug).toBe("shadhil-metro-heights");
+    expect(payload.ownerId).toBe("usr-1");
+  });
+
+  it("buildCrmLeadPayload omits targeting as empty string when absent", () => {
+    const payload = buildCrmLeadPayload(validEnquiry);
+    expect(payload.orgSlug).toBe("");
+    expect(payload.projectSlug).toBe("");
+    expect(payload.ownerId).toBe("");
+  });
 });

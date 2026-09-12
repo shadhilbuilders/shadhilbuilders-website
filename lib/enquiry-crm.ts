@@ -32,6 +32,13 @@ export function buildCrmLeadPayload(input: EnquiryInput): Record<string, unknown
     preferredDate: input.preferredDate ?? "",
     preferredTime: input.preferredTime ?? "",
     // source is NOT sent - the CRM forces it to "LANDING".
+    // T-ORG (2026-09-12): target a specific org + project when known. The
+    // CRM resolves slug -> id server-side; omitted / blank falls back to
+    // PUBLIC_ORG_ID / LEADS_FALLBACK_PROJECT_ID. ownerId (optional) is
+    // validated against the org by the backend before being honored.
+    orgSlug: input.orgSlug ?? "",
+    projectSlug: input.projectSlug ?? "",
+    ownerId: input.ownerId ?? "",
   };
 }
 
