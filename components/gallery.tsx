@@ -4,12 +4,69 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { track } from "@/lib/analytics";
+import { MarqueeTrack } from "@/components/marquee-track";
 
-export function Gallery({
-  images,
+type GalleryImage = { src: string; alt: string; category: string };
+
+function GalleryTile({
+  img,
+  index,
+  onOpen,
+  cloned,
 }: {
-  images: { src: string; alt: string; category: string }[];
+  img: GalleryImage;
+  index: number;
+  onOpen: (i: number) => void;
+  cloned?: boolean;
 }) {
+  return (
+    <button
+      type="button"
+      tabIndex={cloned ? -1 : undefined}
+      onClick={() => onOpen(index)}
+      className="group relative h-64 w-96 shrink-0 overflow-hidden rounded-lg bg-surface md:h-80 md:w-120 lg:h-96 lg:w-xl"
+      aria-label={cloned ? undefined : `View ${img.alt}`}
+      aria-haspopup={cloned ? undefined : "dialog"}
+    >
+      <Image
+        src={img.src}
+        alt={img.alt}
+        fill
+        sizes="(max-width: 768px) 384px, (max-width: 1024px) 480px, 576px"
+        className="object-cover transition-transform duration-500 group-hover:scale-105"
+      />
+      <span className="absolute bottom-2 left-2 rounded-sm bg-chrome/70 px-2 py-0.5 text-[10px] uppercase tracking-wide text-chrome-text">
+        {img.category}
+      </span>
+    </button>
+  );
+}
+
+function GalleryRow({
+  images,
+  onOpen,
+  cloned,
+}: {
+  images: GalleryImage[];
+  onOpen: (i: number) => void;
+  cloned?: boolean;
+}) {
+  return (
+    <div className="flex shrink-0 items-stretch gap-4 pr-4">
+      {images.map((img, i) => (
+        <GalleryTile
+          key={`${img.src}-${i}`}
+          img={img}
+          index={i}
+          onOpen={onOpen}
+          cloned={cloned}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function Gallery({ images }: { images: GalleryImage[] }) {
   const [active, setActive] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -31,7 +88,6 @@ export function Gallery({
     setActive((cur) => (cur === null ? null : (cur + 1) % images.length));
   }
 
-  // Focus management + Escape when the dialog is open.
   useEffect(() => {
     if (active === null) return;
     closeBtnRef.current?.focus();
@@ -41,7 +97,6 @@ export function Gallery({
       if (e.key === "ArrowLeft") prev();
       if (e.key === "ArrowRight") next();
       if (e.key === "Tab") {
-        // Simple focus trap within the dialog.
         const dialog = dialogRef.current;
         if (!dialog) return;
         const focusables = dialog.querySelectorAll<HTMLElement>(
@@ -64,32 +119,54 @@ export function Gallery({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [active, images.length]);
 
+  if (images.length === 0) return null;
+
+  const staticGrid = (
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+      {images.map((img, i) => (
+        <button
+          key={img.src + i}
+          type="button"
+          onClick={() => open(i)}
+          className="group relative overflow-hidden rounded-lg bg-surface"
+          aria-label={`View ${img.alt}`}
+          aria-haspopup="dialog"
+        >
+          <div className="relative h-64 w-full overflow-hidden md:h-80 lg:h-96">
+            <Image
+              src={img.src}
+              alt={img.alt}
+              fill
+              sizes="(max-width: 768px) 50vw, 33vw"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          </div>
+          <span className="absolute bottom-2 left-2 rounded-sm bg-chrome/70 px-2 py-0.5 text-[10px] uppercase tracking-wide text-chrome-text">
+            {img.category}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <div>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-        {images.map((img, i) => (
-          <button
-            key={img.src + i}
-            onClick={() => open(i)}
-            className="group relative overflow-hidden rounded-lg bg-surface"
-            aria-label={`View ${img.alt}`}
-            aria-haspopup="dialog"
+      {images.length <= 3 ? (
+        staticGrid
+      ) : (
+        <>
+          <div className="hidden motion-reduce:block">{staticGrid}</div>
+          <MarqueeTrack
+            durationSeconds={images.length * 8}
+            label="Project gallery"
+            paused={active !== null}
           >
-            <div className="relative h-48 w-full overflow-hidden md:h-64">
-              <Image
-                src={img.src}
-                alt={img.alt}
-                fill
-                sizes="(max-width: 768px) 50vw, 33vw"
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-            </div>
-            <span className="absolute bottom-2 left-2 rounded-sm bg-chrome/70 px-2 py-0.5 text-[10px] uppercase tracking-wide text-chrome-text">
-              {img.category}
-            </span>
-          </button>
-        ))}
-      </div>
+            {(cloned) => (
+              <GalleryRow images={images} onOpen={open} cloned={cloned} />
+            )}
+          </MarqueeTrack>
+        </>
+      )}
 
       {active !== null && (
         <div
@@ -109,7 +186,10 @@ export function Gallery({
             <X className="h-6 w-6" />
           </button>
           <button
-            onClick={(e) => { e.stopPropagation(); prev(); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              prev();
+            }}
             aria-label="Previous image"
             className="absolute left-4 hidden rounded-full bg-white/10 p-2 text-white hover:bg-white/20 md:flex"
           >
@@ -129,7 +209,10 @@ export function Gallery({
             />
           </div>
           <button
-            onClick={(e) => { e.stopPropagation(); next(); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              next();
+            }}
             aria-label="Next image"
             className="absolute right-4 hidden rounded-full bg-white/10 p-2 text-white hover:bg-white/20 md:flex"
           >

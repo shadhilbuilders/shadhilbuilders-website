@@ -50,6 +50,26 @@ button:not(:disabled),
   cursor: pointer;
 }
 
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/*
+ * Defined via @utility (not a plain unlayered class) so it lives in
+ * Tailwind's `utilities` cascade layer. Unlayered CSS always beats layered
+ * CSS regardless of specificity - a plain `.animate-marquee { animation: ... }`
+ * rule here would permanently override `group-hover:[animation-play-state:paused]`
+ * even though that utility has higher specificity, silently breaking pause-on-hover.
+ */
+@utility animate-marquee {
+  animation: marquee-scroll linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

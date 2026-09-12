@@ -131,13 +131,21 @@ export const projects: Project[] = [
     ],
 
     gallery: [
-      // All images from Broucher-image (source of truth).
+      // Curated from /public/brochure-source - only images that genuinely
+      // depict what their category/alt claims (slide deck also contains
+      // cover pages, text-only slides, and one generic stock photo, all
+      // excluded). Each entry verified against the actual image content.
       { src: "/brochure-source/Hero_light.JPG", alt: "Shadhil Metro Heights villa streetscape in Mudichur Tambaram Chennai", category: "Exterior" },
+      { src: "/brochure-source/Slide7.JPG", alt: "Row of luxury villas exterior view at Shadhil Metro Heights Tambaram", category: "Exterior" },
       { src: "/brochure-source/Slide6.JPG", alt: "Luxury villa exterior at Shadhil Metro Heights Tambaram", category: "Exterior" },
+      { src: "/brochure-source/Slide17.JPG", alt: "Elegant living room interior in Shadhil Metro Heights luxury villa Chennai", category: "Living Room" },
+      { src: "/brochure-source/Slide19.JPG", alt: "High-class modular kitchen in Shadhil Metro Heights villa Chennai", category: "Kitchen" },
       { src: "/brochure-source/Slide10.JPG", alt: "Premium bedroom interior in 3 to 5 BHK villa Shadhil Metro Heights", category: "Bedroom" },
-      { src: "/brochure-source/Slide19.JPG", alt: "Spacious living room in Shadhil Metro Heights luxury villa Chennai", category: "Interior" },
-      { src: "/brochure-source/Slide34.JPG", alt: "Clubhouse and amenities at Shadhil Metro Heights gated community Tambaram", category: "Amenities" },
-      { src: "/brochure-source/Slide41.JPG", alt: "Community amenities and landscaped gardens at Shadhil Metro Heights Chennai", category: "Amenities" },
+      { src: "/brochure-source/Slide12.JPG", alt: "Bedroom with built-in study nook in Shadhil Metro Heights villa Chennai", category: "Bedroom" },
+      { src: "/brochure-source/Slide14.JPG", alt: "Luxury marble bathroom in Shadhil Metro Heights villa Chennai", category: "Bathroom" },
+      { src: "/brochure-source/Slide34.JPG", alt: "Pergola-covered swimming pool at Shadhil Metro Heights gated community Tambaram", category: "Amenities" },
+      { src: "/brochure-source/Slide42.JPG", alt: "Party hall interior at Shadhil Metro Heights clubhouse Tambaram", category: "Amenities" },
+      { src: "/brochure-source/Slide31.JPG", alt: "Children's play area at Shadhil Metro Heights gated community Tambaram", category: "Amenities" },
       { src: "/brochure-source/Slide36.jpg", alt: "Master plan site layout with plot numbers for Shadhil Metro Heights villas", category: "Master Plan" },
       { src: "/brochure-source/Slide45.jpg", alt: "Location map showing connectivity from Shadhil Metro Heights to Tambaram Chennai", category: "Location" },
     ],

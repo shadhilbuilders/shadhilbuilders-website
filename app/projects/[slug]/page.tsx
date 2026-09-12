@@ -5,13 +5,12 @@ import { notFound } from "next/navigation";
 import {
   MapPin, Phone, MessageCircle, Check, X, ArrowRight, Download, Navigation,
   BedDouble, Utensils, Sun, Dumbbell, Film,
-  Camera, Building2, PartyPopper, Baby, Footprints, ShieldCheck, Sparkles, Waves,
-  Trees, Lock, UserCheck, Clock,
   Plane, TrainFront, BusFront, Warehouse, Bike, CarFront,
   School, Hospital, UtensilsCrossed, TreePine, ShoppingBag, GraduationCap,
   Building, Layers, Grid3x3, DoorOpen, Bath, Plug, Droplet, Paintbrush,
   MoveUp, ArrowUp, Car, Package,
 } from "lucide-react";
+import { amenityIcon } from "@/lib/amenity-icons";
 import { getProject, projects } from "@/lib/projects";
 import { buildMetadata } from "@/lib/seo";
 import { site, whatsappUrl } from "@/lib/site";
@@ -21,6 +20,7 @@ import { Gallery } from "@/components/gallery";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { LeadForm } from "@/components/lead-form";
 import { HeroSlider, type HeroSlide } from "@/components/hero-slider";
+import { AmenitiesMarquee } from "@/components/amenities-marquee";
 import { CallPhoneDialog } from "@/components/call-phone-dialog";
 
 const projectHeroSlides: HeroSlide[] = [
@@ -40,32 +40,6 @@ const villaIcons: Record<string, typeof BedDouble> = {
   dumbbell: Dumbbell,
   film: Film,
 };
-
-/** Pick a lucide icon for an amenity/security string by keyword match. */
-function amenityIcon(name: string) {
-  const n = name.toLowerCase();
-  if (n.includes("camera") || n.includes("cctv") || n.includes("security camera"))
-    return Camera;
-  if (n.includes("club")) return Building2;
-  if (n.includes("party")) return PartyPopper;
-  if (n.includes("children")) return Baby;
-  if (n.includes("walk")) return Footprints;
-  if (n.includes("gym")) return Dumbbell;
-  if (n.includes("yoga")) return Sparkles;
-  if (n.includes("pool")) return Waves;
-  if (n.includes("natural") || n.includes("green") || n.includes("garden") || n.includes("tree"))
-    return Trees;
-  if (n.includes("24/7") || n.includes("gated") || n.includes("trained")) return Clock;
-  if (n.includes("visitor")) return UserCheck;
-  if (n.includes("surveillance")) return Camera;
-  if (n.includes("secure") || n.includes("locked") || n.includes("community")) return Lock;
-  // New amenities (client brief Aug 2026)
-  if (n.includes("pergola") || n.includes("balcony")) return Sun;
-  if (n.includes("underground eb") || n.includes("eb")) return Plug;
-  if (n.includes("solar")) return Sun;
-  if (n.includes("private theatre") || n.includes("theatre") || n.includes("theater")) return Film;
-  return ShieldCheck;
-}
 
 /** Pick a transport icon for a connectivity destination by keyword. */
 function connectivityIcon(name: string) {
@@ -302,11 +276,11 @@ export default async function ProjectPage({
       )}
 
       {/* Gallery */}
-      <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16">
-        <div className="mx-auto max-w-7xl">
-          <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">Gallery</h2>
-          <Gallery images={project.gallery} />
+      <section className="bg-raised py-12 sm:py-16">
+        <div className="mx-auto mb-8 max-w-7xl px-4 sm:px-6">
+          <h2 className="text-center font-serif text-3xl text-ink sm:text-4xl">Gallery</h2>
         </div>
+        <Gallery images={project.gallery} />
       </section>
 
       {/* Floor plans */}
@@ -356,23 +330,14 @@ export default async function ProjectPage({
       </section>
 
       {/* Amenities */}
-      <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16">
-        <div className="mx-auto max-w-7xl">
-          <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">Amenities</h2>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
-            {project.amenities.map((a) => {
-              const Icon = amenityIcon(a);
-              return (
-                <div key={a} className="flex flex-col items-center gap-3 rounded-lg border border-brand-primary/40 bg-surface p-5 text-center">
-                  <span className="inline-flex size-11 items-center justify-center rounded-full border border-brand-primary/30 bg-raised text-brand-primary dark:bg-chrome-soft dark:text-brand-secondary-light">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <p className="text-sm font-medium leading-tight text-ink">{a}</p>
-                </div>
-              );
-            })}
-          </div>
+      <section className="bg-raised py-12 sm:py-16">
+        <div className="mx-auto mb-8 max-w-7xl px-4 sm:px-6">
+          <h2 className="mb-2 text-center font-serif text-3xl text-ink sm:text-4xl">Amenities</h2>
+          <p className="text-center text-sm text-ink/60">
+            {project.amenities.length} community features
+          </p>
         </div>
+        <AmenitiesMarquee items={project.amenities} />
       </section>
 
       {/* Per-villa features */}
