@@ -26,7 +26,7 @@ const notoSerifTamil = Noto_Serif_Tamil({
 
 const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID;
 
-// Meta (Facebook) Pixel — campaign tracking for shadhilbuilders.in.
+// Meta (Facebook) Pixel - campaign tracking for shadhilbuilders.in.
 const META_PIXEL_ID = "1529062872583063";
 
 export const metadata: Metadata = {

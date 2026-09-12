@@ -11,7 +11,7 @@ import {
   MoveUp, ArrowUp, Car, Package,
 } from "lucide-react";
 import { amenityIcon } from "@/lib/amenity-icons";
-import { getProject, projects } from "@/lib/projects";
+import { getProject, projects, formatPricePerSqft, formatSizeRangeSqft } from "@/lib/projects";
 import { buildMetadata } from "@/lib/seo";
 import { site, whatsappUrl } from "@/lib/site";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ import { LeadForm } from "@/components/lead-form";
 import { HeroSlider, type HeroSlide } from "@/components/hero-slider";
 import { AmenitiesMarquee } from "@/components/amenities-marquee";
 import { CallPhoneDialog } from "@/components/call-phone-dialog";
+import { EmiCalculator } from "@/components/emi-calculator";
 
 const projectHeroSlides: HeroSlide[] = [
   { src: "/brochure-source/Hero_light.JPG", alt: "Shadhil Metro Heights villa streetscape in Mudichur Tambaram Chennai" },
@@ -111,6 +112,24 @@ export default async function ProjectPage({
   const project = getProject(slug);
   if (!project) notFound();
 
+  // Single source of truth: when structured pricing is populated, derive
+  // the pricing block's display value and the two matching stats entries
+  // from it instead of relying on hand-typed strings that can drift.
+  const derivedPricingValue =
+    project.pricing?.pricePerSqft != null
+      ? formatPricePerSqft(project.pricing.pricePerSqft)
+      : project.pricing?.value;
+
+  const derivedStats = project.stats.map((s) => {
+    if (s.label === "Launch Price" && project.pricing?.pricePerSqft != null) {
+      return { ...s, value: formatPricePerSqft(project.pricing.pricePerSqft, "short") };
+    }
+    if (s.label === "Size Range" && project.pricing?.sizeRangeSqft != null) {
+      return { ...s, value: formatSizeRangeSqft(project.pricing.sizeRangeSqft) };
+    }
+    return s;
+  });
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Residence",
@@ -157,7 +176,7 @@ export default async function ProjectPage({
     offers: project.pricing
       ? {
           "@type": "Offer",
-          price: project.pricing.value ?? "₹6,499/sq. ft.",
+          price: derivedPricingValue ?? "₹6,499/sq. ft.",
           priceCurrency: "INR",
           availability: "https://schema.org/PreOrder",
         }
@@ -212,7 +231,7 @@ export default async function ProjectPage({
       <section className="px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-7xl">
           <div className="mb-10 grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-4">
-            {project.stats.map((s) => (
+            {derivedStats.map((s) => (
               <Card key={s.label}>
                 <CardContent className="text-center">
                   <p className="font-serif text-2xl font-bold text-ink sm:text-3xl">{s.value}</p>
@@ -449,19 +468,32 @@ export default async function ProjectPage({
 
       {/* Pricing */}
       <section className="px-4 py-12 sm:px-6 sm:py-16">
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 className="mb-6 font-serif text-3xl text-ink sm:text-4xl">Pricing</h2>
-          {project.pricing ? (
-            <>
-              <p className="mb-2 text-sm uppercase tracking-wide text-brand-primary dark:text-brand-secondary">{project.pricing.label}</p>
-              <p className="mb-6 font-serif text-4xl font-bold text-ink sm:text-5xl">{project.pricing.value}</p>
-              {project.pricing.notes?.map((n) => (
-                <p key={n} className="mb-2 text-sm text-ink/60">{n}</p>
-              ))}
-            </>
-          ) : (
-            <p className="text-lg text-ink/70">Contact for current pricing.</p>
-          )}
+        <div className="mx-auto max-w-6xl">
+          <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl lg:mb-10">Pricing</h2>
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:items-center lg:gap-12">
+            <div className="text-center lg:text-left">
+              {project.pricing ? (
+                <>
+                  <p className="mb-2 text-sm uppercase tracking-wide text-brand-primary dark:text-brand-secondary">{project.pricing.label}</p>
+                  <p className="mb-6 font-serif text-4xl font-bold text-ink sm:text-5xl">{derivedPricingValue}</p>
+                  {project.pricing.notes?.map((n) => (
+                    <p key={n} className="mb-2 text-sm text-ink/60">{n}</p>
+                  ))}
+                </>
+              ) : (
+                <p className="text-lg text-ink/70">Contact for current pricing.</p>
+              )}
+            </div>
+            <div className="mx-auto w-full max-w-md lg:mx-0 lg:max-w-none">
+              <EmiCalculator
+                projectName={project.name}
+                pricePerSqft={project.pricing?.pricePerSqft}
+                sizeRangeSqft={project.pricing?.sizeRangeSqft}
+                floorPlanSizes={project.pricing?.floorPlanSizes}
+                enquireBase=""
+              />
+            </div>
+          </div>
         </div>
       </section>
 
@@ -592,7 +624,7 @@ export default async function ProjectPage({
       </section>
 
       {/* Lead form */}
-      <section className="px-4 py-12 sm:px-6 sm:py-16">
+      <section id="enquire" className="px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-2xl">
           <div className="rounded-lg border border-brand-primary/20 bg-surface p-8 dark:border-chrome-text/15">
             <h2 className="mb-6 font-serif text-2xl text-ink">Enquire About {project.name}</h2>

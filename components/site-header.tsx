@@ -12,6 +12,7 @@ import { CallPhoneDialog } from "@/components/call-phone-dialog";
 const nav = [
   { href: "/", label: "Home" },
   { href: "/projects", label: "Projects" },
+  { href: "/emi-calculator", label: "EMI Calculator" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
   { href: "/feedback", label: "Feedback" },

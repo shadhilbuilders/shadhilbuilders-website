@@ -70,6 +70,64 @@ button:not(:disabled),
   animation: marquee-scroll linear infinite;
 }
 
+/*
+ * Native <input type="range"> styling for the EMI calculator sliders.
+ * Browsers render range inputs with wildly inconsistent, unbranded
+ * defaults - thumb + track need explicit styling per vendor prefix.
+ * Plain unlayered rules (like the rest of this file outside `@theme`),
+ * scoped to the `.emi-slider` class so they can't clash with anything else.
+ */
+.emi-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-brand-primary) 15%, transparent);
+  outline: none;
+}
+
+.dark .emi-slider {
+  background: color-mix(in srgb, var(--color-chrome-text) 20%, transparent);
+}
+
+.emi-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-brand-secondary);
+  border: 2px solid var(--color-raised);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.emi-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-brand-secondary);
+  border: 2px solid var(--color-raised);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.emi-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.emi-slider:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+.dark .emi-slider:focus-visible::-webkit-slider-thumb {
+  outline-color: var(--color-brand-secondary-light);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

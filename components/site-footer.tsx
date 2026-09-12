@@ -33,6 +33,7 @@ export function SiteFooter() {
               <li><Link href="/about" className="hover:text-brand-secondary">About</Link></li>
               <li><Link href="/contact" className="hover:text-brand-secondary">Contact</Link></li>
               <li><Link href="/feedback" className="hover:text-brand-secondary">Feedback</Link></li>
+              <li><Link href="/emi-calculator" className="hover:text-brand-secondary">EMI Calculator</Link></li>
             </ul>
           </div>
 

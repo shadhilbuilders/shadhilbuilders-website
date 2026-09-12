@@ -19,7 +19,9 @@ export type AnalyticsEvent =
   | "feedback_submitted"
   | "feedback_failed"
   | "cookie_consent_accepted"
-  | "cookie_consent_declined";
+  | "cookie_consent_declined"
+  | "emi_calculator_used"
+  | "emi_calculator_cta_clicked";
 
 type Props = Record<string, string | number | boolean | undefined>;
 

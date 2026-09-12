@@ -6,7 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = site.url;
   const staticRoutes = [
     "", "/projects", "/about", "/contact", "/privacy", "/terms", "/disclaimer",
-    "/area-guide/villas-in-tambaram", "/feedback",
+    "/area-guide/villas-in-tambaram", "/feedback", "/emi-calculator",
   ].map(
     (path) => ({ url: `${base}${path}`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: path === "" ? 1 : 0.7 })
   );

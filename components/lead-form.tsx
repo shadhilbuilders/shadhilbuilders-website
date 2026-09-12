@@ -10,6 +10,8 @@ import { z } from "zod";
 import { submitLead, type LeadState } from "@/app/actions/lead";
 import { leadSchema } from "@/lib/enquiry-schema";
 import { Button } from "@/components/ui/button";
+import { formatIndianCurrency } from "@/lib/currency";
+import { calculateEmi } from "@/lib/emi";
 
 // Form values use the schema's INPUT type (contactMethod/whatsappOptIn optional
 // before defaults apply). The server action re-validates with the full schema.
@@ -73,6 +75,45 @@ export function LeadForm() {
     };
     // Set via reset to keep controlled values defined
     reset((prev) => ({ ...prev, ...utm }));
+  }, [reset]);
+
+  // Prefill `message` with a one-line summary of the EMI calculator scenario
+  // the lead was just looking at, when the CTA carried emi_* query params.
+  // Reuses the same window.location.search pattern as the UTM effect above
+  // (deliberately not useSearchParams() - see components/emi-calculator.tsx
+  // for why).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const emiPrice = params.get("emi_price");
+    const emiDown = params.get("emi_down");
+    const emiRate = params.get("emi_rate");
+    const emiTenure = params.get("emi_tenure");
+    if (!emiPrice || !emiDown || !emiRate || !emiTenure) return;
+
+    const price = Number(emiPrice);
+    const downPaymentPercent = Number(emiDown);
+    const annualRatePercent = Number(emiRate);
+    const tenureYears = Number(emiTenure);
+    if (
+      !Number.isFinite(price) ||
+      !Number.isFinite(downPaymentPercent) ||
+      !Number.isFinite(annualRatePercent) ||
+      !Number.isFinite(tenureYears) ||
+      tenureYears < 1 ||
+      price <= 0
+    ) {
+      return;
+    }
+
+    const principal = Math.max(1, price * (1 - downPaymentPercent / 100));
+    const { monthlyEmi } = calculateEmi({ principal, annualRatePercent, tenureYears });
+
+    const summary =
+      `Interested in a ${formatIndianCurrency(price)} villa, ~${downPaymentPercent}% down, ` +
+      `~${annualRatePercent}% rate, ${tenureYears}yr - est. EMI ${formatIndianCurrency(monthlyEmi)}/mo.`;
+    // Defensive cap - message schema max is 2000 chars, this is nowhere
+    // close but guards against unexpected inputs producing a huge string.
+    reset((prev) => ({ ...prev, message: summary.slice(0, 2000) }));
   }, [reset]);
 
   // Focus management: move focus to success panel heading on success

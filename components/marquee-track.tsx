@@ -17,7 +17,7 @@ interface MarqueeTrackProps {
  * Continuous right-to-left marquee. Content translates from 0 to -50%
  * so the duplicated track loops without a jump. Pauses on hover/focus,
  * or unconditionally when `paused` is set. Reduced-motion users never see
- * this branch — callers render a static fallback.
+ * this branch - callers render a static fallback.
  */
 export function MarqueeTrack({ children, durationSeconds, label, paused }: MarqueeTrackProps) {
   return (

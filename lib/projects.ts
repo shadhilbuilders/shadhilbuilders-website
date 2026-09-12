@@ -36,7 +36,34 @@ export type Project = {
     nearby?: { category: string; items: string[] }[];
   };
 
-  pricing?: { label?: string; value?: string; notes?: string[] };
+  pricing?: {
+    label?: string;
+    /**
+     * Manually-typed display string. Only used as a fallback when
+     * `pricePerSqft` is absent - when `pricePerSqft` is present, the
+     * project page derives the display string from it instead, so there is
+     * one source of truth for the number (see EMI calculator design doc,
+     * "Eng Review Amendments").
+     */
+    value?: string;
+    notes?: string[];
+    /** Price per sq. ft. in rupees, e.g. 6499. Drives the EMI calculator
+     *  and the derived `pricing.value`/`stats` display strings. Optional -
+     *  projects without this populated fall back to the manual `value`
+     *  string and render the EMI calculator's "pricing not yet available"
+     *  state. */
+    pricePerSqft?: number;
+    /** Min/max built-up area across all unit types, in sq. ft. Drives the
+     *  derived "Size Range" stat display and the EMI calculator's default
+     *  price bounds. */
+    sizeRangeSqft?: { min: number; max: number };
+    /** Sizes (sq. ft.) of each distinct floor plan actually offered, used
+     *  by the EMI calculator to default to a real unit's price instead of
+     *  the abstract midpoint of `sizeRangeSqft`. Kept separate from
+     *  `floorPlans` below since that array's `name` embeds the size as
+     *  free text, not a clean number. */
+    floorPlanSizes?: number[];
+  };
 
   documents?: { name: string; description?: string; file?: string }[];
 
@@ -46,6 +73,66 @@ export type Project = {
 
   perVilla?: { label: string; icon: string }[];
 };
+
+/**
+ * Format a per-sq.-ft. rate as the site's existing display style.
+ * - "long" (default) -> `"₹6,499 per sq. ft."` (used in the pricing block)
+ * - "short" -> `"₹6,499/sq. ft."` (used in the stats grid - the site used a
+ *   more compact string there before this was derived, so we preserve it)
+ */
+export function formatPricePerSqft(pricePerSqft: number, style: "long" | "short" = "long"): string {
+  const amount = `₹${pricePerSqft.toLocaleString("en-IN")}`;
+  return style === "short" ? `${amount}/sq. ft.` : `${amount} per sq. ft.`;
+}
+
+/**
+ * Format a min/max sq.-ft. range as the site's existing display style, e.g.
+ * `{min:1407,max:3804}` -> `"1407–3804 sq. ft."`. Deliberately no digit
+ * grouping here (unlike `formatPricePerSqft`) - matches the exact string
+ * this replaces (`"1407–3804 sq. ft."`) so the rendered page doesn't change.
+ */
+export function formatSizeRangeSqft(range: { min: number; max: number }): string {
+  return `${range.min}–${range.max} sq. ft.`;
+}
+
+/** Narrow view of a project the EMI calculator can actually price. */
+export type PricedProject = {
+  slug: string;
+  name: string;
+  pricePerSqft: number;
+  sizeRangeSqft: { min: number; max: number };
+  floorPlanSizes: number[];
+};
+
+/** Projects with structured pricing. Unpriced projects are excluded from the
+ *  standalone calculator picker (they would only show the fallback message). */
+export function getPricedProjects(source: Project[] = projects): PricedProject[] {
+  const priced: PricedProject[] = [];
+  for (const project of source) {
+    const pricing = project.pricing;
+    const pricePerSqft = pricing?.pricePerSqft;
+    const sizeRangeSqft = pricing?.sizeRangeSqft;
+    if (pricing == null || pricePerSqft == null || sizeRangeSqft == null) continue;
+    priced.push({
+      slug: project.slug,
+      name: project.name,
+      pricePerSqft,
+      sizeRangeSqft,
+      floorPlanSizes: pricing.floorPlanSizes ?? [],
+    });
+  }
+  return priced;
+}
+
+/** Resolve `?project=slug` against priced projects. Unknown/missing slug
+ *  falls back to the first eligible project. */
+export function pickPricedProject(
+  priced: PricedProject[],
+  slug: string | null | undefined
+): PricedProject | undefined {
+  if (priced.length === 0) return undefined;
+  return priced.find((project) => project.slug === slug) ?? priced[0];
+}
 
 // All images sourced from /public/brochure-source/ (Broucher-image slides).
 
@@ -63,6 +150,10 @@ export const projects: Project[] = [
       "A premium gated villa community thoughtfully designed for families seeking a luxurious, secure, and peaceful lifestyle. Every villa is crafted with modern architecture, spacious interiors, and high-quality construction to deliver exceptional comfort and long-term value. The project features 114 premium 5 BHK independent luxury villas, ensuring complete privacy and a true independent living experience.",
     heroImage: "/brochure-source/Hero_light.JPG",
 
+    // "Size Range" and "Launch Price" values below are derived at render
+    // time from `pricing.sizeRangeSqft`/`pricing.pricePerSqft` (see
+    // `deriveDisplayStats` in app/projects/[slug]/page.tsx) - these string
+    // values are just a fallback for projects without structured pricing.
     stats: [
       { label: "Total Villas", value: "114" },
       { label: "Configuration", value: "3 to 5 BHK" },
@@ -219,11 +310,18 @@ export const projects: Project[] = [
 
     pricing: {
       label: "Launch Price",
+      // Fallback string, kept for projects without structured pricing.
+      // For this project, `pricing.value` is derived from `pricePerSqft` at
+      // render time instead (see `formatPricePerSqft` in this file).
       value: "₹6,499 per sq. ft.",
       notes: [
         "Final pricing, availability, and charges must be confirmed with the builder.",
         "Registration, stamp duty, and other statutory charges are additional.",
+        "EMI figures shown by the calculator are indicative estimates for a fully disbursed loan and do not account for staged/pre-EMI disbursement schedules typical of under-construction projects; confirm actual repayment terms with your lender.",
       ],
+      pricePerSqft: 6499,
+      sizeRangeSqft: { min: 1407, max: 3804 },
+      floorPlanSizes: [2704, 1866, 1758],
     },
 
     documents: [
