@@ -30,8 +30,8 @@ describe("mirrorEnquiryToCrm", () => {
   beforeEach(() => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
-    vi.stubEnv("CRM_LEADS_URL", "https://api.shadhilbuilders.in");
-    vi.stubEnv("CRM_LEADS_API_KEY", "leads-key");
+    vi.stubEnv("CRM_PUBLIC_URL", "https://api.shadhilbuilders.in");
+    vi.stubEnv("CRM_PUBLIC_API_KEY", "leads-key");
   });
 
   it("POSTs to /api/public/leads with the api key and returns ok on success", async () => {
@@ -51,8 +51,8 @@ describe("mirrorEnquiryToCrm", () => {
   });
 
   it("returns ok:false and does NOT fetch when CRM env is missing", async () => {
-    vi.stubEnv("CRM_LEADS_URL", "");
-    vi.stubEnv("CRM_LEADS_API_KEY", "");
+    vi.stubEnv("CRM_PUBLIC_URL", "");
+    vi.stubEnv("CRM_PUBLIC_API_KEY", "");
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     const result = await mirrorEnquiryToCrm(validEnquiry);

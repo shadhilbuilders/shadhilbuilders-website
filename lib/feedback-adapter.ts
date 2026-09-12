@@ -42,19 +42,20 @@ export const localFeedbackAdapter: FeedbackAdapter = {
 // CRM adapter: POST to the Shadhil CRM public feedback endpoint.
 // ---------------------------------------------------------------------------
 // The CRM owns customer feedback (migrated from Supabase). POSTs to
-// POST /api/public/feedback with the CRM API key in `x-api-key`; the CRM
-// captures ipAddress + userAgent server-side. The endpoint is served by the
-// CRM backend at CRM_FEEDBACK_URL; the key is a shared secret (NEVER expose
-// it with a NEXT_PUBLIC_ prefix).
+// POST /api/public/feedback with the CRM public API key in `x-api-key`; the
+// CRM captures ipAddress + userAgent server-side. The endpoint is served by
+// the CRM backend at CRM_PUBLIC_URL; the shared key (CRM_PUBLIC_API_KEY,
+// the CRM's PUBLIC_API_KEY) is a secret (NEVER expose it with a NEXT_PUBLIC_
+// prefix).
 
 export const crmFeedbackAdapter: FeedbackAdapter = {
   async submit(input: FeedbackPayload): Promise<FeedbackResult> {
-    const url = process.env.CRM_FEEDBACK_URL;
-    const apiKey = process.env.CRM_FEEDBACK_API_KEY;
+    const url = process.env.CRM_PUBLIC_URL;
+    const apiKey = process.env.CRM_PUBLIC_API_KEY;
     if (!url || !apiKey) {
       return {
         ok: false,
-        error: "CRM feedback is not configured (CRM_FEEDBACK_URL, CRM_FEEDBACK_API_KEY)",
+        error: "CRM feedback is not configured (CRM_PUBLIC_URL, CRM_PUBLIC_API_KEY)",
       };
     }
     const feedbackId = generateFeedbackId();
@@ -104,13 +105,13 @@ export const crmFeedbackAdapter: FeedbackAdapter = {
 
 export function getFeedbackAdapter(): FeedbackAdapter {
   const hasCrmConfig =
-    !!process.env.CRM_FEEDBACK_URL && !!process.env.CRM_FEEDBACK_API_KEY;
+    !!process.env.CRM_PUBLIC_URL && !!process.env.CRM_PUBLIC_API_KEY;
   if (hasCrmConfig) {
     return crmFeedbackAdapter;
   }
   if (process.env.NODE_ENV === "production") {
     throw new Error(
-      "Feedback storage not configured (CRM_FEEDBACK_URL, CRM_FEEDBACK_API_KEY)"
+      "Feedback storage not configured (CRM_PUBLIC_URL, CRM_PUBLIC_API_KEY)"
     );
   }
   return localFeedbackAdapter;

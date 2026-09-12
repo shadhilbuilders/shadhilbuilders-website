@@ -26,8 +26,8 @@ describe("crmFeedbackAdapter", () => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     vi.stubEnv("NODE_ENV", "test");
-    vi.stubEnv("CRM_FEEDBACK_URL", "https://api.shadhilbuilders.in");
-    vi.stubEnv("CRM_FEEDBACK_API_KEY", "test-key");
+    vi.stubEnv("CRM_PUBLIC_URL", "https://api.shadhilbuilders.in");
+    vi.stubEnv("CRM_PUBLIC_API_KEY", "test-key");
   });
 
   it("POSTs to the CRM /api/public/feedback with the api key and returns the CRM id", async () => {
@@ -57,8 +57,8 @@ describe("crmFeedbackAdapter", () => {
   });
 
   it("returns ok:false without calling fetch when CRM env is missing", async () => {
-    vi.stubEnv("CRM_FEEDBACK_URL", "");
-    vi.stubEnv("CRM_FEEDBACK_API_KEY", "");
+    vi.stubEnv("CRM_PUBLIC_URL", "");
+    vi.stubEnv("CRM_PUBLIC_API_KEY", "");
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     const result = await crmFeedbackAdapter.submit({ rating: 4 });
@@ -68,7 +68,7 @@ describe("crmFeedbackAdapter", () => {
   });
 
   it("strips a trailing slash from the base URL before POSTing", async () => {
-    vi.stubEnv("CRM_FEEDBACK_URL", "https://api.shadhilbuilders.in/");
+    vi.stubEnv("CRM_PUBLIC_URL", "https://api.shadhilbuilders.in/");
     const fetchMock = await mockFetchOnce(201, { ok: true, id: "fb_x" });
     await crmFeedbackAdapter.submit({ rating: 2 });
     const url = (fetchMock.mock.calls[0] as [string])[0];
@@ -85,21 +85,21 @@ describe("getFeedbackAdapter / submit selection", () => {
   });
 
   it("uses the CRM adapter when CRM env is present", () => {
-    vi.stubEnv("CRM_FEEDBACK_URL", "https://api.shadhilbuilders.in");
-    vi.stubEnv("CRM_FEEDBACK_API_KEY", "key");
+    vi.stubEnv("CRM_PUBLIC_URL", "https://api.shadhilbuilders.in");
+    vi.stubEnv("CRM_PUBLIC_API_KEY", "key");
     expect(getFeedbackAdapter()).toBe(crmFeedbackAdapter);
   });
 
   it("throws in production when neither CRM config is present (honest UI error)", () => {
     vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("CRM_FEEDBACK_URL", "");
-    vi.stubEnv("CRM_FEEDBACK_API_KEY", "");
+    vi.stubEnv("CRM_PUBLIC_URL", "");
+    vi.stubEnv("CRM_PUBLIC_API_KEY", "");
     expect(() => getFeedbackAdapter()).toThrow(/not configured/);
   });
 
   it("appends JSONL in dev when CRM config is absent", async () => {
-    vi.stubEnv("CRM_FEEDBACK_URL", "");
-    vi.stubEnv("CRM_FEEDBACK_API_KEY", "");
+    vi.stubEnv("CRM_PUBLIC_URL", "");
+    vi.stubEnv("CRM_PUBLIC_API_KEY", "");
     const result = await getFeedbackAdapter().submit({ rating: 4 });
     expect(result.ok).toBe(true);
     expect(result.feedbackId).toMatch(/^FB-/);

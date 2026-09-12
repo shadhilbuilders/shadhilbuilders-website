@@ -232,9 +232,9 @@ at /feedback. Rows are stored in the **Shadhil CRM** backend
 (`POST /api/public/feedback`, API-key gated), not Google Sheets.
 
 Setup (one-time):
-1. CRM env vars: CRM_FEEDBACK_URL (the CRM backend base URL) and
-   CRM_FEEDBACK_API_KEY (the CRM's FEEDBACK_API_KEY; server-only,
-   never NEXT_PUBLIC_-prefixed), plus UPSTASH_REDIS_REST_URL,
+1. CRM env vars: CRM_PUBLIC_URL (the CRM backend base URL) and
+   CRM_PUBLIC_API_KEY (the CRM's PUBLIC_API_KEY; server-only, never
+   NEXT_PUBLIC_-prefixed), plus UPSTASH_REDIS_REST_URL,
    UPSTASH_REDIS_REST_TOKEN, NEXT_PUBLIC_TURNSTILE_SITE_KEY,
    TURNSTILE_SECRET_KEY.
 2. Behavior without env vars: dev falls back to .data/feedback.jsonl;
@@ -258,9 +258,10 @@ row is written to two places:
    same enquiry the sheet captured.
 
 Setup (one-time, in addition to the Google Sheets env vars):
-1. CRM env vars: CRM_LEADS_URL (the CRM backend base URL) and
-   CRM_LEADS_API_KEY (the CRM's LEADS_API_KEY; server-only, never
-   NEXT_PUBLIC_-prefixed).
+1. CRM env vars: CRM_PUBLIC_URL (the CRM backend base URL) and
+   CRM_PUBLIC_API_KEY (the CRM's PUBLIC_API_KEY; server-only, never
+   NEXT_PUBLIC_-prefixed). This is the same URL/key pair used by the
+   feedback feature.
 
 Failure semantics:
 - Sheets fail -> enquiry fails (same as before this change).

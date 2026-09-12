@@ -14,7 +14,7 @@ import type { EnquiryInput, LeadResult } from "@/lib/enquiry-types";
  *   - Runs AFTER the Google Sheets append succeeds. A CRM failure is
  *     logged only and does NOT invalidate the enquiry - the sheet is the
  *     durable record.
- *   - Gated on both CRM_LEADS_URL and CRM_LEADS_API_KEY being set. If
+ *   - Gated on both CRM_PUBLIC_URL and CRM_PUBLIC_API_KEY being set. If
  *     either is absent, this is a no-op (returns { ok: false } without
  *     calling the network).
  */
@@ -43,10 +43,10 @@ export function buildCrmLeadPayload(input: EnquiryInput): Record<string, unknown
 export async function mirrorEnquiryToCrm(
   input: EnquiryInput
 ): Promise<CrmMirrorResult> {
-  const url = process.env.CRM_LEADS_URL;
-  const apiKey = process.env.CRM_LEADS_API_KEY;
+  const url = process.env.CRM_PUBLIC_URL;
+  const apiKey = process.env.CRM_PUBLIC_API_KEY;
   if (!url || !apiKey) {
-    return { ok: false, error: "CRM leads not configured (CRM_LEADS_URL, CRM_LEADS_API_KEY)" };
+    return { ok: false, error: "CRM leads not configured (CRM_PUBLIC_URL, CRM_PUBLIC_API_KEY)" };
   }
   try {
     const response = await fetch(
