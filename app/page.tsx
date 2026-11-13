@@ -6,6 +6,7 @@ import { site, whatsappUrl } from "@/lib/site";
 import { ProjectCard } from "@/components/project-card";
 import { Button } from "@/components/ui/button";
 import { CallPhoneDialog } from "@/components/call-phone-dialog";
+import { EnquiryDialog, EnquiryOpenButton } from "@/components/enquiry-dialog";
 import { HeroSlider } from "@/components/hero-slider";
 
 const InstagramIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -97,11 +98,7 @@ export default function HomePage() {
               </a>
             </div>
             <p className="mt-4 text-sm text-chrome-text/70">
-              or{" "}
-              <Link href="/contact" className="underline-offset-4 hover:underline">
-                request a callback
-              </Link>
-              {" "}- we&apos;ll call you back within the hour.
+              or <EnquiryOpenButton /> - we&apos;ll call you back within the hour.
             </p>
           </div>
         </div>
@@ -338,6 +335,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <EnquiryDialog projectSlug={featured?.slug} />
     </>
   );
 }

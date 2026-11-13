@@ -24,12 +24,43 @@ function digitsOnly(value: string, max: number): string {
   return value.replace(/\D/g, "").slice(0, max);
 }
 
-export function LeadForm({ projectSlug }: { projectSlug?: string }) {
+/**
+ * The root <form> id used when `submitMode="external"`, so a submit button
+ * rendered outside the form (the enquiry dialog's pinned footer) can target it
+ * with `form={LEAD_FORM_ID}`. Fixed rather than per-instance: exactly one
+ * external-submit form mounts per page, and a second one would be a bug.
+ */
+export const LEAD_FORM_ID = "enquiry-form";
+
+export function LeadForm({
+  projectSlug,
+  variant = "full",
+  submitMode = "inline",
+  source = "website",
+  onSuccess,
+  onPendingChange,
+}: {
+  projectSlug?: string;
+  /** Field density only. `compact` renders the three required fields. */
+  variant?: "full" | "compact";
+  /** `external` carries the form id and suppresses the inline submit button. */
+  submitMode?: "inline" | "external";
+  /** Overrides the `source` field written to Sheets (default "website"). */
+  source?: string;
+  /** Fired once per successful submission with the enquiry id. */
+  onSuccess?: (enquiryId: string) => void;
+  /** Fired on both edges of the submit transition. */
+  onPendingChange?: (pending: boolean) => void;
+}) {
   const [state, setState] = useState<LeadState>(initialState);
   const [isPending, startTransition] = useTransition();
   const [formResetKey, setFormResetKey] = useState(0);
   const successHeadingRef = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const formErrorRef = useRef<HTMLDivElement>(null);
+  const onSuccessRef = useRef(onSuccess);
+  const onPendingChangeRef = useRef(onPendingChange);
+  const lastSuccessIdRef = useRef<string | null>(null);
 
   const {
     register,
@@ -50,7 +81,7 @@ export function LeadForm({ projectSlug }: { projectSlug?: string }) {
       preferredDate: "",
       preferredTime: "",
       whatsappOptIn: false,
-      source: "website",
+      source,
       utmSource: "",
       utmMedium: "",
       utmCampaign: "",
@@ -125,6 +156,37 @@ export function LeadForm({ projectSlug }: { projectSlug?: string }) {
       return () => clearTimeout(timer);
     }
   }, [state.status, state.enquiryId]);
+
+  // Keep the callbacks current without putting them in a dependency array.
+  // With an inline arrow from the caller, a dependency would re-run the effects
+  // below on every parent render.
+  useEffect(() => {
+    onSuccessRef.current = onSuccess;
+    onPendingChangeRef.current = onPendingChange;
+  });
+
+  // Report the transition edges so an externally rendered submit can show its
+  // pending state and the dialog can refuse to close mid-request.
+  useEffect(() => {
+    onPendingChangeRef.current?.(isPending);
+  }, [isPending]);
+
+  // Fire onSuccess exactly once per enquiry id.
+  useEffect(() => {
+    if (state.status !== "success") return;
+    const id = state.enquiryId;
+    if (!id || id === "ENQ-FAKE") return;
+    if (lastSuccessIdRef.current === id) return;
+    lastSuccessIdRef.current = id;
+    onSuccessRef.current?.(id);
+  }, [state.status, state.enquiryId]);
+
+  // A server-side failure renders its callout above the fields. In a scrolling
+  // panel that can land off-screen, leaving a dead button and no reason.
+  useEffect(() => {
+    if (state.status !== "error") return;
+    formErrorRef.current?.scrollIntoView({ block: "nearest" });
+  }, [state.status]);
 
   function onSubmit(data: LeadFormValues) {
     // Build FormData for the server action
@@ -239,6 +301,7 @@ export function LeadForm({ projectSlug }: { projectSlug?: string }) {
             ref={formRef}
             onSubmit={handleSubmit(onSubmit)}
             noValidate
+            id={submitMode === "external" ? LEAD_FORM_ID : undefined}
             className="space-y-4"
             aria-describedby={state.status === "error" ? "form-error" : undefined}
           >
@@ -286,43 +349,47 @@ export function LeadForm({ projectSlug }: { projectSlug?: string }) {
               }}
             />
 
-            <div>
-              <Field
-                label="WhatsApp Number"
-                type="tel"
-                error={errors.whatsapp?.message}
-                autoComplete="tel"
-                placeholder="9876543210"
-                register={register("whatsapp")}
-                onInput={(e) => {
-                  const el = e.currentTarget;
-                  el.value = digitsOnly(el.value, 12);
-                }}
-              />
-              {showWhatsAppOptIn && (
-                <div className="mt-3">
-                  <label className="flex items-start gap-2 text-sm text-ink dark:text-chrome-text cursor-pointer">
-                    <input
-                      type="checkbox"
-                      className="mt-0.5 h-4 w-4 rounded-sm border-brand-primary/30 accent-brand-secondary dark:border-brand-secondary"
-                      {...register("whatsappOptIn")}
-                    />
-                    <span>
-                      I&apos;d like to receive updates and confirmation via WhatsApp
-                    </span>
-                  </label>
+            {variant === "full" && (
+              <>
+                <div>
+                  <Field
+                    label="WhatsApp Number"
+                    type="tel"
+                    error={errors.whatsapp?.message}
+                    autoComplete="tel"
+                    placeholder="9876543210"
+                    register={register("whatsapp")}
+                    onInput={(e) => {
+                      const el = e.currentTarget;
+                      el.value = digitsOnly(el.value, 12);
+                    }}
+                  />
+                  {showWhatsAppOptIn && (
+                    <div className="mt-3">
+                      <label className="flex items-start gap-2 text-sm text-ink dark:text-chrome-text cursor-pointer">
+                        <input
+                          type="checkbox"
+                          className="mt-0.5 h-4 w-4 rounded-sm border-brand-primary/30 accent-brand-secondary dark:border-brand-secondary"
+                          {...register("whatsappOptIn")}
+                        />
+                        <span>
+                          I&apos;d like to receive updates and confirmation via WhatsApp
+                        </span>
+                      </label>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
 
-            <Field
-              label="Email"
-              type="email"
-              error={errors.email?.message}
-              autoComplete="email"
-              placeholder="you@example.com"
-              register={register("email")}
-            />
+                <Field
+                  label="Email"
+                  type="email"
+                  error={errors.email?.message}
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  register={register("email")}
+                />
+              </>
+            )}
 
             <div>
               <label htmlFor="requirement" className="mb-1 block text-sm font-medium text-ink">
@@ -348,41 +415,46 @@ export function LeadForm({ projectSlug }: { projectSlug?: string }) {
               )}
             </div>
 
-            <Field
-              label="Message"
-              type="textarea"
-              error={errors.message?.message}
-              placeholder="Tell us about your requirements..."
-              register={register("message")}
-            />
+            {variant === "full" && (
+              <>
+                <Field
+                  label="Message"
+                  type="textarea"
+                  error={errors.message?.message}
+                  placeholder="Tell us about your requirements..."
+                  register={register("message")}
+                />
 
-            <fieldset>
-              <legend className="mb-1 block text-sm font-medium text-ink">
-                Preferred contact method
-              </legend>
-              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4 text-sm text-ink">
-                <label className="flex cursor-pointer items-center gap-2">
-                  <input type="radio" value="phone" className="h-4 w-4 cursor-pointer accent-brand-secondary" {...register("contactMethod")} />
-                  Phone
-                </label>
-                <label className="flex cursor-pointer items-center gap-2">
-                  <input type="radio" value="whatsapp" className="h-4 w-4 cursor-pointer accent-brand-secondary" {...register("contactMethod")} />
-                  WhatsApp
-                </label>
-                <label className="flex cursor-pointer items-center gap-2">
-                  <input type="radio" value="email" className="h-4 w-4 cursor-pointer accent-brand-secondary" {...register("contactMethod")} />
-                  Email
-                </label>
-              </div>
-            </fieldset>
+                <fieldset>
+                  <legend className="mb-1 block text-sm font-medium text-ink">
+                    Preferred contact method
+                  </legend>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4 text-sm text-ink">
+                    <label className="flex cursor-pointer items-center gap-2">
+                      <input type="radio" value="phone" className="h-4 w-4 cursor-pointer accent-brand-secondary" {...register("contactMethod")} />
+                      Phone
+                    </label>
+                    <label className="flex cursor-pointer items-center gap-2">
+                      <input type="radio" value="whatsapp" className="h-4 w-4 cursor-pointer accent-brand-secondary" {...register("contactMethod")} />
+                      WhatsApp
+                    </label>
+                    <label className="flex cursor-pointer items-center gap-2">
+                      <input type="radio" value="email" className="h-4 w-4 cursor-pointer accent-brand-secondary" {...register("contactMethod")} />
+                      Email
+                    </label>
+                  </div>
+                </fieldset>
 
-            <div className="grid grid-cols-2 gap-4">
-              <Field label="Preferred date" type="date" register={register("preferredDate")} />
-              <Field label="Preferred time" type="time" register={register("preferredTime")} />
-            </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <Field label="Preferred date" type="date" register={register("preferredDate")} />
+                  <Field label="Preferred time" type="time" register={register("preferredTime")} />
+                </div>
+              </>
+            )}
 
             {state.status === "error" && (
               <div
+                ref={formErrorRef}
                 id="form-error"
                 role="alert"
                 aria-live="assertive"
@@ -392,22 +464,24 @@ export function LeadForm({ projectSlug }: { projectSlug?: string }) {
               </div>
             )}
 
-            <Button
-              type="submit"
-              disabled={isPending}
-              className="w-full"
-              size="lg"
-              aria-busy={isPending}
-            >
-              {isPending ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Submitting...
-                </>
-              ) : (
-                "Submit Enquiry"
-              )}
-            </Button>
+            {submitMode === "inline" && (
+              <Button
+                type="submit"
+                disabled={isPending}
+                className="w-full"
+                size="lg"
+                aria-busy={isPending}
+              >
+                {isPending ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  "Submit Enquiry"
+                )}
+              </Button>
+            )}
           </motion.form>
         )}
       </AnimatePresence>

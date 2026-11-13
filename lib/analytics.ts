@@ -21,7 +21,11 @@ export type AnalyticsEvent =
   | "cookie_consent_accepted"
   | "cookie_consent_declined"
   | "emi_calculator_used"
-  | "emi_calculator_cta_clicked";
+  | "emi_calculator_cta_clicked"
+  | "enquiry_modal_shown"
+  | "enquiry_modal_clicked"
+  | "enquiry_modal_dismissed"
+  | "enquiry_modal_submitted";
 
 type Props = Record<string, string | number | boolean | undefined>;
 

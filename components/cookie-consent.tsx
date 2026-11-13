@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { track } from "@/lib/analytics";
+import { announceCookieConsentResolved } from "@/lib/ui-events";
 
 const CONSENT_KEY = "cookie-consent-v1";
 
@@ -11,19 +12,28 @@ export function CookieConsent() {
 
   useEffect(() => {
     const stored = localStorage.getItem(CONSENT_KEY);
-    if (!stored) setShow(true);
+    if (!stored) {
+      setShow(true);
+      return;
+    }
+    // Returning visitor: the banner never renders, so nothing would tell the
+    // enquiry dialog that consent is settled. Announce it here; the dialog also
+    // reads the key itself, so this is belt and braces, not the only path.
+    announceCookieConsentResolved();
   }, []);
 
   function accept() {
     localStorage.setItem(CONSENT_KEY, "accepted");
     setShow(false);
     track("cookie_consent_accepted");
+    announceCookieConsentResolved();
   }
 
   function decline() {
     localStorage.setItem(CONSENT_KEY, "declined");
     setShow(false);
     track("cookie_consent_declined");
+    announceCookieConsentResolved();
   }
 
   if (!show) return null;

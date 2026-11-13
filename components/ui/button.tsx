@@ -14,11 +14,23 @@ const buttonVariants = cva(
         outline: "border border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-on-brand dark:border-brand-secondary dark:text-brand-secondary dark:hover:bg-brand-secondary dark:hover:text-on-brand",
         ghost: "text-ink hover:bg-surface",
         whatsapp: "bg-[#25d366] text-white hover:opacity-90",
+        // Inline text button for body copy. Overrides the base size, weight and
+        // display so it sits inside a sentence instead of standing alone, and
+        // carries the brand accent plus an always-on underline so it reads as
+        // clickable without relying on colour alone.
+        // Pair with size="none" so the size's padding is never emitted.
+        // Tuned for the dark hero band; on a light surface pass a colour
+        // override through className.
+        link: "inline h-auto p-0 bg-transparent text-[length:inherit] font-normal text-brand-secondary underline decoration-brand-secondary/50 underline-offset-4 transition-colors hover:text-brand-secondary-light hover:decoration-brand-secondary",
       },
       size: {
         default: "h-10 px-5 py-2",
         sm: "h-8 px-3 text-xs",
         lg: "h-12 px-8 text-base",
+        // Emits no spacing at all. Required by `link`: cva appends size classes
+        // after variant classes, so `default`'s px-5 py-2 would otherwise beat
+        // the variant's p-0 and indent an inline link inside a sentence.
+        none: "",
       },
     },
     defaultVariants: { variant: "default", size: "default" },
