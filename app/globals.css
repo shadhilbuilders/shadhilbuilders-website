@@ -79,6 +79,22 @@ button:not(:disabled),
 }
 
 /*
+ * Skip layout and paint for sections that are off screen.
+ *
+ * The project page is a long document (specifications, amenities, floor plans,
+ * pricing, approvals, location, FAQ). Style and layout of all of it used to run
+ * before the hero could paint, which is what the 4-5s LCP on that route was
+ * actually waiting for. `contain-intrinsic-size: auto` remembers each section's
+ * real height after its first render, so scroll position and the scrollbar stay
+ * honest once a section has been seen.
+ */
+@utility cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 800px;
+}
+
+
+/*
  * Native <input type="range"> styling for the EMI calculator sliders.
  * Browsers render range inputs with wildly inconsistent, unbranded
  * defaults - thumb + track need explicit styling per vendor prefix.

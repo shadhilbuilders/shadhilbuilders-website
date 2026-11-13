@@ -17,12 +17,13 @@ import { site, whatsappUrl } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Gallery } from "@/components/gallery";
+import { LazyMap } from "@/components/lazy-map";
+import { LazyMount } from "@/components/lazy-mount";
 import { FaqAccordion } from "@/components/faq-accordion";
-import { LeadForm } from "@/components/lead-form";
+import { LazyEmiCalculator, LazyLeadForm } from "@/components/lazy-islands";
 import { HeroSlider, type HeroSlide } from "@/components/hero-slider";
 import { AmenitiesMarquee } from "@/components/amenities-marquee";
 import { CallPhoneDialog } from "@/components/call-phone-dialog";
-import { EmiCalculator } from "@/components/emi-calculator";
 
 const projectHeroSlides: HeroSlide[] = [
   { src: "/brochure-source/Hero_light.JPG", alt: "Shadhil Metro Heights villa streetscape in Mudichur Tambaram Chennai" },
@@ -236,13 +237,13 @@ export default async function ProjectPage({
       </section>
 
       {/* Overview + stats */}
-      <section className="px-4 py-12 sm:px-6 sm:py-16">
+      <section className="cv-auto px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-7xl">
           <div className="mb-10 grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-4">
             {derivedStats.map((s) => (
               <Card key={s.label}>
                 <CardContent className="text-center">
-                  <p className="font-serif text-2xl font-bold text-ink sm:text-3xl">{s.value}</p>
+                  <p className="font-mono text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{s.value}</p>
                   <p className="mt-1 text-xs uppercase tracking-wide text-ink/70">{s.label}</p>
                 </CardContent>
               </Card>
@@ -272,7 +273,7 @@ export default async function ProjectPage({
 
       {/* Phases */}
       {project.phases && (
-        <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16">
+        <section className="cv-auto bg-raised px-4 py-12 sm:px-6 sm:py-16">
           <div className="mx-auto max-w-7xl">
             <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">Phases</h2>
             <div className="grid gap-6 md:grid-cols-2">
@@ -303,7 +304,7 @@ export default async function ProjectPage({
       )}
 
       {/* Gallery */}
-      <section className="bg-raised py-12 sm:py-16">
+      <section className="cv-auto bg-raised py-12 sm:py-16">
         <div className="mx-auto mb-8 max-w-7xl px-4 sm:px-6">
           <h2 className="text-center font-serif text-3xl text-ink sm:text-4xl">Gallery</h2>
         </div>
@@ -311,7 +312,7 @@ export default async function ProjectPage({
       </section>
 
       {/* Floor plans */}
-      <section className="px-4 py-12 sm:px-6 sm:py-16">
+      <section className="cv-auto px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-7xl">
           <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">Floor Plans</h2>
           <p className="mx-auto mb-10 max-w-2xl text-center text-sm text-ink/70">
@@ -357,7 +358,7 @@ export default async function ProjectPage({
       </section>
 
       {/* Amenities */}
-      <section className="bg-raised py-12 sm:py-16">
+      <section className="cv-auto bg-raised py-12 sm:py-16">
         <div className="mx-auto mb-8 max-w-7xl px-4 sm:px-6">
           <h2 className="mb-2 text-center font-serif text-3xl text-ink sm:text-4xl">Amenities</h2>
           <p className="text-center text-sm text-ink/70">
@@ -369,7 +370,7 @@ export default async function ProjectPage({
 
       {/* Per-villa features */}
       {project.perVilla && (
-        <section className="px-4 py-12 sm:px-6 sm:py-16">
+        <section className="cv-auto px-4 py-12 sm:px-6 sm:py-16">
           <div className="mx-auto max-w-5xl">
             <h2 className="mb-2 text-center font-serif text-3xl text-ink sm:text-4xl">Inside Every Villa</h2>
             <p className="mb-8 text-center text-ink/70">What each 3 to 5 BHK villa is designed around.</p>
@@ -392,7 +393,7 @@ export default async function ProjectPage({
 
       {/* Secured community */}
       {project.security && (
-        <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16">
+        <section className="cv-auto bg-raised px-4 py-12 sm:px-6 sm:py-16">
           <div className="mx-auto max-w-5xl">
             <h2 className="mb-2 text-center font-serif text-3xl text-ink sm:text-4xl">{project.security.headline ?? "Security"}</h2>
             {project.security.tagline && (
@@ -416,7 +417,7 @@ export default async function ProjectPage({
       )}
 
       {/* Included / Not included */}
-      <section className="px-4 py-12 sm:px-6 sm:py-16">
+      <section className="cv-auto px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-7xl">
           <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">What&apos;s Included</h2>
           <div className="grid gap-6 md:grid-cols-2">
@@ -445,7 +446,7 @@ export default async function ProjectPage({
       </section>
 
       {/* Specifications */}
-      <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16">
+      <section className="cv-auto bg-raised px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-5xl">
           <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">Specifications</h2>
           <div className="grid gap-6 md:grid-cols-2">
@@ -475,7 +476,7 @@ export default async function ProjectPage({
       </section>
 
       {/* Pricing */}
-      <section className="px-4 py-12 sm:px-6 sm:py-16">
+      <section className="cv-auto px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-6xl">
           <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl lg:mb-10">Pricing</h2>
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:items-center lg:gap-12">
@@ -483,7 +484,7 @@ export default async function ProjectPage({
               {project.pricing ? (
                 <>
                   <p className="mb-2 text-sm uppercase tracking-wide text-brand-primary dark:text-brand-secondary">{project.pricing.label}</p>
-                  <p className="mb-6 font-serif text-4xl font-bold text-ink sm:text-5xl">{derivedPricingValue}</p>
+                  <p className="mb-6 font-mono text-4xl font-semibold tracking-tight text-ink sm:text-5xl">{derivedPricingValue}</p>
                   {project.pricing.notes?.map((n) => (
                     <p key={n} className="mb-2 text-sm text-ink/70">{n}</p>
                   ))}
@@ -493,7 +494,7 @@ export default async function ProjectPage({
               )}
             </div>
             <div className="mx-auto w-full max-w-md lg:mx-0 lg:max-w-none">
-              <EmiCalculator
+              <LazyEmiCalculator
                 projectName={project.name}
                 pricePerSqft={project.pricing?.pricePerSqft}
                 sizeRangeSqft={project.pricing?.sizeRangeSqft}
@@ -506,7 +507,7 @@ export default async function ProjectPage({
       </section>
 
       {/* Approvals / documents */}
-      <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16">
+      <section className="cv-auto bg-raised px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-5xl">
           <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">Approvals &amp; Documents</h2>
           <div className="grid gap-4 sm:gap-6 md:grid-cols-3">
@@ -545,7 +546,7 @@ export default async function ProjectPage({
       </section>
 
       {/* Location */}
-      <section className="px-4 py-12 sm:px-6 sm:py-16">
+      <section className="cv-auto px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-5xl">
           <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">Location</h2>
           {project.locationDetails?.address && (
@@ -596,21 +597,11 @@ export default async function ProjectPage({
             </div>
           )}
 
-          <div className="mb-8 overflow-hidden rounded-lg border border-brand-primary/40 dark:border-chrome-text/30">
-            <iframe
-              title="Shadhil Metro Heights location map"
-              src="https://maps.google.com/maps?q=12.914832,80.065323&z=15&output=embed"
-              width="100%"
-              height="420"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="block w-full border-0"
-              allowFullScreen
-            />
-            <p className="bg-surface px-4 py-2 text-center text-xs text-ink/70">
-              12.914832°N, 80.065323°E - Varadarajapuram, Sriperumbudur, Kanchipuram Dist., Tamil Nadu 600132
-            </p>
-          </div>
+          <LazyMap
+            title="Shadhil Metro Heights location map"
+            src="https://maps.google.com/maps?q=12.914832,80.065323&z=15&output=embed"
+            caption="12.914832°N, 80.065323°E - Varadarajapuram, Sriperumbudur, Kanchipuram Dist., Tamil Nadu 600132"
+          />
           {project.locationDetails?.mapsUrl && (
             <div className="text-center">
               <a href={project.locationDetails.mapsUrl} target="_blank" rel="noopener noreferrer">
@@ -624,7 +615,7 @@ export default async function ProjectPage({
       </section>
 
       {/* FAQ */}
-      <section className="bg-raised px-4 py-12 sm:px-6 sm:py-16">
+      <section className="cv-auto bg-raised px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-3xl">
           <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">Frequently Asked Questions</h2>
           {project.faq && <FaqAccordion items={project.faq} />}
@@ -632,11 +623,11 @@ export default async function ProjectPage({
       </section>
 
       {/* Lead form */}
-      <section id="enquire" className="px-4 py-12 sm:px-6 sm:py-16">
+      <section id="enquire" className="cv-auto px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-2xl">
           <div className="rounded-lg border border-brand-primary/20 bg-surface p-8 dark:border-chrome-text/15">
             <h2 className="mb-6 font-serif text-2xl text-ink">Enquire About {project.name}</h2>
-            <LeadForm projectSlug={project.slug} />
+            <LazyLeadForm projectSlug={project.slug} />
           </div>
         </div>
       </section>

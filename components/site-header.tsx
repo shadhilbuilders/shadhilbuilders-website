@@ -86,8 +86,8 @@ export function SiteHeader() {
             <Image
               src="/brand/logo.png"
               alt={site.name}
-              width={384}
-              height={114}
+              width={215}
+              height={64}
               priority
               className="h-10 w-[134px] object-contain sm:h-14 sm:w-[188px] md:h-16 md:w-[215px]"
             />

@@ -18,8 +18,8 @@ export function SiteFooter() {
               <Image
                 src="/brand/logo.png"
                 alt={site.name}
-                width={384}
-                height={114}
+                width={161}
+                height={48}
                 className="h-12 w-[161px] object-contain sm:h-14 sm:w-[188px]"
                 />
             </Link>

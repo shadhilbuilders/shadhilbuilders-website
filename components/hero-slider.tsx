@@ -49,6 +49,22 @@ export function HeroSlider({
     return () => window.clearTimeout(id);
   }, [active, slides.length]);
 
+  // The next slide mounts only once the page is idle. Mounting it with the
+  // first render put its 22 KB in flight next to the hero image, and under
+  // mobile throttling that split is the LCP request's own bandwidth. The
+  // auto-advance interval is six seconds, so there is time to spare.
+  const [nextReady, setNextReady] = useState(false);
+  useEffect(() => {
+    const idle =
+      typeof requestIdleCallback === "function"
+        ? requestIdleCallback(() => setNextReady(true), { timeout: 2500 })
+        : window.setTimeout(() => setNextReady(true), 2000);
+    return () => {
+      if (typeof requestIdleCallback === "function" && typeof idle === "number") cancelIdleCallback(idle);
+      else window.clearTimeout(idle as number);
+    };
+  }, []);
+
   const go = (i: number) => setActive((i + slides.length) % slides.length);
 
   if (slides.length === 0) return null;
@@ -66,7 +82,7 @@ export function HeroSlider({
           1500ms crossfade always has something to fade in. */}
       {slides.map((s, i) => {
         const isActive = i === active;
-        const isNext = i === (active + 1) % slides.length;
+        const isNext = nextReady && i === (active + 1) % slides.length;
         const isRetiring = i === retiring;
         if (!isActive && !isNext && !isRetiring) return null;
         const priority = isActive;
