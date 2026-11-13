@@ -142,7 +142,7 @@ export function EmiCalculator({
         </p>
         <a
           href={`${enquireBase}#enquire`}
-          className="mt-4 inline-flex items-center justify-center rounded-sm bg-brand-secondary px-4 py-2 text-sm font-semibold text-on-brand hover:bg-brand-secondary-dark"
+          className="mt-4 inline-flex items-center justify-center rounded-sm bg-brand-secondary px-4 py-2 text-sm font-semibold text-on-brand-secondary hover:bg-brand-secondary-dark"
         >
           Enquire now
         </a>
@@ -165,7 +165,7 @@ export function EmiCalculator({
             Property price
           </label>
           <div className="relative">
-            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-ink/60 dark:text-chrome-text/60">
+            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-ink/70 dark:text-chrome-text/70">
               ₹
             </span>
             <input
@@ -179,7 +179,7 @@ export function EmiCalculator({
             />
           </div>
           {principalClamped && (
-            <p className="mt-1 text-xs text-ink/60 dark:text-chrome-text/60">
+            <p className="mt-1 text-xs text-ink/70 dark:text-chrome-text/70">
               Price is lower than the down payment - enter a higher price.
             </p>
           )}
@@ -228,7 +228,7 @@ export function EmiCalculator({
         />
 
         <div className="rounded-lg bg-brand-primary/5 p-4 text-center dark:bg-chrome-soft/30">
-          <p className="text-xs uppercase tracking-wide text-ink/60 dark:text-chrome-text/60">
+          <p className="text-xs uppercase tracking-wide text-ink/70 dark:text-chrome-text/70">
             Estimated EMI
           </p>
           <p
@@ -236,9 +236,9 @@ export function EmiCalculator({
             className="font-serif text-3xl font-semibold text-brand-primary dark:text-brand-secondary-light"
           >
             {formatIndianCurrency(monthlyEmi)}
-            <span className="text-base font-normal text-ink/60 dark:text-chrome-text/60">/mo</span>
+            <span className="text-base font-normal text-ink/70 dark:text-chrome-text/70">/mo</span>
           </p>
-          <p className="mt-2 text-xs text-ink/60 dark:text-chrome-text/60">
+          <p className="mt-2 text-xs text-ink/70 dark:text-chrome-text/70">
             Principal {formatIndianCurrency(principal, "thousand")} · Total interest{" "}
             {formatIndianCurrency(totalInterest, "thousand")} · Total payment{" "}
             {formatIndianCurrency(totalPayment, "thousand")}
@@ -248,12 +248,12 @@ export function EmiCalculator({
         <a
           href={ctaHref}
           onClick={() => track("emi_calculator_cta_clicked", { project: projectName })}
-          className="block w-full rounded-sm bg-brand-secondary px-4 py-2.5 text-center text-sm font-semibold text-on-brand hover:bg-brand-secondary-dark"
+          className="block w-full rounded-sm bg-brand-secondary px-4 py-2.5 text-center text-sm font-semibold text-on-brand-secondary hover:bg-brand-secondary-dark"
         >
           Enquire about this villa
         </a>
 
-        <p className="text-xs text-ink/50 dark:text-chrome-text/50">
+        <p className="text-xs text-ink/70 dark:text-chrome-text/70">
           Estimate only. Assumes full loan disbursement - under-construction purchases
           typically use staged disbursement with lower pre-EMI payments until
           possession. Final rate, eligibility, and disbursement schedule are set by

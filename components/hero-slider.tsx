@@ -29,6 +29,10 @@ export function HeroSlider({
 }: HeroSliderProps) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  // The slide that just stopped being active. It stays mounted for the length
+  // of the crossfade, then leaves the DOM so the slide count in the document
+  // does not creep back up to "all of them".
+  const [retiring, setRetiring] = useState<number | null>(null);
 
   useEffect(() => {
     if (paused || slides.length <= 1) return;
@@ -37,6 +41,13 @@ export function HeroSlider({
     }, interval);
     return () => clearInterval(id);
   }, [paused, slides.length, interval]);
+
+  useEffect(() => {
+    if (active === 0) return;
+    setRetiring((active - 1 + slides.length) % slides.length);
+    const id = window.setTimeout(() => setRetiring(null), 1600);
+    return () => window.clearTimeout(id);
+  }, [active, slides.length]);
 
   const go = (i: number) => setActive((i + slides.length) % slides.length);
 
@@ -48,20 +59,27 @@ export function HeroSlider({
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* Slides stack: every slide is rendered, opacity gates visibility.
-          Only the active slide and the next one are eagerly loaded; the
-          rest use loading="lazy" to avoid downloading off-screen images. */}
+      {/* Only the visible slide and the one after it are in the DOM. Rendering
+          all seven put 178 KB of images in flight during the LCP window on a
+          mobile connection, which is what the simulated LCP was actually
+          measuring. The next slide mounts while it is still hidden, so the
+          1500ms crossfade always has something to fade in. */}
       {slides.map((s, i) => {
         const isActive = i === active;
         const isNext = i === (active + 1) % slides.length;
-        const isPrev = i === (active - 1 + slides.length) % slides.length;
-        const priority = isActive || isNext || isPrev;
+        const isRetiring = i === retiring;
+        if (!isActive && !isNext && !isRetiring) return null;
+        const priority = isActive;
         return (
+          // The incoming slide rides on top at z-10 and fades in; the one it
+          // replaces stays fully opaque underneath until the fade ends, then
+          // unmounts. Without that layering the swap would flash the navy
+          // hero background halfway through the transition.
           <div
             key={s.src}
             aria-hidden={!isActive}
             className={`absolute inset-0 transition-opacity duration-[1500ms] ease-in-out ${
-              isActive ? "opacity-100" : "opacity-0"
+              isActive ? "z-10 opacity-100" : isRetiring ? "z-0 opacity-100" : "z-0 opacity-0"
             }`}
           >
             <Image
@@ -70,6 +88,8 @@ export function HeroSlider({
               fill
               sizes="100vw"
               priority={priority}
+              fetchPriority={priority ? "high" : "auto"}
+              loading={priority ? undefined : "eager"}
               className="h-full w-full object-cover"
             />
           </div>
@@ -106,20 +126,27 @@ export function HeroSlider({
             <ChevronRight className="h-5 w-5" />
           </button>
 
-          {/* Dot indicators */}
-          <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 gap-2">
+          {/* Dot indicators. The dot stays 8px visually, but the button wraps a
+              24px hit area - Lighthouse fails an 8px target, and a finger is
+              not a cursor. */}
+          <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-0">
             {slides.map((_, i) => (
               <button
                 key={i}
                 type="button"
                 aria-label={`Go to slide ${i + 1}`}
+                aria-current={i === active ? "true" : undefined}
                 onClick={() => go(i)}
-                className={`h-2 rounded-full transition-all ${
-                  i === active
-                    ? "w-8 bg-brand-primary dark:bg-brand-secondary"
-                    : "w-2 bg-chrome-text/50 hover:bg-chrome-text/80"
-                }`}
-              />
+                className="flex size-6 items-center justify-center rounded-full"
+              >
+                <span
+                  className={`h-2 rounded-full transition-all ${
+                    i === active
+                      ? "w-8 bg-brand-primary dark:bg-brand-secondary"
+                      : "w-2 bg-chrome-text/50 hover:bg-chrome-text/80"
+                  }`}
+                />
+              </button>
             ))}
           </div>
         </>

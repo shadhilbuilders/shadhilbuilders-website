@@ -12,6 +12,7 @@ import { leadSchema } from "@/lib/enquiry-schema";
 import { Button } from "@/components/ui/button";
 import { formatIndianCurrency } from "@/lib/currency";
 import { calculateEmi } from "@/lib/emi";
+import { LEAD_FORM_ID } from "@/lib/lead-form-id";
 
 // Form values use the schema's INPUT type (contactMethod/whatsappOptIn optional
 // before defaults apply). The server action re-validates with the full schema.
@@ -25,12 +26,11 @@ function digitsOnly(value: string, max: number): string {
 }
 
 /**
- * The root <form> id used when `submitMode="external"`, so a submit button
- * rendered outside the form (the enquiry dialog's pinned footer) can target it
- * with `form={LEAD_FORM_ID}`. Fixed rather than per-instance: exactly one
- * external-submit form mounts per page, and a second one would be a bug.
+ * Re-exported so callers that already import from this module keep working.
+ * The constant itself lives in lib/lead-form-id.ts: the enquiry dialog needs it
+ * without pulling this module's dependencies into the initial bundle.
  */
-export const LEAD_FORM_ID = "enquiry-form";
+export { LEAD_FORM_ID };
 
 export function LeadForm({
   projectSlug,
@@ -259,7 +259,7 @@ export function LeadForm({
                   {state.message?.split(",")[1]?.trim() ?? "Your enquiry has been submitted successfully. Our sales representative will contact you shortly."}
                 </p>
                 {state.enquiryId && state.enquiryId !== "ENQ-FAKE" && (
-                  <p className="text-xs text-ink/60 dark:text-chrome-text/60">
+                  <p className="text-xs text-ink/70 dark:text-chrome-text/70">
                     Your enquiry ID: <span className="font-mono font-semibold">{state.enquiryId}</span>
                   </p>
                 )}

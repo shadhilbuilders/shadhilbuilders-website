@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, X } from "lucide-react";
 import { formatPricePerSqft, getProject } from "@/lib/projects";
-import { LeadForm, LEAD_FORM_ID } from "@/components/lead-form";
+import { LEAD_FORM_ID } from "@/lib/lead-form-id";
 import { Button } from "@/components/ui/button";
 import { track, type AnalyticsEvent } from "@/lib/analytics";
 import {
@@ -13,6 +13,20 @@ import {
   ENQUIRY_MODAL_OPEN,
   openEnquiryModal,
 } from "@/lib/ui-events";
+
+/**
+ * LeadForm is the heaviest thing on the homepage: react-hook-form, zod and
+ * framer-motion, ~119 KB of JS that was in the initial bundle and went unused
+ * until someone opened the dialog.
+ *
+ * next/dynamic is deliberately not used here. It still ships a preload for the
+ * chunk as soon as the wrapper mounts, which lands in the same window as the
+ * hero image. A plain import() in the open handler is only fetched once the
+ * dialog is actually opened.
+ */
+type LeadFormComponent = React.ComponentType<
+  React.ComponentProps<(typeof import("@/components/lead-form"))["LeadForm"]>
+>;
 
 const CONSENT_KEY = "cookie-consent-v1";
 const SHOWN_KEY = "enquiry-modal-v1";
@@ -43,6 +57,7 @@ export function EnquiryDialog({ projectSlug }: { projectSlug?: string }) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [FormComponent, setFormComponent] = useState<LeadFormComponent | null>(null);
 
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const openRef = useRef(false);
@@ -74,6 +89,12 @@ export function EnquiryDialog({ projectSlug }: { projectSlug?: string }) {
     dialog.showModal();
     setOpen(true);
     trackModal("enquiry_modal_shown");
+
+    // Fetch the form chunk only now, and keep the module on the component
+    // instance so reopening the dialog does not refetch it.
+    import("@/components/lead-form").then((mod) => {
+      setFormComponent(() => mod.LeadForm);
+    });
 
     // The field, not the close button: this dialog exists to be filled in.
     window.requestAnimationFrame(() => {
@@ -228,16 +249,22 @@ export function EnquiryDialog({ projectSlug }: { projectSlug?: string }) {
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-5">
-          {open && (
-            <LeadForm
-              projectSlug={projectSlug}
-              variant="compact"
-              submitMode="external"
-              source="homepage-modal"
-              onSuccess={handleSuccess}
-              onPendingChange={setPending}
-            />
-          )}
+          {open &&
+            (FormComponent ? (
+              <FormComponent
+                projectSlug={projectSlug}
+                variant="compact"
+                submitMode="external"
+                source="homepage-modal"
+                onSuccess={handleSuccess}
+                onPendingChange={setPending}
+              />
+            ) : (
+              <div className="flex h-40 items-center justify-center text-sm text-ink/70">
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                Loading form...
+              </div>
+            ))}
         </div>
 
         {open && !submitted && (
@@ -253,7 +280,7 @@ export function EnquiryDialog({ projectSlug }: { projectSlug?: string }) {
               {pending ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Sending…
+                  Sending...
                 </>
               ) : (
                 "Request a callback"

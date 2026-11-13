@@ -13,7 +13,7 @@ export default function TermsPage() {
     <section className="px-4 pt-28 pb-16 sm:px-6 sm:pt-32 sm:pb-24 md:pb-32">
       <div className="mx-auto max-w-3xl space-y-4 text-sm text-ink/85 sm:space-y-6 sm:text-base">
         <h1 className="font-serif text-3xl text-ink sm:text-4xl">Terms &amp; Conditions</h1>
-        <p className="text-sm text-ink/60">Last updated: August 24, 2026</p>
+        <p className="text-sm text-ink/70">Last updated: August 24, 2026</p>
         <p>
           By using this website, you agree to these terms. The content on this site is provided for general
           information about {site.name} and its projects.

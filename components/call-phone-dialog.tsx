@@ -84,10 +84,10 @@ export function CallPhoneDialog({
 
   const variantClass =
     variant === "outline"
-      ? "border border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-on-brand dark:border-brand-secondary dark:text-brand-secondary dark:hover:bg-brand-secondary dark:hover:text-on-brand"
+      ? "border border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-on-brand dark:border-brand-secondary dark:text-brand-secondary dark:hover:bg-brand-secondary dark:hover:text-on-brand-secondary"
       : variant === "dark"
-      ? "bg-brand-primary text-on-brand hover:bg-brand-primary-dark dark:bg-brand-secondary dark:hover:bg-brand-secondary-dark"
-      : "bg-brand-secondary text-on-brand hover:bg-brand-secondary-dark";
+      ? "bg-brand-primary text-on-brand hover:bg-brand-primary-dark dark:bg-brand-secondary dark:text-on-brand-secondary dark:hover:bg-brand-secondary-dark"
+      : "bg-brand-secondary text-on-brand-secondary hover:bg-brand-secondary-dark";
 
   const sizeClass =
     size === "lg"
@@ -104,9 +104,11 @@ export function CallPhoneDialog({
         onClick={handleOpen}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={ariaLabel ?? `Call ${site.name}`}
+        // The visible label must stay inside the accessible name, or a screen
+        // reader user hearing "Open call dialog" cannot match it to the "Call
+        // Now" they can see. Lighthouse flags that mismatch explicitly.
+        aria-label={ariaLabel ?? `${label} - choose a number`}
         autoFocus={false}
-        tabIndex={-1}
         className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 dark:focus-visible:ring-brand-secondary ${variantClass} ${sizeClass} ${className}`}
       >
         {icon ?? <Phone className="h-4 w-4" />}
@@ -156,7 +158,7 @@ export function CallPhoneDialog({
                     </span>
                     <span className="text-xs text-ink/70">{site.name}</span>
                   </span>
-                  <span className="inline-flex size-9 items-center justify-center rounded-full bg-brand-secondary text-on-brand transition-transform group-hover:scale-105">
+                  <span className="inline-flex size-9 items-center justify-center rounded-full bg-brand-secondary text-on-brand-secondary transition-transform group-hover:scale-105">
                     <Phone className="h-4 w-4" />
                   </span>
                 </button>

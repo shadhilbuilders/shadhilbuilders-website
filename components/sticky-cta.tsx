@@ -13,19 +13,19 @@ export function StickyMobileCTA() {
         variant="outline"
         icon={<Phone className="h-5 w-5" />}
         className="h-auto w-full flex-col items-center justify-center gap-1 rounded-none border-0 bg-transparent py-3 text-[11px] font-medium text-chrome-text hover:bg-chrome-soft"
-        ariaLabel="Open call dialog"
+        ariaLabel="Call - choose a number"
       />
       <a
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex flex-col items-center justify-center gap-1 bg-[#25d366] py-3 text-[11px] font-medium text-white hover:opacity-90"
+        className="flex flex-col items-center justify-center gap-1 bg-[#25d366] py-3 text-[11px] font-medium text-on-brand-secondary hover:opacity-90"
       >
         <MessageCircle className="h-5 w-5" /> WhatsApp
       </a>
       <Link
         href="/contact"
-        className="flex flex-col items-center justify-center gap-1 bg-brand-primary py-3 text-[11px] font-semibold text-on-brand hover:bg-brand-secondary-dark hover:text-chrome-text dark:bg-brand-secondary dark:hover:bg-brand-secondary-dark"
+        className="flex flex-col items-center justify-center gap-1 bg-brand-primary py-3 text-[11px] font-semibold text-on-brand hover:bg-brand-secondary-dark hover:text-on-brand-secondary dark:bg-brand-secondary dark:text-on-brand-secondary dark:hover:bg-brand-secondary-dark"
       >
         <CalendarClock className="h-5 w-5" /> Enquire
       </Link>

@@ -76,7 +76,7 @@ export default function VillasInTambaramGuide() {
               >
                 <c.icon className="mb-3 h-8 w-8 text-brand-primary dark:text-brand-secondary" />
                 <p className="text-sm font-medium text-ink">{c.label}</p>
-                <p className="mt-1 font-mono text-2xl text-brand-secondary">{c.distance}</p>
+                <p className="mt-1 font-mono text-2xl text-brand-secondary-dark">{c.distance}</p>
               </div>
             ))}
           </div>
@@ -167,7 +167,7 @@ export default function VillasInTambaramGuide() {
               variant="default"
               icon={<Phone className="h-5 w-5" />}
               className="h-14 px-8 text-base"
-              ariaLabel="Open call dialog"
+              ariaLabel="Call Now - choose a number"
             />
             <a
               href={whatsappUrl}

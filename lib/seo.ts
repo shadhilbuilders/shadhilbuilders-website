@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { site } from "@/lib/site";
 
-const OG_IMAGE = {
-  url: "/og-image.png",
-  width: 1200,
-  height: 630,
-  alt: `${site.name} - Premium Luxury Villas in Tambaram, Chennai`,
-};
-
+/**
+ * Shared metadata for every page below the root layout.
+ *
+ * Note what is deliberately absent: og:image and twitter:image. Next builds
+ * those from app/opengraph-image.tsx and stamps them into every route, but a
+ * page that returns its own `openGraph` object replaces the layout's wholesale.
+ * So each call here repeats siteName, locale and type - and leaves images to
+ * the file convention, which is the only source that actually exists on disk.
+ */
 export function buildMetadata({
   title,
   description,
@@ -27,13 +29,13 @@ export function buildMetadata({
       description,
       url,
       type: "website",
-      images: [OG_IMAGE],
+      siteName: site.name,
+      locale: "en_IN",
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [OG_IMAGE.url],
     },
   };
 }

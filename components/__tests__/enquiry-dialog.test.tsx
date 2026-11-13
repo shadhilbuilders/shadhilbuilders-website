@@ -126,7 +126,7 @@ describe("EnquiryDialog trigger policy", () => {
     expect(dialogEl(container).open).toBe(false);
   });
 
-  it("opens once consent, the delay and the scroll threshold are all satisfied", () => {
+  it("opens once consent, the delay and the scroll threshold are all satisfied", async () => {
     const { container } = render(<EnquiryDialog projectSlug="shadhil-metro-heights" />);
     act(() => {
       settleConsent();
@@ -134,6 +134,10 @@ describe("EnquiryDialog trigger policy", () => {
       scrollPastThreshold();
     });
     expect(dialogEl(container).open).toBe(true);
+    // The form is a lazy chunk (react-hook-form + zod stay out of the initial
+    // bundle), so it lands one microtask after the dialog opens. Flush that
+    // promise instead of polling - the suite runs on fake timers.
+    await act(async () => {});
     expect(container.querySelector("#enquiry-form")).not.toBeNull();
     expect(window.sessionStorage.getItem("enquiry-modal-v1")).toBe("1");
   });

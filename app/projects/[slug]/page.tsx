@@ -130,14 +130,11 @@ export default async function ProjectPage({
     return s;
   });
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Residence",
-    name: project.name,
-    address: { "@type": "PostalAddress", addressLocality: "Tambaram", addressRegion: "Chennai", addressCountry: "IN" },
-    url: `${site.url}/projects/${project.slug}`,
-    description: project.description,
-  };
+  // One entity, not two. A Residence node and a RealEstateListing node were both
+  // emitted for the same project, with the Residence address claiming
+  // addressLocality "Tambaram" and addressRegion "Chennai" (Chennai is a city,
+  // not a region). RealEstateListing is the accurate type for a listing and the
+  // one that can carry an Offer, so it is what ships.
 
   const faqJsonLd = project.faq
     ? {
@@ -164,28 +161,39 @@ export default async function ProjectPage({
   const realEstateJsonLd = {
     "@context": "https://schema.org",
     "@type": "RealEstateListing",
+    "@id": `${site.url}/projects/${project.slug}#listing`,
     name: project.name,
     url: `${site.url}/projects/${project.slug}`,
     description: project.description,
+    image: project.heroImage ? `${site.url}${project.heroImage}` : undefined,
     address: {
       "@type": "PostalAddress",
-      addressLocality: "Tambaram",
-      addressRegion: "Chennai",
+      addressLocality: "Mudichur, Tambaram",
+      addressRegion: "Tamil Nadu",
       addressCountry: "IN",
     },
-    offers: project.pricing
-      ? {
-          "@type": "Offer",
-          price: derivedPricingValue ?? "₹6,499/sq. ft.",
-          priceCurrency: "INR",
-          availability: "https://schema.org/PreOrder",
-        }
-      : undefined,
+    // `price` has to be a number. It used to be the display string
+    // "₹6,499/sq. ft.", which validators reject outright.
+    offers:
+      project.pricing?.pricePerSqft != null
+        ? {
+            "@type": "Offer",
+            price: project.pricing.pricePerSqft,
+            priceCurrency: "INR",
+            availability: "https://schema.org/PreOrder",
+            priceSpecification: {
+              "@type": "UnitPriceSpecification",
+              price: project.pricing.pricePerSqft,
+              priceCurrency: "INR",
+              unitCode: "FTK",
+              unitText: "sq. ft.",
+            },
+          }
+        : undefined,
   };
 
   return (
     <div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {faqJsonLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       )}
@@ -216,7 +224,7 @@ export default async function ProjectPage({
               variant="default"
               icon={<Phone className="h-5 w-5" />}
               className="h-14 px-8 text-base"
-              ariaLabel="Open call dialog"
+              ariaLabel="Call Now - choose a number"
             />
             <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
               <Button size="lg" variant="whatsapp" className="w-full sm:w-auto h-14 px-8 text-base">
@@ -235,7 +243,7 @@ export default async function ProjectPage({
               <Card key={s.label}>
                 <CardContent className="text-center">
                   <p className="font-serif text-2xl font-bold text-ink sm:text-3xl">{s.value}</p>
-                  <p className="mt-1 text-xs uppercase tracking-wide text-ink/60">{s.label}</p>
+                  <p className="mt-1 text-xs uppercase tracking-wide text-ink/70">{s.label}</p>
                 </CardContent>
               </Card>
             ))}
@@ -276,7 +284,7 @@ export default async function ProjectPage({
                       <span
                         className={`rounded-sm px-2 py-0.5 text-xs font-semibold ${
                           phase.status === "Launching"
-                            ? "bg-brand-primary text-on-brand dark:bg-brand-secondary"
+                            ? "bg-brand-primary text-on-brand dark:bg-brand-secondary dark:text-on-brand-secondary"
                             : "bg-surface text-ink/70"
                         }`}
                       >
@@ -306,7 +314,7 @@ export default async function ProjectPage({
       <section className="px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-7xl">
           <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">Floor Plans</h2>
-          <p className="mx-auto mb-10 max-w-2xl text-center text-sm text-ink/60">
+          <p className="mx-auto mb-10 max-w-2xl text-center text-sm text-ink/70">
             Conceptual layouts - final dimensions confirmed at booking.
           </p>
 
@@ -352,7 +360,7 @@ export default async function ProjectPage({
       <section className="bg-raised py-12 sm:py-16">
         <div className="mx-auto mb-8 max-w-7xl px-4 sm:px-6">
           <h2 className="mb-2 text-center font-serif text-3xl text-ink sm:text-4xl">Amenities</h2>
-          <p className="text-center text-sm text-ink/60">
+          <p className="text-center text-sm text-ink/70">
             {project.amenities.length} community features
           </p>
         </div>
@@ -364,7 +372,7 @@ export default async function ProjectPage({
         <section className="px-4 py-12 sm:px-6 sm:py-16">
           <div className="mx-auto max-w-5xl">
             <h2 className="mb-2 text-center font-serif text-3xl text-ink sm:text-4xl">Inside Every Villa</h2>
-            <p className="mb-8 text-center text-ink/60">What each 3 to 5 BHK villa is designed around.</p>
+            <p className="mb-8 text-center text-ink/70">What each 3 to 5 BHK villa is designed around.</p>
             <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 md:grid-cols-5">
               {project.perVilla.map((f) => {
                 const Icon = villaIcons[f.icon] ?? Check;
@@ -426,7 +434,7 @@ export default async function ProjectPage({
               <h3 className="mb-4 font-serif text-xl text-ink">Not Included</h3>
               <ul className="space-y-2">
                 {project.notIncluded.map((i) => (
-                  <li key={i} className="flex items-center gap-2 text-ink/60">
+                  <li key={i} className="flex items-center gap-2 text-ink/70">
                     <X className="h-4 w-4 text-red-400" /> {i}
                   </li>
                 ))}
@@ -477,7 +485,7 @@ export default async function ProjectPage({
                   <p className="mb-2 text-sm uppercase tracking-wide text-brand-primary dark:text-brand-secondary">{project.pricing.label}</p>
                   <p className="mb-6 font-serif text-4xl font-bold text-ink sm:text-5xl">{derivedPricingValue}</p>
                   {project.pricing.notes?.map((n) => (
-                    <p key={n} className="mb-2 text-sm text-ink/60">{n}</p>
+                    <p key={n} className="mb-2 text-sm text-ink/70">{n}</p>
                   ))}
                 </>
               ) : (
@@ -512,7 +520,7 @@ export default async function ProjectPage({
                       <Download className="h-4 w-4" /> Download
                     </a>
                   ) : (
-                    <span className="text-sm text-ink/50">Details coming soon</span>
+                    <span className="text-sm text-ink/70">Details coming soon</span>
                   )}
                 </CardContent>
               </Card>
@@ -528,7 +536,7 @@ export default async function ProjectPage({
             <a
               href="/Shadhil_Metro_Heights_Broucher.pdf"
               download
-              className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-brand-primary px-6 text-sm font-medium text-on-brand transition-colors hover:bg-brand-primary-dark dark:bg-brand-secondary dark:hover:bg-brand-secondary-dark"
+              className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-brand-primary px-6 text-sm font-medium text-on-brand transition-colors hover:bg-brand-primary-dark dark:bg-brand-secondary dark:text-on-brand-secondary dark:hover:bg-brand-secondary-dark"
             >
               <Download className="h-4 w-4" /> Download Brochure (PDF)
             </a>
@@ -599,7 +607,7 @@ export default async function ProjectPage({
               className="block w-full border-0"
               allowFullScreen
             />
-            <p className="bg-surface px-4 py-2 text-center text-xs text-ink/60">
+            <p className="bg-surface px-4 py-2 text-center text-xs text-ink/70">
               12.914832°N, 80.065323°E - Varadarajapuram, Sriperumbudur, Kanchipuram Dist., Tamil Nadu 600132
             </p>
           </div>

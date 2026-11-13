@@ -12,12 +12,15 @@ export function SiteFooter() {
         <div className="mb-8 grid gap-6 sm:gap-8 md:grid-cols-2 lg:grid-cols-4">
           <div>
             <Link href="/" className="mb-4 inline-flex items-center rounded-md bg-white px-3 py-2">
+              {/* Same sizing rule as the header logo: explicit widths so the
+                  box never depends on load timing, and a 384px source for a
+                  161px slot. */}
               <Image
                 src="/brand/logo.png"
                 alt={site.name}
-                width={1240}
-                height={369}
-                className="h-12 w-auto sm:h-14"
+                width={384}
+                height={114}
+                className="h-12 w-[161px] object-contain sm:h-14 sm:w-[188px]"
                 />
             </Link>
             <p className="text-sm leading-relaxed text-chrome-text/70">
@@ -26,7 +29,7 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h4 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-secondary">Navigation</h4>
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-secondary">Navigation</h2>
             <ul className="space-y-2 text-sm text-chrome-text/80">
               <li><Link href="/" className="hover:text-brand-secondary">Home</Link></li>
               <li><Link href="/projects" className="hover:text-brand-secondary">Projects</Link></li>
@@ -38,7 +41,7 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h4 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-secondary">Contact</h4>
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-secondary">Contact</h2>
             <ul className="space-y-2 text-sm text-chrome-text/80">
               {site.phones.map((phone) => (
                 <li key={phone}>
@@ -52,7 +55,7 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h4 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-secondary">Address</h4>
+            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-secondary">Address</h2>
             <p className="mb-2 text-sm leading-relaxed text-chrome-text/80">{site.addresses.chennaiCorporateOffice}</p>
             <a
               href="https://www.google.com/maps/search/?api=1&query=Shadhil+Metro+Heights+Mudichur+Tambaram+Chennai"

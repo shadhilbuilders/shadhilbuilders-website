@@ -25,8 +25,16 @@
   /* Text on primary/secondary buttons - always light for contrast */
   --color-on-brand: #ffffff;
 
+  /* Text on the green (secondary) surfaces. White on #62b132 is 2.67:1, which
+     fails WCAG AA at every size. Navy on the same green is 6.27:1, so anything
+     filled with brand-secondary takes this instead of --color-on-brand. */
+  --color-on-brand-secondary: #001a4c;
+
   --font-serif: var(--font-noto-serif), Georgia, serif;
-  --font-tamil: var(--font-noto-serif-tamil), var(--font-noto-serif), Georgia, serif;
+  /* No Tamil text ships on the site today, so the Tamil family is not loaded.
+     Keeping the token means a future Tamil line only needs the font added back
+     in the layout, not a CSS change. */
+  --font-tamil: var(--font-noto-serif), Georgia, serif;
 }
 
 .dark {

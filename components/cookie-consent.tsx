@@ -48,11 +48,11 @@ export function CookieConsent() {
         <p className="text-sm text-ink/80">
           We use cookies to improve your experience and analyze site traffic.
           By clicking "Accept", you consent to the use of cookies under the{" "}
-          <Link href="/privacy" className="underline-offset-4 hover:underline text-brand-primary dark:text-brand-secondary">
+          <Link href="/privacy" className="underline underline-offset-4 text-brand-primary dark:text-brand-secondary">
             Privacy Policy
           </Link>
           . See our{" "}
-          <Link href="/disclaimer" className="underline-offset-4 hover:underline text-brand-primary dark:text-brand-secondary">
+          <Link href="/disclaimer" className="underline underline-offset-4 text-brand-primary dark:text-brand-secondary">
             Disclaimer
           </Link>{" "}
           for more details.
@@ -66,7 +66,7 @@ export function CookieConsent() {
           </button>
           <button
             onClick={accept}
-            className="rounded-sm bg-brand-primary px-4 py-2 text-sm font-medium text-on-brand transition-colors hover:bg-brand-primary-dark dark:bg-brand-secondary"
+            className="rounded-sm bg-brand-primary px-4 py-2 text-sm font-medium text-on-brand transition-colors hover:bg-brand-primary-dark dark:bg-brand-secondary dark:text-on-brand-secondary"
           >
             Accept
           </button>

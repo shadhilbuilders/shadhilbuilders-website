@@ -77,13 +77,19 @@ export function SiteHeader() {
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:gap-6 sm:px-6 sm:py-4">
           <Link href="/" className="flex items-center" aria-label={`${site.name} - Home`}>
+            {/* Explicit width per breakpoint, not w-auto. Next drops the inline
+                aspect-ratio style on a fixed-size image, so w-auto left the box
+                dependent on when the bitmap landed. Widths follow the logo's
+                1240:369 ratio, and the source is declared at 384px because the
+                largest rendered width here is 215px - the old 1240px declaration
+                made the optimizer serve a 3840px file into a 161px slot. */}
             <Image
               src="/brand/logo.png"
               alt={site.name}
-              width={1240}
-              height={369}
+              width={384}
+              height={114}
               priority
-              className="h-10 w-auto sm:h-14 md:h-16"
+              className="h-10 w-[134px] object-contain sm:h-14 sm:w-[188px] md:h-16 md:w-[215px]"
             />
           </Link>
 
@@ -121,11 +127,11 @@ export function SiteHeader() {
               variant="outline"
               icon={<Phone className="h-3.5 w-3.5" />}
               className="hidden h-8 sm:inline-flex"
-              ariaLabel="Open call dialog"
+              ariaLabel="Call Now - choose a number"
             />
             <Link
               href="/contact"
-              className="hidden h-8 items-center rounded-sm bg-brand-primary px-3 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-secondary-dark hover:text-chrome-text dark:bg-brand-secondary sm:inline-flex"
+              className="hidden h-8 items-center rounded-sm bg-brand-primary px-3 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-secondary-dark hover:text-on-brand-secondary dark:bg-brand-secondary dark:text-on-brand-secondary sm:inline-flex"
             >
               Schedule a Site Visit
             </Link>
@@ -137,7 +143,7 @@ export function SiteHeader() {
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
               aria-controls="mobile-menu"
-              className="inline-flex size-9 items-center justify-center rounded-sm border border-brand-primary/60 text-brand-primary transition-colors hover:bg-brand-primary hover:text-on-brand dark:border-brand-secondary/40 dark:text-brand-secondary dark:hover:bg-brand-secondary dark:hover:text-on-brand lg:hidden"
+              className="inline-flex size-9 items-center justify-center rounded-sm border border-brand-primary/60 text-brand-primary transition-colors hover:bg-brand-primary hover:text-on-brand dark:border-brand-secondary/40 dark:text-brand-secondary dark:hover:bg-brand-secondary dark:hover:text-on-brand-secondary lg:hidden"
             >
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -178,7 +184,7 @@ export function SiteHeader() {
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close menu"
-              className="inline-flex size-9 items-center justify-center rounded-sm border border-brand-primary/60 text-brand-primary hover:bg-brand-primary hover:text-on-brand dark:border-brand-secondary/40 dark:text-brand-secondary dark:hover:bg-brand-secondary dark:hover:text-on-brand"
+              className="inline-flex size-9 items-center justify-center rounded-sm border border-brand-primary/60 text-brand-primary hover:bg-brand-primary hover:text-on-brand dark:border-brand-secondary/40 dark:text-brand-secondary dark:hover:bg-brand-secondary dark:hover:text-on-brand-secondary"
             >
               <X className="h-5 w-5" />
             </button>
@@ -208,12 +214,12 @@ export function SiteHeader() {
               variant="outline"
               icon={<Phone className="h-4 w-4" />}
               className="mb-2 w-full justify-center"
-              ariaLabel="Open call dialog"
+              ariaLabel="Call Now - choose a number"
             />
             <Link
               href="/contact"
               tabIndex={open ? 0 : -1}
-              className="flex items-center justify-center rounded-sm bg-brand-primary px-4 py-3 text-sm font-semibold text-on-brand hover:bg-brand-secondary-dark hover:text-chrome-text dark:bg-brand-secondary"
+              className="flex items-center justify-center rounded-sm bg-brand-primary px-4 py-3 text-sm font-semibold text-on-brand hover:bg-brand-secondary-dark hover:text-on-brand-secondary dark:bg-brand-secondary dark:text-on-brand-secondary"
             >
               Schedule a Site Visit
             </Link>

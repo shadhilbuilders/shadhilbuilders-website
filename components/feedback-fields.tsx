@@ -84,7 +84,7 @@ export function FeedbackFields({
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="fb-name" className="mb-1.5 block text-sm font-medium text-ink dark:text-chrome-text">
-            Name <span className="font-normal text-ink/50">(optional)</span>
+            Name <span className="font-normal text-ink/70">(optional)</span>
           </label>
           <input
             id="fb-name"
@@ -100,7 +100,7 @@ export function FeedbackFields({
         </div>
         <div>
           <label htmlFor="fb-phone" className="mb-1.5 block text-sm font-medium text-ink dark:text-chrome-text">
-            Phone <span className="font-normal text-ink/50">(optional)</span>
+            Phone <span className="font-normal text-ink/70">(optional)</span>
           </label>
           <input
             id="fb-phone"
@@ -122,7 +122,7 @@ export function FeedbackFields({
 
       <div>
         <label htmlFor="fb-project" className="mb-1.5 block text-sm font-medium text-ink dark:text-chrome-text">
-          Project visited <span className="font-normal text-ink/50">(optional)</span>
+          Project visited <span className="font-normal text-ink/70">(optional)</span>
         </label>
         <select id="fb-project" className={feedbackInputClass} {...register("project")}>
           <option value="">Select a project</option>
@@ -132,7 +132,7 @@ export function FeedbackFields({
 
       <div>
         <label htmlFor="fb-message" className="mb-1.5 block text-sm font-medium text-ink dark:text-chrome-text">
-          Anything you&apos;d like to share? <span className="font-normal text-ink/50">(optional)</span>
+          Anything you&apos;d like to share? <span className="font-normal text-ink/70">(optional)</span>
         </label>
         <textarea
           id="fb-message"

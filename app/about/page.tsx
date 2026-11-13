@@ -61,7 +61,7 @@ export default function AboutPage() {
             <h2 className="mt-2 font-serif text-3xl font-normal leading-tight text-ink md:text-4xl">
               Since 2007.
             </h2>
-            <p className="mt-2 font-mono text-sm text-ink/60">VM Builders → Shadhil Builders</p>
+            <p className="mt-2 font-mono text-sm text-ink/70">VM Builders → Shadhil Builders</p>
           </div>
           <div className="space-y-5 text-lg leading-relaxed text-ink/80">
             <p>
@@ -98,7 +98,7 @@ export default function AboutPage() {
                   <span className="font-mono text-sm font-semibold">{v.label.charAt(0)}</span>
                 </span>
                 <p className="text-sm font-semibold text-ink">{v.label}</p>
-                <p className="text-xs leading-relaxed text-ink/60">{v.desc}</p>
+                <p className="text-xs leading-relaxed text-ink/70">{v.desc}</p>
               </div>
             ))}
           </div>

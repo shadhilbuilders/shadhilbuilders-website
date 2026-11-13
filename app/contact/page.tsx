@@ -138,9 +138,9 @@ function ContactBlock({
 }) {
   return (
     <div className="mb-8">
-      <h3 className="mb-3 flex items-center gap-2 text-lg font-semibold text-ink">
+      <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-ink">
         <span className="text-brand-primary dark:text-brand-secondary">{icon}</span> {title}
-      </h3>
+      </h2>
       <div className="space-y-1 text-sm text-ink/80">{children}</div>
     </div>
   );

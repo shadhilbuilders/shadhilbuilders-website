@@ -18,7 +18,7 @@ export function ProjectCard({ project }: { project: Project }) {
           />
         )}
         {project.status && (
-          <span className="absolute left-3 top-3 z-10 rounded-sm bg-brand-primary px-2 py-0.5 text-xs font-semibold text-on-brand dark:bg-brand-secondary">
+          <span className="absolute left-3 top-3 z-10 rounded-sm bg-brand-primary px-2 py-0.5 text-xs font-semibold text-on-brand dark:bg-brand-secondary dark:text-on-brand-secondary">
             {project.status}
           </span>
         )}

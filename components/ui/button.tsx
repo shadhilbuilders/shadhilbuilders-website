@@ -8,12 +8,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         // Solid primary CTA - green (secondary) for contrast on white.
-        default: "bg-brand-secondary text-on-brand hover:bg-brand-secondary-dark",
+        // Navy label, not white: white on #62b132 is 2.67:1 and fails AA.
+        default: "bg-brand-secondary text-on-brand-secondary hover:bg-brand-secondary-dark",
         dark: "bg-brand-primary text-on-brand hover:bg-brand-primary-dark",
         // Outline - navy primary border, fills on hover.
-        outline: "border border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-on-brand dark:border-brand-secondary dark:text-brand-secondary dark:hover:bg-brand-secondary dark:hover:text-on-brand",
+        outline: "border border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-on-brand dark:border-brand-secondary dark:text-brand-secondary dark:hover:bg-brand-secondary dark:hover:text-on-brand-secondary",
         ghost: "text-ink hover:bg-surface",
-        whatsapp: "bg-[#25d366] text-white hover:opacity-90",
+        whatsapp: "bg-[#25d366] text-on-brand-secondary hover:opacity-90",
         // Inline text button for body copy. Overrides the base size, weight and
         // display so it sits inside a sentence instead of standing alone, and
         // carries the brand accent plus an always-on underline so it reads as

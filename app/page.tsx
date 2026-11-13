@@ -1,8 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
+import type { Metadata } from "next";
 import { MapPin, Phone, MessageCircle, ArrowRight, Check } from "lucide-react";
 import { projects, getProject } from "@/lib/projects";
 import { site, whatsappUrl } from "@/lib/site";
+import { buildMetadata } from "@/lib/seo";
 import { ProjectCard } from "@/components/project-card";
 import { Button } from "@/components/ui/button";
 import { CallPhoneDialog } from "@/components/call-phone-dialog";
@@ -24,6 +26,18 @@ const FacebookIcon = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 const featured = getProject("shadhil-metro-heights");
+
+// The homepage previously inherited the layout title and carried no canonical
+// of its own, so the one URL that matters most had no self-referencing
+// canonical and no page-specific description in the graph.
+export const metadata: Metadata = buildMetadata({
+  // No brand suffix is appended here: the root layout's title template only
+  // applies to child segments, and app/page.tsx sits in the root segment.
+  title: "3 to 5 BHK Luxury Villas in Mudichur, Tambaram | Shadhil Builders",
+  description:
+    "114 CMDA & RERA approved 3 to 5 BHK villas in Mudichur, Tambaram, Chennai. 1407 to 3804 sq. ft., from ₹6,499/sq. ft. No wall sharing, 100% Vasthu compliant.",
+  path: "/",
+});
 
 const heroSlides = [
   { src: "/brochure-source/Hero_light.JPG", alt: "Shadhil Metro Heights villa streetscape in Mudichur Tambaram Chennai" },
@@ -57,9 +71,16 @@ export default function HomePage() {
             <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-brand-secondary sm:mb-5 sm:text-xs md:text-sm">
               Shadhil Metro Heights · Mudichur, Tambaram
             </p>
-            <h1 className="mb-6 font-serif text-4xl font-semibold leading-[1.05] tracking-tight text-chrome-text sm:mb-7 sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5.5rem]">
-              Say goodbye to flat culture.
+            {/* The h1 has to say what the page is about. "Say goodbye to flat
+                culture" is a strong campaign line and it stays, one line down,
+                but an h1 that names neither the product nor the place is the
+                single cheapest on-page SEO miss on a landing page. */}
+            <h1 className="mb-3 font-serif text-4xl font-semibold leading-[1.05] tracking-tight text-chrome-text sm:mb-4 sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5.5rem]">
+              3 to 5 BHK luxury villas in Mudichur, Tambaram
             </h1>
+            <p className="mb-6 font-serif text-2xl font-medium leading-tight text-chrome-text/90 sm:mb-7 sm:text-3xl md:text-4xl">
+              Say goodbye to flat culture.
+            </p>
             <p className="mb-6 max-w-xl text-base leading-relaxed text-chrome-text/85 sm:mb-8 sm:text-lg md:text-xl">
               114 premium 3 to 5 BHK villas in a private gated community.
               CMDA &amp; RERA approved.
@@ -86,7 +107,7 @@ export default function HomePage() {
                 variant="default"
                 icon={<Phone className="h-5 w-5" />}
                 className="h-14 px-8 text-base"
-                ariaLabel="Open call dialog"
+                ariaLabel="Call Now - choose a number"
               />
               <a
                 href={whatsappUrl}
@@ -108,7 +129,7 @@ export default function HomePage() {
       <section className="border-b border-brand-primary/15 bg-raised px-4 py-10 sm:px-6 sm:py-12 md:py-16 dark:border-b-chrome-text/15">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-6 sm:gap-y-0 md:grid-cols-5 md:items-center">
           <div className="col-span-2 mb-2 border-b border-brand-primary/10 pb-4 sm:col-span-2 sm:mb-0 sm:border-b-0 sm:pb-0 md:col-span-1 md:border-r md:border-brand-primary/15 md:pr-8 dark:border-b-chrome-text/10 dark:md:border-r-chrome-text/15">
-            <p className="text-xs uppercase tracking-[0.2em] text-ink/60">Launching</p>
+            <p className="text-xs uppercase tracking-[0.2em] text-ink/70">Launching</p>
             <p className="mt-1 font-serif text-2xl text-ink">Shadhil Metro Heights</p>
             <p className="mt-1 flex items-center gap-1 text-sm text-ink/70">
               <MapPin className="h-3.5 w-3.5" /> Mudichur, Tambaram
@@ -117,14 +138,14 @@ export default function HomePage() {
 
           <DataPoint label="Launch Price" emphasis>
             <span className="font-mono text-3xl font-medium text-ink md:text-4xl">₹6,499</span>
-            <span className="ml-1 text-sm text-ink/60">/sq. ft.</span>
+            <span className="ml-1 text-sm text-ink/70">/sq. ft.</span>
           </DataPoint>
           <DataPoint label="Configuration">
             <span className="font-mono text-2xl text-ink md:text-3xl">3 to 5 BHK</span>
           </DataPoint>
           <DataPoint label="Villa Size">
             <span className="font-mono text-2xl text-ink md:text-3xl">1407–3804</span>
-            <span className="ml-1 text-sm text-ink/60">sq. ft.</span>
+            <span className="ml-1 text-sm text-ink/70">sq. ft.</span>
           </DataPoint>
           <DataPoint label="Total Villas">
             <span className="font-mono text-2xl text-ink md:text-3xl">114</span>
@@ -151,12 +172,15 @@ export default function HomePage() {
             A quick walkthrough of the community, villas, and amenities.
           </p>
           <div className="overflow-hidden rounded-lg bg-chrome-soft shadow-2xl">
+            {/* A poster has to be a plain URL, so next/image cannot touch it.
+                Pointing it at the 690 KB brochure JPG made every visitor
+                download the whole hero photo again for a thumbnail. */}
             <video
               src="/videos/intro.mp4"
               controls
               preload="none"
               playsInline
-              poster="/brochure-source/Hero_light.JPG"
+              poster="/videos/intro-poster.jpg"
               aria-label="Shadhil Metro Heights project walkthrough video"
               className="w-full"
             >
@@ -191,12 +215,11 @@ export default function HomePage() {
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"
                   className="h-full w-full object-cover"
-                  priority
                 />
               </div>
             )}
             <div>
-              <p className="mb-6 flex items-center gap-2 text-sm font-medium uppercase tracking-wide text-ink/60">
+              <p className="mb-6 flex items-center gap-2 text-sm font-medium uppercase tracking-wide text-ink/70">
                 <MapPin className="h-4 w-4 text-brand-primary dark:text-brand-secondary" /> {featured?.location}
               </p>
               <p className="mb-8 text-lg leading-relaxed text-ink/80">{featured?.description}</p>
@@ -252,7 +275,7 @@ export default function HomePage() {
               variant="default"
               icon={<Phone className="h-5 w-5" />}
               className="h-14 px-8 text-base"
-              ariaLabel="Open call dialog"
+              ariaLabel="Call Now - choose a number"
             />
             <a
               href={whatsappUrl}
@@ -285,22 +308,21 @@ export default function HomePage() {
               target="_blank"
               rel="noopener noreferrer"
               className="group flex flex-col items-center gap-4 text-center"
-              aria-label="Follow Shadhil Builders on Instagram"
             >
               <div className="relative h-48 w-48 overflow-hidden rounded-lg bg-white p-2 ring-1 ring-black/10 dark:ring-white/15">
                 <Image
                   src={site.social.instagramQrSrc}
-                  alt="Instagram QR code - Shadhil Builders"
+                  alt=""
                   fill
                   sizes="192px"
                   className="object-contain"
                 />
               </div>
               <div className="flex items-center gap-2 text-base font-medium text-ink">
-                <InstagramIcon className="h-5 w-5 text-brand-primary dark:text-brand-secondary" />
+                <InstagramIcon className="h-5 w-5 text-brand-primary dark:text-brand-secondary" aria-hidden="true" />
                 <span>Instagram</span>
               </div>
-              <p className="text-xs text-ink/60">@shadhilbuilders</p>
+              <p className="text-xs text-ink/70">@shadhilbuilders</p>
             </a>
 
             <a
@@ -308,29 +330,28 @@ export default function HomePage() {
               target="_blank"
               rel="noopener noreferrer"
               className="group flex flex-col items-center gap-4 text-center"
-              aria-label="Follow Shadhil Builders on Facebook"
             >
               <div className="relative h-48 w-48 overflow-hidden rounded-lg bg-white p-2 ring-1 ring-black/10 dark:ring-white/15">
                 {site.social.facebookQrSrc ? (
                   <Image
                     src={site.social.facebookQrSrc}
-                    alt="Facebook QR code - Shadhil Builders"
+                    alt=""
                     fill
                     sizes="192px"
                     className="object-contain"
                   />
                 ) : (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white text-black/60">
-                    <FacebookIcon className="h-12 w-12" />
+                    <FacebookIcon className="h-12 w-12" aria-hidden="true" />
                     <span className="text-[10px] uppercase tracking-wide">QR coming soon</span>
                   </div>
                 )}
               </div>
               <div className="flex items-center gap-2 text-base font-medium text-ink">
-                <FacebookIcon className="h-5 w-5 text-brand-primary dark:text-brand-secondary" />
+                <FacebookIcon className="h-5 w-5 text-brand-primary dark:text-brand-secondary" aria-hidden="true" />
                 <span>Facebook</span>
               </div>
-              <p className="text-xs text-ink/60">Shadhil Builders</p>
+              <p className="text-xs text-ink/70">Shadhil Builders</p>
             </a>
           </div>
         </div>
@@ -352,7 +373,7 @@ function DataPoint({
 }) {
   return (
     <div className={`flex flex-col gap-1 ${emphasis ? "md:pl-8" : "md:border-l md:border-brand-primary/15 md:pl-8 dark:md:border-l-chrome-text/15"}`}>
-      <span className="text-xs uppercase tracking-[0.15em] text-ink/55">{label}</span>
+      <span className="text-xs uppercase tracking-[0.15em] text-ink/70">{label}</span>
       <span className="flex items-baseline">{children}</span>
     </div>
   );
