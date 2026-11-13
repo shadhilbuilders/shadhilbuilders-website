@@ -103,6 +103,8 @@ export async function submitFeedback(
         status: "error",
         message: "We couldn't save your feedback. Please try again.",
       };
+    } else {
+      console.log(`[${result.feedbackId}] Feedback saved successfully`);
     }
     const firstName = (parsed.data.name ?? "").trim().split(/\s+/)[0] ?? "";
     const message = firstName

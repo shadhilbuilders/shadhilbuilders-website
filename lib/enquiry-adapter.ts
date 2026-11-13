@@ -84,6 +84,8 @@ export const googleSheetsWhatsAppAdapter: LeadAdapter = {
           `[${enquiryId}] CRM leads mirror failed:`,
           crmResult.error
         );
+      } else {
+        console.log(`[${enquiryId}] CRM leads mirror succeeded`);
       }
     } catch (err) {
       console.error(
