@@ -1,4 +1,22 @@
 import type { EnquiryInput, LeadResult } from "@/lib/enquiry-types";
+import { site } from "@/lib/site";
+
+/**
+ * First value that is a non-empty string after trimming.
+ *
+ * 2026-11-19: used for the CRM org/project defaults. The landing page's lead
+ * payload sends the CRM a slug the backend resolves to an id, and both the org
+ * and the project are now env-configurable (CRM_DEFAULT_ORG_SLUG,
+ * CRM_DEFAULT_PROJECT_SLUG) so pointing the site at a different CRM org is a
+ * config change rather than a code change. A whitespace-only env value counts
+ * as unset - a stray space in a Vercel variable should not become a slug.
+ */
+function firstNonEmpty(...values: Array<string | undefined | null>): string {
+  for (const value of values) {
+    if (typeof value === "string" && value.trim().length > 0) return value.trim();
+  }
+  return "";
+}
 
 /**
  * Best-effort CRM mirror for enquiries (leads).
@@ -33,11 +51,14 @@ export function buildCrmLeadPayload(input: EnquiryInput): Record<string, unknown
     preferredTime: input.preferredTime ?? "",
     // source is NOT sent - the CRM forces it to "LANDING".
     // T-ORG (2026-09-12): target a specific org + project when known. The
-    // CRM resolves slug -> id server-side; omitted / blank falls back to
-    // PUBLIC_ORG_ID / LEADS_FALLBACK_PROJECT_ID. ownerId (optional) is
-    // validated against the org by the backend before being honored.
-    orgSlug: input.orgSlug ?? "",
-    projectSlug: input.projectSlug ?? "",
+    // CRM resolves slug -> id server-side.
+    //
+    // 2026-11-19: the org is now configurable instead of a literal. Order is
+    // form value -> CRM_DEFAULT_ORG_SLUG -> the company's single org. The
+    // project has no such constant to fall back on, so an unset default sends
+    // "" and the CRM uses its own fallback project.
+    orgSlug: firstNonEmpty(input.orgSlug, process.env.CRM_DEFAULT_ORG_SLUG, site.orgSlug),
+    projectSlug: firstNonEmpty(input.projectSlug, process.env.CRM_DEFAULT_PROJECT_SLUG),
     ownerId: input.ownerId ?? "",
   };
 }

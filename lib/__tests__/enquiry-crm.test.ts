@@ -87,10 +87,59 @@ describe("mirrorEnquiryToCrm", () => {
     expect(payload.ownerId).toBe("usr-1");
   });
 
+  it("falls back to CRM_DEFAULT_ORG_SLUG / CRM_DEFAULT_PROJECT_SLUG when the visitor picked nothing", () => {
+    vi.stubEnv("CRM_DEFAULT_ORG_SLUG", "shadhil-builders");
+    vi.stubEnv("CRM_DEFAULT_PROJECT_SLUG", "shadhil-metro-heights");
+    try {
+      const payload = buildCrmLeadPayload(validEnquiry);
+      expect(payload.orgSlug).toBe("shadhil-builders");
+      expect(payload.projectSlug).toBe("shadhil-metro-heights");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("the visitor's choice beats the env default", () => {
+    vi.stubEnv("CRM_DEFAULT_ORG_SLUG", "shadhil-builders");
+    vi.stubEnv("CRM_DEFAULT_PROJECT_SLUG", "shadhil-metro-heights");
+    try {
+      const payload = buildCrmLeadPayload({
+        ...validEnquiry,
+        orgSlug: "other-org",
+        projectSlug: "villas",
+      });
+      expect(payload.orgSlug).toBe("other-org");
+      expect(payload.projectSlug).toBe("villas");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("a whitespace-only default counts as unset, and org still falls back to the company slug", () => {
+    vi.stubEnv("CRM_DEFAULT_ORG_SLUG", "   ");
+    vi.stubEnv("CRM_DEFAULT_PROJECT_SLUG", "   ");
+    try {
+      const payload = buildCrmLeadPayload(validEnquiry);
+      // site.orgSlug is the last resort for the org, so a bad env value cannot
+      // silently send "" and let the CRM pick whatever its public org is.
+      expect(payload.orgSlug).toBe("shadhil-builders");
+      // No project constant exists, so blank stays blank and the CRM applies
+      // its own fallback project.
+      expect(payload.projectSlug).toBe("");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("buildCrmLeadPayload omits targeting as empty string when absent", () => {
-    const payload = buildCrmLeadPayload(validEnquiry);
-    expect(payload.orgSlug).toBe("");
-    expect(payload.projectSlug).toBe("");
-    expect(payload.ownerId).toBe("");
+    vi.stubEnv("CRM_DEFAULT_ORG_SLUG", "");
+    vi.stubEnv("CRM_DEFAULT_PROJECT_SLUG", "");
+    try {
+      const payload = buildCrmLeadPayload({ ...validEnquiry, orgSlug: "", projectSlug: "" });
+      expect(payload.projectSlug).toBe("");
+      expect(payload.ownerId).toBe("");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

@@ -2,7 +2,6 @@
 
 import { leadSchema, getLeadAdapter, normalizePhone } from "@/lib/lead";
 import type { EnquiryInput } from "@/lib/enquiry-types";
-import { site } from "@/lib/site";
 
 export type LeadState = {
   status: "idle" | "success" | "error";
@@ -95,10 +94,10 @@ export async function submitLead(
     utmContent: parsed.data.utmContent || undefined,
     whatsappOptIn: parsed.data.whatsappOptIn,
     // T-ORG (2026-09-12): org + project targeting for the CRM leads mirror.
-    // orgSlug is the single Shadhil org (not a form field); projectSlug came
-    // through a hidden field, so read it from the raw FormData (zod strips
-    // unknown keys).
-    orgSlug: site.orgSlug,
+    // 2026-11-19: neither is hardcoded here any more. projectSlug came through
+    // a hidden field on the project page, so read it from the raw FormData
+    // (zod strips unknown keys); anything the visitor did not pick is resolved
+    // by buildCrmLeadPayload from CRM_DEFAULT_ORG_SLUG / CRM_DEFAULT_PROJECT_SLUG.
     projectSlug: raw.projectSlug || undefined,
   };
 
