@@ -35,9 +35,12 @@ export function ProjectCard({ project }: { project: Project }) {
             </span>
           ))}
         </div>
+        {/* Light surface: #62b132 on white is 2.67:1, so the light-mode hover
+            uses brand-secondary-dark (3.89:1). Dark mode keeps the bright green:
+            it reads fine on #111827. */}
         <Link
           href={`/projects/${project.slug}`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary hover:text-brand-secondary dark:text-chrome-text dark:hover:text-brand-secondary"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary hover:text-brand-secondary-dark dark:text-chrome-text dark:hover:text-brand-secondary"
         >
           View Project <ArrowRight className="h-4 w-4" />
         </Link>

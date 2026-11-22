@@ -66,7 +66,7 @@ export function CookieConsent() {
           </button>
           <button
             onClick={accept}
-            className="rounded-sm bg-brand-primary px-4 py-2 text-sm font-medium text-on-brand transition-colors hover:bg-brand-primary-dark dark:bg-brand-secondary dark:text-on-brand-secondary"
+            className="rounded-sm bg-brand-primary px-4 py-2 text-sm font-medium text-on-brand transition-colors hover:bg-brand-primary-dark hover:text-on-brand dark:bg-brand-secondary dark:text-on-brand-secondary dark:hover:bg-brand-secondary-dark dark:hover:text-on-brand-secondary"
           >
             Accept
           </button>
