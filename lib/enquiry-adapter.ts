@@ -5,7 +5,6 @@ import { appendEnquiryRow, updateEnquiryStatuses } from "@/lib/google-sheets";
 import {
   sendWhatsAppEnquiry,
   sendCustomerConfirmation,
-  toE164,
   type EnquiryForWhatsApp,
   type WhatsAppDelivery,
 } from "@/lib/whatsapp";
@@ -134,10 +133,10 @@ export const googleSheetsWhatsAppAdapter: LeadAdapter = {
       customerWaReason = "skipped";
       console.warn(`[${enquiryId}] Customer WhatsApp skipped: no opt-in`);
     } else {
-      const normalizedWa = toE164(input.whatsapp);
       tasks.push({
         key: "customer",
-        fn: () => sendCustomerConfirmation(normalizedWa, enquiryForWA),
+        // sendTemplateMessage adds the "+"; this only has to be a number.
+        fn: () => sendCustomerConfirmation(input.whatsapp as string, enquiryForWA),
       });
     }
 

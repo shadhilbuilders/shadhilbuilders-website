@@ -32,6 +32,19 @@ export function toE164(raw: string): string {
   return digits;
 }
 
+/**
+ * A phone number as the WhatsApp send expects it: `+` then country code then
+ * the number, e.g. "+919025012311".
+ *
+ * Every outbound `to` and every phone number printed inside a WhatsApp message
+ * goes through here, so a number that reaches Meta without its `+` is a bug we
+ * fix once rather than at each call site.
+ */
+export function toWhatsAppRecipient(raw: string): string {
+  const digits = toE164(raw);
+  return digits ? `+${digits}` : "";
+}
+
 export interface TemplateParameter {
   type: "text";
   text: string;
@@ -52,7 +65,8 @@ export interface WhatsAppDelivery {
 /**
  * Send a template message via the WhatsApp Cloud API.
  *
- * @param to      recipient phone number in E.164 (e.g. "919025012311")
+ * @param to      recipient phone number; any formatting is fine, it is
+ *                normalised to "+<country><number>" before sending
  * @param templateName   approved Meta template name
  * @param parameters     ordered {{1}}, {{2}}, ... body parameter values
  * @param header         optional header component (e.g. document for brochure PDF)
@@ -80,7 +94,7 @@ export async function sendTemplateMessage(
 
   const body = {
     messaging_product: "whatsapp",
-    to,
+    to: toWhatsAppRecipient(to),
     type: "template",
     template: {
       name: templateName,
@@ -156,9 +170,10 @@ export async function sendWhatsAppEnquiry(
   if (!templateName) {
     throw new Error("WHATSAPP_INTERNAL_TEMPLATE_NAME not configured");
   }
-  return sendTemplateMessage(toE164(recipient), templateName, [
+  return sendTemplateMessage(recipient, templateName, [
     { type: "text", text: enquiry.fullName },
-    { type: "text", text: enquiry.phone },
+    // The team reads this in WhatsApp, so the number carries its "+" too.
+    { type: "text", text: toWhatsAppRecipient(enquiry.phone) },
     { type: "text", text: enquiry.requirement },
     { type: "text", text: enquiry.enquiryId },
   ]);
@@ -204,7 +219,7 @@ export async function sendCustomerConfirmation(
     : undefined;
 
   return sendTemplateMessage(
-    toE164(customerWhatsApp),
+    customerWhatsApp,
     templateName,
     [
       { type: "text", text: firstName },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useForm, type UseFormRegisterReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
@@ -9,10 +9,12 @@ import Link from "next/link";
 import { z } from "zod";
 import { submitLead, type LeadState } from "@/app/actions/lead";
 import { leadSchema } from "@/lib/enquiry-schema";
+import { COUNTRIES } from "@/lib/countries";
 import { Button } from "@/components/ui/button";
 import { formatIndianCurrency } from "@/lib/currency";
 import { calculateEmi } from "@/lib/emi";
 import { LEAD_FORM_ID } from "@/lib/lead-form-id";
+import { cn } from "@/lib/utils";
 
 // Form values use the schema's INPUT type (contactMethod/whatsappOptIn optional
 // before defaults apply). The server action re-validates with the full schema.
@@ -55,8 +57,13 @@ export function LeadForm({
   const [state, setState] = useState<LeadState>(initialState);
   const [isPending, startTransition] = useTransition();
   const [formResetKey, setFormResetKey] = useState(0);
-  const successHeadingRef = useRef<HTMLHeadingElement>(null);
+  // Scopes the DOM lookup below to this form instance when two of them share
+  // a page (the contact page form and the enquiry dialog).
+  const instanceId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const formRef = useRef<HTMLFormElement>(null);
+  // The block this form lives in ("Schedule a Site Visit" card on /contact).
+  // Captured once, because the form is gone by the time a submit succeeds.
+  const anchorRef = useRef<HTMLElement | null>(null);
   const formErrorRef = useRef<HTMLDivElement>(null);
   const onSuccessRef = useRef(onSuccess);
   const onPendingChangeRef = useRef(onPendingChange);
@@ -67,12 +74,16 @@ export function LeadForm({
     handleSubmit,
     watch,
     reset,
+    clearErrors,
     formState: { errors },
   } = useForm<LeadFormValues>({
     resolver: zodResolver(leadSchema),
     defaultValues: {
       fullName: "",
       phone: "",
+      // India first: the selector defaults to it so the common path needs no
+      // interaction, and the CRM's legacy rule is applied explicitly.
+      phoneCountry: "IN",
       whatsapp: "",
       email: "",
       requirement: "",
@@ -91,8 +102,13 @@ export function LeadForm({
     },
   });
 
+  // "This is the same number as my WhatsApp" - local UI state, not a schema
+  // field: it only decides whether the WhatsApp input renders and which value
+  // is submitted under `whatsapp` (the phone number, when checked). A
+  // whatsapp number exists either way, so the opt-in checkbox stays offered.
+  const [sameWhatsAppAsPhone, setSameWhatsAppAsPhone] = useState(false);
   const whatsappValue = watch("whatsapp");
-  const showWhatsAppOptIn = (whatsappValue ?? "").trim() !== "";
+  const showWhatsAppOptIn = sameWhatsAppAsPhone || (whatsappValue ?? "").trim() !== "";
 
   // Populate UTM fields from URL search params on mount
   useEffect(() => {
@@ -147,15 +163,34 @@ export function LeadForm({
     reset((prev) => ({ ...prev, message: summary.slice(0, 2000) }));
   }, [reset]);
 
-  // Focus management: move focus to success panel heading on success
+  // After a successful submit, bring the top of the enquiry card ("Schedule a
+  // Site Visit" on /contact) to the top of the viewport, so the visitor reads the
+  // success message rather than staying parked at the bottom of the form they
+  // just submitted. The anchor is an ancestor of the form and is already in the
+  // DOM, so this does not have to wait for AnimatePresence to swap the panel in.
+  // In the enquiry dialog there is no anchor and the page must not jump.
   useEffect(() => {
-    if (state.status === "success" && state.enquiryId !== "ENQ-FAKE") {
-      const timer = setTimeout(() => {
-        successHeadingRef.current?.focus();
-      }, 100);
-      return () => clearTimeout(timer);
-    }
-  }, [state.status, state.enquiryId]);
+    anchorRef.current = formRef.current?.closest<HTMLElement>("[data-lead-form-anchor]") ?? null;
+  }, []);
+
+  useEffect(() => {
+    if (state.status !== "success") return;
+    anchorRef.current?.scrollIntoView({ block: "start" });
+
+    // Moving focus is the a11y half of the same job, and it needs the panel
+    // itself, which mounts only after the form's exit animation.
+    let tries = 0;
+    const focusPanel = () => {
+      const heading = document.querySelector<HTMLElement>(`[data-lead-success="${instanceId}"] h3`);
+      if (heading) {
+        heading.focus({ preventScroll: true });
+        return;
+      }
+      // ~2.5s: the exit animation plus a slow first paint on a low-end phone.
+      if (tries++ < 100) setTimeout(focusPanel, 25);
+    };
+    focusPanel();
+  }, [state.status, state.enquiryId, instanceId]);
 
   // Keep the callbacks current without putting them in a dependency array.
   // With an inline arrow from the caller, a dependency would re-run the effects
@@ -193,7 +228,11 @@ export function LeadForm({
     const formData = new FormData();
     formData.set("fullName", data.fullName);
     formData.set("phone", data.phone);
-    formData.set("whatsapp", data.whatsapp ?? "");
+    formData.set("phoneCountry", data.phoneCountry ?? "");
+    // When the visitor ticked "same as my WhatsApp", the phone number IS the
+    // WhatsApp number, so it is submitted under `whatsapp` and the sales team
+    // gets a usable value even though the input was hidden.
+    formData.set("whatsapp", sameWhatsAppAsPhone ? data.phone : (data.whatsapp ?? ""));
     formData.set("email", data.email ?? "");
     formData.set("requirement", data.requirement);
     formData.set("message", data.message ?? "");
@@ -221,6 +260,7 @@ export function LeadForm({
 
   function handleSendAnother() {
     reset();
+    setSameWhatsAppAsPhone(false);
     setState(initialState);
     setFormResetKey((k) => k + 1);
     setTimeout(() => {
@@ -245,11 +285,13 @@ export function LeadForm({
             role="status"
             aria-live="polite"
           >
-            <div className="rounded-lg border border-brand-primary/30 bg-brand-primary/10 p-6 text-ink dark:border-chrome-text/20 dark:bg-chrome-soft/30 dark:text-chrome-text">
+            <div
+              data-lead-success={instanceId}
+              className="rounded-lg border border-brand-primary/30 bg-brand-primary/10 p-6 text-ink dark:border-chrome-text/20 dark:bg-chrome-soft/30 dark:text-chrome-text"
+            >
               <div className="flex flex-col items-center text-center gap-3">
                 <CheckCircle2 className="h-12 w-12 text-brand-secondary" aria-hidden="true" />
                 <h3
-                  ref={successHeadingRef}
                   tabIndex={-1}
                   className="font-serif text-2xl font-semibold text-ink dark:text-chrome-text"
                 >
@@ -335,37 +377,90 @@ export function LeadForm({
               register={register("fullName")}
             />
 
-            <Field
-              label="Phone Number"
-              type="tel"
-              error={errors.phone?.message}
-              required
-              autoComplete="tel"
-              placeholder="9876543210"
-              register={register("phone")}
-              onInput={(e) => {
-                const el = e.currentTarget;
-                el.value = digitsOnly(el.value, 12);
-              }}
-            />
+            {/* Country + phone side by side: the country tells the CRM how to
+                read a national number that is not Indian (UAE 9 digits,
+                Singapore 8). India is preselected so the common path needs no
+                interaction. */}
+            <div className="grid grid-cols-[minmax(0,8.5rem)_1fr] gap-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
+              <div>
+                <label htmlFor="phoneCountry" className="mb-1 block text-sm font-medium text-ink">
+                  Country
+                </label>
+                <select
+                  id="phoneCountry"
+                  autoComplete="country"
+                  aria-describedby={errors.phoneCountry ? "phoneCountry-error" : undefined}
+                  className="min-h-11 w-full rounded-sm border border-brand-primary/30 bg-raised px-2 text-sm text-ink focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary dark:border-chrome-text/20 dark:focus:border-brand-secondary dark:focus:ring-brand-secondary"
+                  {...register("phoneCountry")}
+                >
+                  {COUNTRIES.map((country) => (
+                    <option key={country.code} value={country.code}>
+                      {country.dial ? `${country.name} ${country.dial}` : country.name}
+                    </option>
+                  ))}
+                </select>
+                {errors.phoneCountry && (
+                  <p id="phoneCountry-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
+                    {errors.phoneCountry.message}
+                  </p>
+                )}
+              </div>
+
+              <Field
+                label="Phone Number"
+                type="tel"
+                error={errors.phone?.message}
+                required
+                autoComplete="tel"
+                inputClassName="min-h-11"
+                placeholder="9876543210"
+                register={register("phone")}
+                onInput={(e) => {
+                  const el = e.currentTarget;
+                  el.value = digitsOnly(el.value, 15);
+                }}
+              />
+            </div>
 
             {variant === "full" && (
               <>
-                <div>
-                  <Field
-                    label="WhatsApp Number"
-                    type="tel"
-                    error={errors.whatsapp?.message}
-                    autoComplete="tel"
-                    placeholder="9876543210"
-                    register={register("whatsapp")}
-                    onInput={(e) => {
-                      const el = e.currentTarget;
-                      el.value = digitsOnly(el.value, 12);
-                    }}
-                  />
+                <div className="space-y-3">
+                  <label
+                    htmlFor="sameWhatsAppAsPhone"
+                    className="flex cursor-pointer items-start gap-2 text-sm text-ink dark:text-chrome-text"
+                  >
+                    <input
+                      id="sameWhatsAppAsPhone"
+                      type="checkbox"
+                      className="mt-0.5 h-4 w-4 rounded-sm border-brand-primary/30 accent-brand-secondary dark:border-brand-secondary"
+                      checked={sameWhatsAppAsPhone}
+                      onChange={(e) => {
+                        setSameWhatsAppAsPhone(e.target.checked);
+                        // The input is hidden while this is on, so a stale
+                        // error on it would block submit with nothing on
+                        // screen to explain why.
+                        if (e.target.checked) clearErrors("whatsapp");
+                      }}
+                    />
+                    <span>This is the same number as my WhatsApp</span>
+                  </label>
+
+                  {!sameWhatsAppAsPhone && (
+                    <Field
+                      label="WhatsApp Number"
+                      type="tel"
+                      error={errors.whatsapp?.message}
+                      autoComplete="tel"
+                      placeholder="9876543210"
+                      register={register("whatsapp")}
+                      onInput={(e) => {
+                        const el = e.currentTarget;
+                        el.value = digitsOnly(el.value, 12);
+                      }}
+                    />
+                  )}
                   {showWhatsAppOptIn && (
-                    <div className="mt-3">
+                    <div>
                       <label className="flex items-start gap-2 text-sm text-ink dark:text-chrome-text cursor-pointer">
                         <input
                           type="checkbox"
@@ -500,6 +595,7 @@ function Field({
   placeholder,
   error,
   autoComplete,
+  inputClassName,
   register,
   onInput,
 }: {
@@ -509,6 +605,8 @@ function Field({
   placeholder?: string;
   error?: string;
   autoComplete?: string;
+  /** Extra classes for the control (e.g. a taller touch target). */
+  inputClassName?: string;
   register: UseFormRegisterReturn;
   onInput?: (e: React.FormEvent<HTMLInputElement>) => void;
 }) {
@@ -527,7 +625,7 @@ function Field({
           id={register.name}
           rows={4}
           placeholder={placeholder}
-          className={inputClass}
+          className={cn(inputClass, inputClassName)}
           aria-invalid={!!error}
           aria-describedby={errorId}
           {...register}
@@ -537,7 +635,7 @@ function Field({
           id={register.name}
           type={type}
           placeholder={placeholder}
-          className={inputClass}
+          className={cn(inputClass, inputClassName)}
           autoComplete={autoComplete}
           aria-invalid={!!error}
           aria-describedby={errorId}

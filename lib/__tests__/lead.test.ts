@@ -124,3 +124,49 @@ describe("leadSchema", () => {
     expect(result.success).toBe(false);
   });
 });
+
+describe("leadSchema phoneCountry", () => {
+  const base = {
+    fullName: "John Doe",
+    requirement: "site-visit",
+    contactMethod: "phone" as const,
+  };
+
+  it("accepts a 9-digit UAE number when the country is AE", () => {
+    const result = leadSchema.safeParse({ ...base, phone: "501234567", phoneCountry: "AE" });
+    expect(result.success).toBe(true);
+  });
+
+  it("accepts an 8-digit Singapore number when the country is SG", () => {
+    const result = leadSchema.safeParse({ ...base, phone: "81234567", phoneCountry: "SG" });
+    expect(result.success).toBe(true);
+  });
+
+  it("keeps the 10-digit floor when no country is sent", () => {
+    const result = leadSchema.safeParse({ ...base, phone: "501234567" });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0].path).toEqual(["phone"]);
+      expect(result.error.issues[0].message).toContain("10-digit");
+    }
+  });
+
+  it("uppercases the country code", () => {
+    const result = leadSchema.safeParse({ ...base, phone: "501234567", phoneCountry: "ae" });
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.phoneCountry).toBe("AE");
+  });
+
+  it("rejects a code that is not a country", () => {
+    const result = leadSchema.safeParse({ ...base, phone: "501234567", phoneCountry: "ZZ" });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0].path).toEqual(["phoneCountry"]);
+    }
+  });
+
+  it("rejects an Indian number that is too long even with a country", () => {
+    const result = leadSchema.safeParse({ ...base, phone: "1".repeat(16), phoneCountry: "IN" });
+    expect(result.success).toBe(false);
+  });
+});

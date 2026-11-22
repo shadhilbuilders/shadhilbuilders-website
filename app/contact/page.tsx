@@ -80,7 +80,13 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="rounded-lg border border-brand-primary/20 bg-surface p-6 sm:p-8 dark:border-chrome-text/15">
+          {/* data-lead-form-anchor: the lead form scrolls this card (its title
+              included) to the top of the viewport when a submission succeeds.
+              scroll-mt clears the fixed site header. Keep both if you move it. */}
+          <div
+            data-lead-form-anchor
+            className="scroll-mt-24 rounded-lg border border-brand-primary/20 bg-surface p-6 sm:p-8 md:scroll-mt-28 dark:border-chrome-text/15"
+          >
             <h2 className="mb-6 font-serif text-2xl text-ink">Schedule a Site Visit</h2>
             <LeadForm />
           </div>

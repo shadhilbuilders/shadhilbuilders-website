@@ -43,6 +43,10 @@ export function buildCrmLeadPayload(input: EnquiryInput): Record<string, unknown
   return {
     fullName: input.fullName,
     phone: input.phone,
+    // The CRM needs the country to read a bare national number (UAE 9 digits,
+    // Singapore 8). Omitted entirely when absent so the payload for a legacy
+    // Indian enquiry stays byte-identical and the CRM applies its Indian rule.
+    ...(input.phoneCountry ? { phoneCountry: input.phoneCountry } : {}),
     email: input.email ?? "",
     requirement: input.requirement,
     message: input.message ?? "",

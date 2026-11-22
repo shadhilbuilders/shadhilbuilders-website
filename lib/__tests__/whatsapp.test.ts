@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { sendTemplateMessage, sendWhatsAppEnquiry, sendCustomerConfirmation, toE164 } from "@/lib/whatsapp";
+import {
+  sendTemplateMessage,
+  sendWhatsAppEnquiry,
+  sendCustomerConfirmation,
+  toE164,
+  toWhatsAppRecipient,
+} from "@/lib/whatsapp";
 
 // Mock global fetch
 const mockFetch = vi.fn();
@@ -23,6 +29,24 @@ describe("toE164", () => {
   });
 });
 
+describe("toWhatsAppRecipient", () => {
+  it("always prefixes the country code with +", () => {
+    expect(toWhatsAppRecipient("919876543210")).toBe("+919876543210");
+    expect(toWhatsAppRecipient("+91 98765-43210")).toBe("+919876543210");
+    expect(toWhatsAppRecipient("91 98765 43210")).toBe("+919876543210");
+    expect(toWhatsAppRecipient("+12025551234")).toBe("+12025551234");
+  });
+
+  it("never doubles an existing +", () => {
+    expect(toWhatsAppRecipient("+919025012311")).toBe("+919025012311");
+  });
+
+  it("stays empty for an empty number instead of emitting a bare +", () => {
+    expect(toWhatsAppRecipient("")).toBe("");
+    expect(toWhatsAppRecipient("   ")).toBe("");
+  });
+});
+
 describe("sendTemplateMessage", () => {
   it("sends a template message and returns sent", async () => {
     mockFetch.mockResolvedValueOnce({
@@ -40,7 +64,7 @@ describe("sendTemplateMessage", () => {
     expect(url).toContain("test-phone-id");
     expect(opts.headers.Authorization).toBe("Bearer test-token");
     const body = JSON.parse(opts.body);
-    expect(body.to).toBe("919876543210");
+    expect(body.to).toBe("+919876543210");
     expect(body.template.name).toBe("test_template");
     expect(body.template.components[0].parameters[0].text).toBe("hello");
   });
@@ -104,7 +128,7 @@ describe("sendWhatsAppEnquiry", () => {
     const params = body.template.components[0].parameters;
     expect(params).toHaveLength(4);
     expect(params[0].text).toBe("John Doe");
-    expect(params[1].text).toBe("919876543210");
+    expect(params[1].text).toBe("+919876543210");
     expect(params[2].text).toBe("site-visit");
     expect(params[3].text).toBe("ENQ-20260826-A3F9");
   });
@@ -125,7 +149,7 @@ describe("sendWhatsAppEnquiry", () => {
     const params = JSON.parse(mockFetch.mock.calls[0][1].body).template.components[0].parameters;
     expect(params).toHaveLength(4);
     expect(params[0].text).toBe("John");
-    expect(params[1].text).toBe("919876543210");
+    expect(params[1].text).toBe("+919876543210");
     expect(params[2].text).toBe("pricing");
     expect(params[3].text).toBe("ENQ-20260826-A3F9");
   });
@@ -147,6 +171,8 @@ describe("sendCustomerConfirmation", () => {
     });
     const body = JSON.parse(mockFetch.mock.calls[0][1].body);
     expect(body.template.name).toBe("customer_enquiry_confirmation");
+    // The customer's number reaches Meta with its "+", like every send.
+    expect(body.to).toBe("+919876543210");
     const components = body.template.components;
     // Header component (document) should be first
     expect(components[0].type).toBe("header");

@@ -131,6 +131,20 @@ describe("mirrorEnquiryToCrm", () => {
     }
   });
 
+  it("buildCrmLeadPayload carries the phone country and omits it when absent", () => {
+    expect(buildCrmLeadPayload({ ...validEnquiry, phoneCountry: "AE" }).phoneCountry).toBe("AE");
+    expect("phoneCountry" in buildCrmLeadPayload(validEnquiry)).toBe(false);
+  });
+
+  it("sends phoneCountry in the POST body", async () => {
+    const fetchMock = await mockFetchOnce(201, { ok: true });
+    await mirrorEnquiryToCrm({ ...validEnquiry, phone: "501234567", phoneCountry: "AE" });
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+    expect(body.phone).toBe("501234567");
+    expect(body.phoneCountry).toBe("AE");
+  });
+
   it("buildCrmLeadPayload omits targeting as empty string when absent", () => {
     vi.stubEnv("CRM_DEFAULT_ORG_SLUG", "");
     vi.stubEnv("CRM_DEFAULT_PROJECT_SLUG", "");

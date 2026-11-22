@@ -13,6 +13,9 @@ export type WhatsAppDeliveryStatus = "sent" | "failed" | "skipped";
 export interface EnquiryInput {
   fullName: string;
   phone: string;
+  /** ISO 3166-1 alpha-2 of the number as typed ("IN", "AE", "US"). Optional:
+   *  absent means the CRM applies its legacy Indian rule. */
+  phoneCountry?: string;
   whatsapp?: string;
   email?: string;
   requirement: string;

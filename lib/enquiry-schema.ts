@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ISO_COUNTRY_CODES } from "@/lib/countries";
 
 // ---------------------------------------------------------------------------
 // Phone normalization (Indian + international → E.164)
@@ -26,8 +27,10 @@ export function normalizePhone(raw: string): string {
   if (/^0\d{10}$/.test(digits)) return "91" + digits.slice(1);
   // Indian mobile: 10 digits starting with 6-9 → prepend 91
   if (/^[6-9]\d{9}$/.test(digits)) return "91" + digits;
-  // International: 7+ digits, starts with a valid country code
-  if (/^\d{7,15}$/.test(digits)) return digits;
+  // International: 6+ digits, starts with a valid country code. The floor is 6,
+  // not 7, because a national number validated against a country can be that
+  // short - the CRM canonicalises using phoneCountry.
+  if (/^\d{6,15}$/.test(digits)) return digits;
 
   throw new Error("Invalid phone number format");
 }
@@ -38,8 +41,26 @@ export function normalizePhone(raw: string): string {
 
 export const leadSchema = z.object({
   fullName: z.string().min(2, "Name is required").max(100, "Name is too long"),
-  phone: z.string().min(10, "Please enter a valid 10-digit mobile number").max(13, "Phone number is too long"),
-  whatsapp: z.string().max(13, "WhatsApp number is too long").optional().or(z.literal("")),
+  // Length is checked on submit against the digit count (see superRefine): spaces,
+  // dashes, brackets and a leading + are formatting, not content. 24 characters is
+  // room for a 15-digit number plus separators.
+  phone: z.string().max(24, "Phone number is too long"),
+  // ISO 3166-1 alpha-2 of the number's country, uppercased. Optional: absent
+  // keeps the legacy Indian rule, both here and in the CRM. Validated against
+  // the real ISO list in lib/countries.ts, not a /^[A-Z]{2}$/ shape.
+  phoneCountry: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .refine(
+      (value) => value === "" || ISO_COUNTRY_CODES.has(value),
+      "Please select a valid country"
+    )
+    .optional(),
+  // Same bound as `phone`: when the visitor ticks "same number as my WhatsApp"
+  // the phone value is submitted here, and an international number can be up
+  // to 15 digits (normalizePhone enforces 6-15).
+  whatsapp: z.string().max(24, "WhatsApp number is too long").optional().or(z.literal("")),
   email: z.email("Please enter a valid email").max(200, "Email is too long").optional().or(z.literal("")),
   requirement: z.string().min(1, "Please select a requirement").max(50, "Requirement is too long"),
   message: z.string().max(2000, "Message is too long").optional().or(z.literal("")),
@@ -56,6 +77,21 @@ export const leadSchema = z.object({
   utmContent: z.string().max(200).optional().or(z.literal("")),
   // Honeypot - must be empty for real users
   company: z.string().max(0, "Invalid submission").optional().or(z.literal("")),
+}).superRefine((data, ctx) => {
+  // Country-aware phone bound. A national number from a known country can be
+  // shorter than an Indian mobile: UAE is 9 digits, Singapore 8. Without a
+  // country the old 10-digit Indian floor stays. 15 digits is the E.164 ceiling.
+  const digits = data.phone.replace(/\D/g, "");
+  const min = data.phoneCountry ? 6 : 10;
+  if (digits.length < min || digits.length > 15) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["phone"],
+      message: data.phoneCountry
+        ? "Please enter a valid phone number (6-15 digits)"
+        : "Please enter a valid 10-digit mobile number",
+    });
+  }
 });
 
 export type LeadInput = z.infer<typeof leadSchema>;

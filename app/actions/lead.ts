@@ -18,6 +18,7 @@ export async function submitLead(
   const raw = {
     fullName: String(formData.get("fullName") ?? ""),
     phone: String(formData.get("phone") ?? ""),
+    phoneCountry: String(formData.get("phoneCountry") ?? ""),
     whatsapp: String(formData.get("whatsapp") ?? ""),
     email: String(formData.get("email") ?? ""),
     requirement: String(formData.get("requirement") ?? ""),
@@ -79,6 +80,10 @@ export async function submitLead(
   const enquiryInput: EnquiryInput = {
     fullName: parsed.data.fullName,
     phone: normalizedPhone,
+    // ISO code of the country the visitor picked; the CRM canonicalises the
+    // national number with it. Empty (form not rendered with the selector)
+    // stays undefined so the CRM's legacy Indian rule applies.
+    phoneCountry: parsed.data.phoneCountry || undefined,
     whatsapp: normalizedWhatsapp,
     email: parsed.data.email || undefined,
     requirement: parsed.data.requirement,
