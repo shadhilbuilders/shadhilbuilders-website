@@ -6,7 +6,16 @@ allowBuilds:
 # googleapis-common declares qs ^6.7.0, so >=6.16.0 stays within the
 # declared range - this only forces the lockfile to pick the patched one.
 overrides:
-  "qs@<6.16.0": ">=6.16.0"
+  "qs@<6.16.1": ">=6.16.1"
+  # cross-spawn < 7.1.1: command injection on Windows when spawning .bat files
+  # (critical). Reached only through googleapis -> gaxios -> rimraf -> glob, and
+  # the app runs on Linux, but the patch is a no-op so take it.
+  "cross-spawn@<7.1.1": ">=7.1.1"
+  # source-map-js < 1.2.2: event-loop DoS via indexed source maps.
+  "source-map-js@<1.2.2": ">=1.2.2"
+  # brace-expansion 2.x < 2.1.7: quadratic expansion of nested brace groups.
+  # Scoped to the 2.x line so minimatch 3 keeps its 1.x copy.
+  "brace-expansion@>=2.0.0 <2.1.7": ">=2.1.7"
   # Vite < 6.4.3: GHSA path traversal + server.fs.deny bypass (dev server).
   # Esbuild < 0.25.0: dev-server request forgery. Dev toolchain only -
   # nothing in the production bundle depends on vite/esbuild.
