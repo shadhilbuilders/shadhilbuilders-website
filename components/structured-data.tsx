@@ -62,7 +62,7 @@ export function StructuredData() {
     inLanguage: "en-IN",
     publisher: { "@id": `${site.url}/#organization` },
     description:
-      "Premium 3 to 5 BHK luxury villas in Mudichur, Tambaram, Chennai. CMDA & RERA approved. Launching at ₹6,499/sq. ft.",
+      "Premium 3 to 5 BHK luxury villas in Mudichur, Tambaram, Chennai. CMDA approved. Launching at ₹6,499/sq. ft.",
   };
 
   return (

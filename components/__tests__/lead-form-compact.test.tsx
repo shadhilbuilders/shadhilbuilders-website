@@ -45,7 +45,14 @@ describe("LeadForm compact variant", () => {
     expect(container.querySelector("form")?.id).toBe("");
     expect(container.querySelector('button[type="submit"]')).not.toBeNull();
     expect(screen.getByLabelText(/WhatsApp Number/i)).toBeTruthy();
-    expect(screen.getByLabelText(/Message/i)).toBeTruthy();
+  });
+
+  it("drops message, contact method and preferred date from the full form", () => {
+    render(<LeadForm />);
+    expect(screen.queryByLabelText(/Message/i)).toBeNull();
+    expect(screen.queryByLabelText(/Preferred contact method/i)).toBeNull();
+    expect(screen.queryByLabelText(/Preferred date/i)).toBeNull();
+    expect(screen.queryByRole("radio")).toBeNull();
   });
 
   it("submits source=homepage-modal and the project slug", async () => {

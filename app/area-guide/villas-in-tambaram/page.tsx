@@ -11,7 +11,7 @@ import { whatsappUrl } from "@/lib/site";
 export const metadata: Metadata = buildMetadata({
   title: "Villas in Tambaram - Premium Living near Chennai",
   description:
-    "Explore premium 3 to 5 BHK villas in Tambaram, Chennai. Shadhil Metro Heights offers gated community living with excellent connectivity to airport, railway, and SIPCOT. CMDA & RERA approved.",
+    "Explore premium 3 to 5 BHK villas in Tambaram, Chennai. Shadhil Metro Heights offers gated community living with excellent connectivity to airport, railway, and SIPCOT. CMDA approved.",
   path: "/area-guide/villas-in-tambaram",
 });
 

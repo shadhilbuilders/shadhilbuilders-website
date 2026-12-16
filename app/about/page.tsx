@@ -40,7 +40,7 @@ export default function AboutPage() {
               exceptional comfort and long-term value.
             </p>
             <p>
-              The project features <strong className="font-semibold text-ink">114 premium 5 BHK</strong>{" "}
+              The project features <strong className="font-semibold text-ink">130 premium 3 to 5 BHK</strong>{" "}
               independent luxury villas, ensuring complete privacy and a true independent living
               experience.
             </p>

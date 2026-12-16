@@ -63,7 +63,7 @@ export default function OGImage() {
             <span style={{ color: "#a0aec0", fontSize: "16px" }}>per sq. ft.</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <span style={{ color: "#62b132", fontSize: "36px", fontWeight: 700 }}>114</span>
+            <span style={{ color: "#62b132", fontSize: "36px", fontWeight: 700 }}>130</span>
             <span style={{ color: "#a0aec0", fontSize: "16px" }}>luxury villas</span>
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>

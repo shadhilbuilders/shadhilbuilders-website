@@ -510,23 +510,23 @@ export default async function ProjectPage({
       <section className="cv-auto bg-raised px-4 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-5xl">
           <h2 className="mb-8 text-center font-serif text-3xl text-ink sm:text-4xl">Approvals &amp; Documents</h2>
-          <div className="grid gap-4 sm:gap-6 md:grid-cols-3">
-            {project.documents?.map((doc) => (
-              <Card key={doc.name}>
-                <CardContent>
-                  <h3 className="mb-2 font-medium text-ink">{doc.name}</h3>
-                  <p className="mb-4 text-sm text-ink/70">{doc.description}</p>
-                  {doc.file ? (
-                    <a href={doc.file} download className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary dark:text-brand-secondary">
-                      <Download className="h-4 w-4" /> Download
-                    </a>
-                  ) : (
-                    <span className="text-sm text-ink/70">Details coming soon</span>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          {project.documents?.some((doc) => doc.file) && (
+            <div className="grid gap-4 sm:gap-6 md:grid-cols-3">
+              {project.documents
+                .filter((doc) => doc.file)
+                .map((doc) => (
+                  <Card key={doc.name}>
+                    <CardContent>
+                      <h3 className="mb-2 font-medium text-ink">{doc.name}</h3>
+                      <p className="mb-4 text-sm text-ink/70">{doc.description}</p>
+                      <a href={doc.file} download className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary dark:text-brand-secondary">
+                        <Download className="h-4 w-4" /> Download
+                      </a>
+                    </CardContent>
+                  </Card>
+                ))}
+            </div>
+          )}
 
           {/* Brochure PDF download */}
           <div className="mt-6 flex flex-col items-center gap-4 rounded-lg border border-brand-primary/30 bg-surface p-6 text-center sm:flex-row sm:justify-between sm:text-left dark:border-chrome-text/20">

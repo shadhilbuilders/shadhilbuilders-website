@@ -71,7 +71,7 @@ export function SiteFooter() {
 
         <div className="mb-6 border-t border-brand-primary/20 pt-6">
           <p className="text-xs leading-relaxed text-chrome-text/60">
-            <strong className="text-brand-secondary">RERA Disclaimer:</strong> RERA No: <em className="text-brand-secondary">[Pending - awaiting client confirmation]</em> | CMDA Approved.
+            <strong className="text-brand-secondary">Approvals:</strong> CMDA Approved.
             Prices, availability, specifications, images, and project details are subject to change without notice.
             Final information should be confirmed with the builder. Conceptual renders and AI-generated visuals are
             for illustration only and do not represent actual property photographs.

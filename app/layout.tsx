@@ -22,7 +22,7 @@ const notoSerif = Noto_Serif({
 });
 
 const SITE_DESCRIPTION =
-  "Shadhil Builders & Constructions builds premium 3 to 5 BHK luxury villas in Mudichur, Tambaram, Chennai. CMDA & RERA approved. Launching at ₹6,499/sq. ft.";
+  "Shadhil Builders & Constructions builds premium 3 to 5 BHK luxury villas in Mudichur, Tambaram, Chennai. CMDA approved. Launching at ₹6,499/sq. ft.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

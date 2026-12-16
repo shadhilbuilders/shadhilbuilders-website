@@ -6,7 +6,7 @@ import { ProjectCard } from "@/components/project-card";
 export const metadata: Metadata = buildMetadata({
   title: "Villa Projects in Tambaram, Chennai",
   description:
-    "Current residential villa projects by Shadhil Builders & Constructions in Mudichur and Tambaram, Chennai. 3 to 5 BHK gated communities, CMDA and RERA approved.",
+    "Current residential villa projects by Shadhil Builders & Constructions in Mudichur and Tambaram, Chennai. 3 to 5 BHK gated communities, CMDA approved.",
   path: "/projects",
 });
 

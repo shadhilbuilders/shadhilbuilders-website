@@ -147,7 +147,7 @@ export const projects: Project[] = [
       { name: "Phase 2", units: 54, config: "3 to 5 BHK Villas", status: "Upcoming" },
     ],
     description:
-      "A premium gated villa community thoughtfully designed for families seeking a luxurious, secure, and peaceful lifestyle. Every villa is crafted with modern architecture, spacious interiors, and high-quality construction to deliver exceptional comfort and long-term value. The project features 114 premium 5 BHK independent luxury villas, ensuring complete privacy and a true independent living experience.",
+      "A premium gated villa community thoughtfully designed for families seeking a luxurious, secure, and peaceful lifestyle. Every villa is crafted with modern architecture, spacious interiors, and high-quality construction to deliver exceptional comfort and long-term value. The project features 130 premium 3 to 5 BHK independent luxury villas, ensuring complete privacy and a true independent living experience.",
     heroImage: "/brochure-source/Hero_light.JPG",
 
     // "Size Range" and "Launch Price" values below are derived at render
@@ -155,7 +155,7 @@ export const projects: Project[] = [
     // `deriveDisplayStats` in app/projects/[slug]/page.tsx) - these string
     // values are just a fallback for projects without structured pricing.
     stats: [
-      { label: "Total Villas", value: "114" },
+      { label: "Total Villas", value: "130" },
       { label: "Configuration", value: "3 to 5 BHK" },
       { label: "Size Range", value: "1407–3804 sq. ft." },
       { label: "Launch Price", value: "₹6,499/sq. ft." },
@@ -326,18 +326,17 @@ export const projects: Project[] = [
 
     documents: [
       { name: "CMDA Approval", description: "CMDA approved development." },
-      { name: "RERA Registration", description: "RERA number pending - awaiting client confirmation." },
       { name: "Master Plan", description: "Site layout with plot numbers and areas." },
     ],
 
     faq: [
       { question: "Where is the project located?", answer: "Mudichur, Tambaram, Chennai." },
       { question: "What is the configuration?", answer: "All villas are 3 to 5 BHK, sized 1407–3804 sq. ft." },
-      { question: "How many villas are there?", answer: "114 villas across Phase 1 (59) and Phase 2 (54)." },
+      { question: "How many villas are there?", answer: "130 villas across Phase 1 and Phase 2." },
       { question: "Is parking included?", answer: "Yes, covered car parking is included." },
       { question: "Is a modular kitchen included?", answer: "Yes, a granite platform with SS sink is included." },
       { question: "Is there a lift?", answer: "Lift provision is included." },
-      { question: "What approvals are available?", answer: "CMDA approved and RERA registered (RERA number pending - awaiting client confirmation)." },
+      { question: "What approvals are available?", answer: "CMDA approved. Approval documents are shared during a site visit." },
       { question: "What is the current price?", answer: "Launch price is ₹6,499 per sq. ft. Contact for current pricing." },
       { question: "How can I schedule a site visit?", answer: "Use the enquiry form, call, or WhatsApp us." },
     ],

@@ -4,12 +4,19 @@ import { site } from "@/lib/site";
 /**
  * Shared metadata for every page below the root layout.
  *
- * Note what is deliberately absent: og:image and twitter:image. Next builds
- * those from app/opengraph-image.tsx and stamps them into every route, but a
- * page that returns its own `openGraph` object replaces the layout's wholesale.
- * So each call here repeats siteName, locale and type - and leaves images to
- * the file convention, which is the only source that actually exists on disk.
+ * `images` is set explicitly here. app/opengraph-image.tsx does NOT propagate
+ * into routes that return their own `openGraph` object, and every page below
+ * this one does, which left ten of eleven routes with no og:image: a share of
+ * /projects or the project page rendered as a bare link. `/opengraph-image` is
+ * the generated 1200x630 PNG and resolves without the build hash.
  */
+const SHARE_IMAGE = {
+  url: `${site.url}/opengraph-image`,
+  width: 1200,
+  height: 630,
+  alt: `${site.name} - premium luxury villas in Mudichur, Tambaram, Chennai`,
+};
+
 export function buildMetadata({
   title,
   description,
@@ -31,11 +38,13 @@ export function buildMetadata({
       type: "website",
       siteName: site.name,
       locale: "en_IN",
+      images: [SHARE_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [SHARE_IMAGE.url],
     },
   };
 }

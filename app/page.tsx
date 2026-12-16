@@ -35,7 +35,7 @@ export const metadata: Metadata = buildMetadata({
   // applies to child segments, and app/page.tsx sits in the root segment.
   title: "3 to 5 BHK Luxury Villas in Mudichur, Tambaram | Shadhil Builders",
   description:
-    "114 CMDA & RERA approved 3 to 5 BHK villas in Mudichur, Tambaram, Chennai. 1407 to 3804 sq. ft., from ₹6,499/sq. ft. No wall sharing, 100% Vasthu compliant.",
+    "130 CMDA approved 3 to 5 BHK villas in Mudichur, Tambaram, Chennai. 1407 to 3804 sq. ft., from ₹6,499/sq. ft. No wall sharing, 100% Vasthu compliant.",
   path: "/",
 });
 
@@ -60,15 +60,28 @@ export default function HomePage() {
         {/* Left-side scrim: dark on the left for text legibility,
             transparent on the right so the villa image is fully visible.
             On mobile the scrim covers full width (no image visible behind text).
-            Scrim starts below the header so the logo's green is not washed out by navy. */}
+            Scrim starts below the header so the logo's green is not washed out by navy.
+            Measured on the built page, all seven slides, text hidden and the
+            composited background sampled in each text rect: at /80 to /20 the
+            H1 band averaged 2.78:1 (bright render pixels sat at 1.1:1), under
+            the 3:1 large-text floor. The root cause was the slider, not the
+            gradient: its active slide is z-10 and the slider root created no
+            stacking context, so the image painted over every scrim. With
+            `isolate` on the slider and these two layers the H1 now measures
+            9.2-14.4:1 mean, worst pixel 4.4:1, and the eyebrow clears 4.5:1 on
+            the brightest slide. */}
         <div
-          className="pointer-events-none absolute bottom-0 left-0 top-20 w-full bg-gradient-to-r from-brand-primary/80 via-brand-primary/50 to-brand-primary/20 sm:top-28 sm:w-2/3 sm:via-brand-primary/40 sm:to-transparent"
+          className="pointer-events-none absolute bottom-0 left-0 right-0 top-20 bg-brand-primary/30 sm:top-28"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute bottom-0 left-0 top-20 w-full bg-gradient-to-r from-brand-primary/88 via-brand-primary/62 to-brand-primary/15 sm:top-28 sm:w-4/5 sm:via-brand-primary/60 sm:to-transparent"
           aria-hidden="true"
         />
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-24 md:py-32">
           <div className="max-w-2xl">
-            <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-brand-secondary sm:mb-5 sm:text-xs md:text-sm">
+            <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-brand-secondary-light sm:mb-5 sm:text-xs md:text-sm">
               Shadhil Metro Heights · Mudichur, Tambaram
             </p>
             {/* The h1 has to say what the page is about. "Say goodbye to flat
@@ -82,10 +95,10 @@ export default function HomePage() {
               Say goodbye to flat culture.
             </p>
             <p className="mb-6 max-w-xl text-base leading-relaxed text-chrome-text/85 sm:mb-8 sm:text-lg md:text-xl">
-              114 premium 3 to 5 BHK villas in a private gated community.
-              CMDA &amp; RERA approved.
+              130 premium 3 to 5 BHK villas in a private gated community.
+              CMDA approved.
             </p>
-            <p className="mb-8 text-sm font-medium text-brand-secondary sm:mb-10 sm:text-base">
+            <p className="mb-8 text-sm font-medium text-chrome-text/90 sm:mb-10 sm:text-base">
               Live the life you deserve.
             </p>
 
@@ -148,7 +161,7 @@ export default function HomePage() {
             <span className="ml-1 text-sm text-ink/70">sq. ft.</span>
           </DataPoint>
           <DataPoint label="Total Villas">
-            <span className="font-mono text-2xl text-ink md:text-3xl">114</span>
+            <span className="font-mono text-2xl text-ink md:text-3xl">130</span>
           </DataPoint>
         </div>
 
@@ -302,7 +315,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="mx-auto grid max-w-2xl gap-8 sm:grid-cols-2">
+          <div className={`mx-auto grid max-w-2xl gap-8 ${site.social.facebookQrSrc ? "sm:grid-cols-2" : ""}`}>
             <a
               href={site.social.instagramUrl}
               target="_blank"
@@ -325,14 +338,14 @@ export default function HomePage() {
               <p className="text-xs text-ink/70">@shadhilbuilders</p>
             </a>
 
-            <a
-              href={site.social.facebookUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex flex-col items-center gap-4 text-center"
-            >
-              <div className="relative h-48 w-48 overflow-hidden rounded-lg bg-white p-2 ring-1 ring-black/10 dark:ring-white/15">
-                {site.social.facebookQrSrc ? (
+            {site.social.facebookQrSrc && (
+              <a
+                href={site.social.facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex flex-col items-center gap-4 text-center"
+              >
+                <div className="relative h-48 w-48 overflow-hidden rounded-lg bg-white p-2 ring-1 ring-black/10 dark:ring-white/15">
                   <Image
                     src={site.social.facebookQrSrc}
                     alt=""
@@ -340,19 +353,14 @@ export default function HomePage() {
                     sizes="192px"
                     className="object-contain"
                   />
-                ) : (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white text-black/60">
-                    <FacebookIcon className="h-12 w-12" aria-hidden="true" />
-                    <span className="text-[10px] uppercase tracking-wide">QR coming soon</span>
-                  </div>
-                )}
-              </div>
-              <div className="flex items-center gap-2 text-base font-medium text-ink">
-                <FacebookIcon className="h-5 w-5 text-brand-primary dark:text-brand-secondary" aria-hidden="true" />
-                <span>Facebook</span>
-              </div>
-              <p className="text-xs text-ink/70">Shadhil Builders</p>
-            </a>
+                </div>
+                <div className="flex items-center gap-2 text-base font-medium text-ink">
+                  <FacebookIcon className="h-5 w-5 text-brand-primary dark:text-brand-secondary" aria-hidden="true" />
+                  <span>Facebook</span>
+                </div>
+                <p className="text-xs text-ink/70">Shadhil Builders</p>
+              </a>
+            )}
           </div>
         </div>
       </section>

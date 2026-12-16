@@ -71,7 +71,7 @@ export function HeroSlider({
 
   return (
     <div
-      className="relative h-full w-full overflow-hidden"
+      className="relative isolate h-full w-full overflow-hidden"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >

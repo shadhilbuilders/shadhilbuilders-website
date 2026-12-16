@@ -126,6 +126,8 @@ export function LeadForm({
 
   // Prefill `message` with a one-line summary of the EMI calculator scenario
   // the lead was just looking at, when the CTA carried emi_* query params.
+  // The Message field is no longer rendered, but the value still rides FormData
+  // to Sheets and the CRM, so sales keeps the context the lead clicked from.
   // Reuses the same window.location.search pattern as the UTM effect above
   // (deliberately not useSearchParams() - see components/emi-calculator.tsx
   // for why).
@@ -510,41 +512,14 @@ export function LeadForm({
               )}
             </div>
 
+            {/* Message, Preferred contact method and Preferred date are not
+                rendered (owner request, 2026-12-16). Their defaultValues stay,
+                so FormData and the schema contract are unchanged: message "",
+                contactMethod "phone", preferredDate "". An EMI CTA still lands
+                its scenario summary in `message` with no field on screen.
+                Preferred time stays, full width, as the one scheduling input. */}
             {variant === "full" && (
-              <>
-                <Field
-                  label="Message"
-                  type="textarea"
-                  error={errors.message?.message}
-                  placeholder="Tell us about your requirements..."
-                  register={register("message")}
-                />
-
-                <fieldset>
-                  <legend className="mb-1 block text-sm font-medium text-ink">
-                    Preferred contact method
-                  </legend>
-                  <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4 text-sm text-ink">
-                    <label className="flex cursor-pointer items-center gap-2">
-                      <input type="radio" value="phone" className="h-4 w-4 cursor-pointer accent-brand-secondary" {...register("contactMethod")} />
-                      Phone
-                    </label>
-                    <label className="flex cursor-pointer items-center gap-2">
-                      <input type="radio" value="whatsapp" className="h-4 w-4 cursor-pointer accent-brand-secondary" {...register("contactMethod")} />
-                      WhatsApp
-                    </label>
-                    <label className="flex cursor-pointer items-center gap-2">
-                      <input type="radio" value="email" className="h-4 w-4 cursor-pointer accent-brand-secondary" {...register("contactMethod")} />
-                      Email
-                    </label>
-                  </div>
-                </fieldset>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <Field label="Preferred date" type="date" register={register("preferredDate")} />
-                  <Field label="Preferred time" type="time" register={register("preferredTime")} />
-                </div>
-              </>
+              <Field label="Preferred time" type="time" register={register("preferredTime")} />
             )}
 
             {state.status === "error" && (
