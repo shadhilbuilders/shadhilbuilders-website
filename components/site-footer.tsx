@@ -30,26 +30,26 @@ export function SiteFooter() {
 
           <div>
             <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-secondary">Navigation</h2>
-            <ul className="space-y-2 text-sm text-chrome-text/80">
-              <li><Link href="/" className="hover:text-brand-secondary">Home</Link></li>
-              <li><Link href="/projects" className="hover:text-brand-secondary">Projects</Link></li>
-              <li><Link href="/about" className="hover:text-brand-secondary">About</Link></li>
-              <li><Link href="/contact" className="hover:text-brand-secondary">Contact</Link></li>
-              <li><Link href="/feedback" className="hover:text-brand-secondary">Feedback</Link></li>
-              <li><Link href="/emi-calculator" className="hover:text-brand-secondary">EMI Calculator</Link></li>
+            <ul className="text-sm text-chrome-text/80">
+              <li><Link href="/" className="inline-flex min-h-11 items-center hover:text-brand-secondary">Home</Link></li>
+              <li><Link href="/projects" className="inline-flex min-h-11 items-center hover:text-brand-secondary">Projects</Link></li>
+              <li><Link href="/about" className="inline-flex min-h-11 items-center hover:text-brand-secondary">About</Link></li>
+              <li><Link href="/contact" className="inline-flex min-h-11 items-center hover:text-brand-secondary">Contact</Link></li>
+              <li><Link href="/feedback" className="inline-flex min-h-11 items-center hover:text-brand-secondary">Feedback</Link></li>
+              <li><Link href="/emi-calculator" className="inline-flex min-h-11 items-center hover:text-brand-secondary">EMI Calculator</Link></li>
             </ul>
           </div>
 
           <div>
             <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand-secondary">Contact</h2>
-            <ul className="space-y-2 text-sm text-chrome-text/80">
+            <ul className="text-sm text-chrome-text/80">
               {site.phones.map((phone) => (
                 <li key={phone}>
-                  <a href={telUrl(phone)} className="hover:text-brand-secondary">{phone}</a>
+                  <a href={telUrl(phone)} className="inline-flex min-h-11 items-center hover:text-brand-secondary">{phone}</a>
                 </li>
               ))}
               <li>
-                <a href={`mailto:${site.email}`} className="hover:text-brand-secondary">{site.email}</a>
+                <a href={`mailto:${site.email}`} className="inline-flex min-h-11 items-center hover:text-brand-secondary">{site.email}</a>
               </li>
             </ul>
           </div>
@@ -61,7 +61,7 @@ export function SiteFooter() {
               href="https://www.google.com/maps/search/?api=1&query=Shadhil+Metro+Heights+Mudichur+Tambaram+Chennai"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-chrome-text hover:text-brand-secondary hover:underline"
+              className="inline-flex min-h-11 items-center text-sm text-chrome-text hover:text-brand-secondary hover:underline"
             >
               View on Google Maps
               <ArrowRight className="ml-1 inline-block h-3.5 w-3.5" aria-hidden="true" />
@@ -81,9 +81,9 @@ export function SiteFooter() {
         <div className="flex flex-col items-center justify-between gap-4 text-xs text-chrome-text/60 sm:flex-row md:flex-row">
           <p>© {year} {site.name}. All rights reserved.</p>
           <div className="flex gap-4">
-            <Link href="/privacy" className="hover:text-brand-secondary">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-brand-secondary">Terms &amp; Conditions</Link>
-            <Link href="/disclaimer" className="hover:text-brand-secondary">Disclaimer</Link>
+            <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-brand-secondary">Privacy Policy</Link>
+            <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-brand-secondary">Terms &amp; Conditions</Link>
+            <Link href="/disclaimer" className="inline-flex min-h-11 items-center hover:text-brand-secondary">Disclaimer</Link>
           </div>
         </div>
       </div>

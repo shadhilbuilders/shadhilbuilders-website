@@ -16,6 +16,13 @@ overrides:
   # brace-expansion 2.x < 2.1.7: quadratic expansion of nested brace groups.
   # Scoped to the 2.x line so minimatch 3 keeps its 1.x copy.
   "brace-expansion@>=2.0.0 <2.1.7": ">=2.1.7"
+  # 4.x line of the same library, pulled by minimatch 10/11.
+  "brace-expansion@>=4.0.0 <5.0.12": ">=5.0.12"
+  # glob and minimatch, both DoS class, both reached only through the googleapis
+  # -> gaxios -> rimraf chain. Forced forward a major; validated by importing
+  # googleapis and reading its sheets client after install.
+  "glob@<14.0.6": ">=14.0.6"
+  "minimatch@<11.0.8": ">=11.0.8"
   # Vite < 6.4.3: GHSA path traversal + server.fs.deny bypass (dev server).
   # Esbuild < 0.25.0: dev-server request forgery. Dev toolchain only -
   # nothing in the production bundle depends on vite/esbuild.

@@ -143,9 +143,9 @@ export function HeroSlider({
           </button>
 
           {/* Dot indicators. The dot stays 8px visually, but the button wraps a
-              24px hit area - Lighthouse fails an 8px target, and a finger is
-              not a cursor. */}
-          <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-0">
+              44px hit area - the house rule is 44px for anything outside running
+              text, and a finger is not a cursor. */}
+          <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center">
             {slides.map((_, i) => (
               <button
                 key={i}
@@ -153,7 +153,7 @@ export function HeroSlider({
                 aria-label={`Go to slide ${i + 1}`}
                 aria-current={i === active ? "true" : undefined}
                 onClick={() => go(i)}
-                className="flex size-6 items-center justify-center rounded-full"
+                className="flex size-11 items-center justify-center rounded-full"
               >
                 <span
                   className={`h-2 rounded-full transition-all ${

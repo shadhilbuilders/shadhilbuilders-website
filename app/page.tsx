@@ -6,7 +6,7 @@ import { projects, getProject } from "@/lib/projects";
 import { site, whatsappUrl } from "@/lib/site";
 import { buildMetadata } from "@/lib/seo";
 import { ProjectCard } from "@/components/project-card";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { CallPhoneDialog } from "@/components/call-phone-dialog";
 import { EnquiryDialog, EnquiryOpenButton } from "@/components/enquiry-dialog";
 import { HeroSlider } from "@/components/hero-slider";
@@ -244,10 +244,11 @@ export default function HomePage() {
                   </li>
                 ))}
               </ul>
-              <Link href="/projects/shadhil-metro-heights">
-                <Button size="lg" variant="outline">
-                  View Project Details <ArrowRight className="h-4 w-4" />
-                </Button>
+              <Link
+                href="/projects/shadhil-metro-heights"
+                className={buttonVariants({ size: "lg", variant: "outline" })}
+              >
+                View Project Details <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>

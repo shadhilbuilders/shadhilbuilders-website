@@ -3,7 +3,7 @@ import Link from "next/link";
 import { MapPin, ArrowRight, Plane, TrainFront, BusFront, CarFront } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { CallPhoneDialog } from "@/components/call-phone-dialog";
 import { Phone, MessageCircle } from "lucide-react";
 import { whatsappUrl } from "@/lib/site";
@@ -178,10 +178,11 @@ export default function VillasInTambaramGuide() {
               <MessageCircle className="h-5 w-5" /> WhatsApp
             </a>
           </div>
-          <Link href="/projects/shadhil-metro-heights" className="mt-6 inline-block">
-            <Button size="lg" variant="outline">
-              View Project Details <ArrowRight className="h-4 w-4" />
-            </Button>
+          <Link
+            href="/projects/shadhil-metro-heights"
+            className={`mt-6 inline-block ${buttonVariants({ size: "lg", variant: "outline" })}`}
+          >
+            View Project Details <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </section>
