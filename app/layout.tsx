@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import { Geist, Geist_Mono, Noto_Serif } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
@@ -88,7 +89,12 @@ try {
 } catch (e) {}
 `;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // A CSP nonce only exists per request, so nothing carrying one can be frozen
+  // at build time. connection() opts every route under this layout into dynamic
+  // rendering, which is the documented requirement for nonce-based CSP. The
+  // cost is real and deliberate: the pages are longer edge-cached at build time.
+  await connection();
   return (
     <html
       lang="en-IN"
