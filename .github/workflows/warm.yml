@@ -1,0 +1,39 @@
+name: warm
+
+# Keeps one serverless instance of the site warm.
+#
+# The site is dynamic because its CSP nonce has to be minted per request (see
+# proxy.ts), so the HTML is no longer served from a build-time cache. The cost
+# that actually reaches users is the first request after an idle period: measured
+# 1.2 to 1.45 s of TTFB on the home page in Lighthouse traces, against 10 to 60 ms
+# once an instance is up. This ping is cheap and removes that first-visitor
+# penalty.
+#
+# If this stops running, nothing breaks. The site just goes back to paying a cold
+# start on the first visit after traffic goes quiet. GitHub disables scheduled
+# workflows on a repository with no commits for 60 days.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: warm
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Hit the pages that render a document
+        run: |
+          for path in / /contact /projects /emi-calculator; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 25 --retry 1 \
+              "https://shadhilbuilders.in${path}?warm=1")
+            echo "${path} -> ${code}"
+          done
+        # A failed ping is not a build failure: the site being down is what the
+        # uptime monitor is for, not this job.
+        continue-on-error: true
