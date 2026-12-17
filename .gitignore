@@ -46,3 +46,7 @@ service-account.json
 .data
 
 .cursor
+# Lighthouse on WSL sometimes writes its temp profile as a literal Windows path
+# inside the working directory. Turbopack then tries to read those sockets as
+# CSS and the build dies with a confusing internal error.
+C:\\*
