@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { connection } from "next/server";
 import { Geist, Geist_Mono, Noto_Serif } from "next/font/google";
 import "./globals.css";
@@ -95,6 +96,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // rendering, which is the documented requirement for nonce-based CSP. The
   // cost is real and deliberate: the pages are longer edge-cached at build time.
   await connection();
+  // Next stamps the nonce onto the scripts it generates itself, not onto a
+  // hand-written one. Without this the theme script below is blocked by our own
+  // policy in production, which is a flash of the light palette for every
+  // dark-mode visitor. proxy.ts is the only place that mints the value.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html
       lang="en-IN"
@@ -104,7 +110,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* Theme before first paint: the alternative is a flash of the wrong
             palette on every load for dark-mode visitors. */}
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="flex min-h-full flex-col bg-surface pb-16 text-ink md:pb-0">
         <a
